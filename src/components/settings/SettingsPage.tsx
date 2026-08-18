@@ -55,6 +55,8 @@ import {
   SettingsCard,
   SettingsRow,
 } from "@/components/settings/SettingsLayout";
+import { IS_FORK_BUILD, DEV_PANEL_ENABLED } from "@/config/forkBuild";
+import { DevPanel } from "@/components/devpanel/DevPanel";
 import { useSettings } from "@/hooks/useSettings";
 import { useImportExport } from "@/hooks/useImportExport";
 import { useAppDisplayOrder } from "@/hooks/useAppDisplayOrder";
@@ -148,6 +150,8 @@ export function SettingsPage({
     () => appConfigScrollTarget ?? firstAppConfig,
   );
   const scrollRef = useRef<HTMLDivElement>(null);
+  // fork 构建：DevPanel 开关状态（IS_FORK_BUILD && DEV_PANEL_ENABLED 下可用）
+  const [devPanelOpen, setDevPanelOpen] = useState(false);
   const cancelAppScrollRef = useRef<(() => void) | null>(null);
   const isProgrammaticScrollRef = useRef(false);
   const lockedScrollTopRef = useRef<number | null>(null);
@@ -689,11 +693,25 @@ export function SettingsPage({
         );
       case "about":
         return (
-          <AboutSection
-            isPortable={isPortable}
-            autoUpdateEnabled={settings?.autoUpdateEnabled ?? false}
-            onAutoSave={handleAutoSave}
-          />
+          <>
+            <AboutSection
+              isPortable={isPortable}
+              autoUpdateEnabled={settings?.autoUpdateEnabled ?? false}
+              onAutoSave={handleAutoSave}
+            />
+            {IS_FORK_BUILD && DEV_PANEL_ENABLED && (
+              <div className="mt-4 flex justify-end">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setDevPanelOpen(true)}
+                  title={t("devpanel.badge")}
+                >
+                  <span className="text-[10px] font-semibold">Fork</span>
+                </Button>
+              </div>
+            )}
+          </>
         );
     }
   };
@@ -773,6 +791,10 @@ export function SettingsPage({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {IS_FORK_BUILD && DEV_PANEL_ENABLED && (
+        <DevPanel open={devPanelOpen} onOpenChange={setDevPanelOpen} />
+      )}
     </>
   );
 }
