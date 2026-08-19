@@ -14,3 +14,4 @@ export {
   useOfficialAccountAddStep,
 } from "./OfficialAccountManaged";
 export { officialAuthTargetForPreset } from "@/lib/authBinding";
+export { SearchableModelPicker } from "./SearchableModelPicker";
