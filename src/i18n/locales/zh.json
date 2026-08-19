@@ -2200,6 +2200,14 @@
       "outputPlaceholder": "例如 32000"
     }
   },
+  "providerModel": {
+    "title": "模型快捷切换",
+    "currentModel": "当前模型",
+    "applyOneM": "应用 1M 标记",
+    "applied": "已切换为 {{model}}",
+    "applyFailed": "应用模型失败",
+    "noCredentials": "请先在编辑表单配置 API Key 与请求地址"
+  },
   "copilot": {
     "automaticFormat": "由路由按模型自动选择",
     "automaticFormatHint": "Copilot 的上游格式由路由按模型自动选择，手选格式不生效。",
