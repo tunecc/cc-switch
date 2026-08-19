@@ -1952,6 +1952,14 @@
       "outputPlaceholder": "例: 32000"
     }
   },
+  "providerModel": {
+    "title": "モデルクイック切替",
+    "currentModel": "現在のモデル",
+    "applyOneM": "1M マークを適用",
+    "applied": "{{model}} に切り替えました",
+    "applyFailed": "モデルの適用に失敗しました",
+    "noCredentials": "先に編集フォームで API Key とエンドポイントを設定してください"
+  },
   "copilot": {
     "automaticFormat": "モデルに応じてルーティングが自動選択",
     "automaticFormatHint": "Copilot の上流形式はモデルに応じてルーティングが自動選択し、手動設定は適用されません。",
