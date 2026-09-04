@@ -4431,6 +4431,7 @@
     "stoppedWithRestore": "路由服务已关闭，所有应用已退回直连",
     "stopWithRestoreFailed": "停止失败: {{detail}}"
   },
+<<<<<<< HEAD
   "streamCheck": {
     "reachable": "{{providerName}} 连通正常 ({{responseTimeMs}}ms)",
     "reachableSlow": "{{providerName}} 连通但较慢 ({{responseTimeMs}}ms)",
@@ -4460,6 +4461,8 @@
     "modelsDevSyncDisabled": "已关闭模型定价自动同步，可以在「使用统计 → 模型定价」里重新开启。",
     "disableFailed": "关闭失败：{{error}}"
   },
+=======
+>>>>>>> ce86032b (refactor(connectivity-test): 移除旧 stream_check 可达性探测全链路（保留表结构）)
   "proxyConfig": {
     "proxyEnabled": "路由总开关",
     "circuitBreaker": "熔断器配置",
