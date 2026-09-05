@@ -151,6 +151,7 @@
   "provider": {
     "connectivityCheck": "Connectivity test",
     "batchConnectivityTest": "Batch test",
+    "batchConnectivityStop": "Stop batch test",
     "noProviders": "No providers yet",
     "noProvidersDescription": "If you already have a config, click \"Import Current Config\" — all data will be safely saved in a default provider",
     "noProvidersDescriptionKeyFields": "Switching providers only replaces the key, endpoint and model; plugins and other settings stay in the config file and apply to every provider",

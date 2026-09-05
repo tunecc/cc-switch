@@ -151,6 +151,7 @@
   "provider": {
     "connectivityCheck": "连通性测试",
     "batchConnectivityTest": "批量检测",
+    "batchConnectivityStop": "停止批量检测",
     "noProviders": "还没有供应商",
     "noProvidersDescription": "如果你已有配置，请点击\"导入当前配置\"，所有数据将安全保存在 default 供应商中",
     "noProvidersDescriptionKeyFields": "切换供应商只替换 Key、请求地址和模型，插件等其他设置保留在配置文件里，对所有供应商生效",

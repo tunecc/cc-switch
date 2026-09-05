@@ -139,6 +139,7 @@
   "provider": {
     "connectivityCheck": "接続テスト",
     "batchConnectivityTest": "一括テスト",
+    "batchConnectivityStop": "一括テストを停止",
     "noProviders": "まだプロバイダーがありません",
     "noProvidersDescription": "既存の設定がある場合は「現在の設定をインポート」をクリックしてください。すべてのデータが default プロバイダーに安全に保存されます",
     "noProvidersDescriptionKeyFields": "プロバイダーを切り替えても置き換わるのはキー、リクエスト URL、モデルだけです。プラグインなどのその他の設定は設定ファイルに残り、すべてのプロバイダーに適用されます",

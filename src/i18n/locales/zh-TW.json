@@ -139,6 +139,7 @@
   "provider": {
     "connectivityCheck": "連通性測試",
     "batchConnectivityTest": "批量檢測",
+    "batchConnectivityStop": "停止批量檢測",
     "noProviders": "還沒有供應商",
     "noProvidersDescription": "如果您已有設定，請點擊「匯入目前設定」，所有資料將安全儲存在 default 供應商中",
     "noProvidersDescriptionKeyFields": "切換供應商只會替換 Key、請求位址和模型，外掛程式等其他設定會保留在設定檔中，對所有供應商生效",
@@ -1061,8 +1062,9 @@
     "copyToolUninstallCommand": "複製 {{tool}} 的解除安裝指令",
     "uninstallCommandCopied": "解除安裝指令已複製",
     "uninstallCommandCopyFailed": "複製失敗，請手動選取並複製指令。",
-    "oneClickInstallHint": "選擇應用程式，查看適用於目前平台的安裝方式。",
+    "oneClickInstallHint": "安裝或更新 [CC] / Codex / Gemini CLI / Grok Build / OpenCode / OpenClaw / Hermes / Pi / MiniMax Code / Oh My Pi",
     "installDocsOpenFailed": "無法開啟官方下載頁面。",
+    "oneClickInstall": "一鍵安裝",
     "updateAllTools": "全部更新（{{count}}）",
     "toolInstall": "安裝",
     "toolUninstall": "解除安裝",
