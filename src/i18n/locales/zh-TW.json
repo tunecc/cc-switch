@@ -163,6 +163,7 @@
   "provider": {
     "connectivityCheck": "連通性測試",
     "batchConnectivityTest": "批量檢測",
+    "batchConnectivityStop": "停止批量檢測",
     "tabProvider": "供應商",
     "tabUniversal": "通用供應商",
     "noProviders": "還沒有供應商",
@@ -1203,6 +1204,8 @@
     "uninstallCommandCopyFailed": "複製失敗，請手動選取並複製指令。",
     "oneClickInstallHint": "選擇應用程式，查看適用於目前平台的安裝方式。",
     "installDocsOpenFailed": "無法開啟官方下載頁面。",
+    "oneClickInstall": "一鍵安裝",
+    "oneClickInstallHint": "安裝或更新 [CC] / Codex / Gemini CLI / Grok Build / OpenCode / OpenClaw / Hermes / Pi / MiniMax Code / Oh My Pi",
     "localEnvCheck": "本地環境檢查",
     "updateAllTools": "全部更新（{{count}}）",
     "currentVersion": "目前版本",
