@@ -58,6 +58,7 @@ vi.mock("@/components/providers/forms/ProviderForm", () => ({
     initialData: {
       name?: string;
       websiteUrl?: string;
+      websiteUrl2?: string;
       notes?: string;
       settingsConfig?: Record<string, unknown>;
       meta?: Record<string, unknown>;
@@ -68,6 +69,7 @@ vi.mock("@/components/providers/forms/ProviderForm", () => ({
       providerKey?: string;
       name: string;
       websiteUrl: string;
+      websiteUrl2?: string;
       notes?: string;
       settingsConfig: string;
       meta?: Record<string, unknown>;
@@ -87,6 +89,7 @@ vi.mock("@/components/providers/forms/ProviderForm", () => ({
             providerKey: mockProviderKey,
             name: initialData.name ?? "",
             websiteUrl: initialData.websiteUrl ?? "",
+            websiteUrl2: initialData.websiteUrl2 ?? "",
             notes: initialData.notes,
             settingsConfig: JSON.stringify(initialData.settingsConfig ?? {}),
             meta: mockCodexManagedAccountSelected
@@ -728,6 +731,54 @@ describe("EditProviderDialog", () => {
       });
     },
   );
+    const saveButton = await screen.findByRole("button", {
+      name: "common.save",
+    });
+    await waitFor(() => expect(saveButton).toBeEnabled());
+    const staleCallback = submitReadyCallbacks.at(-1);
+    expect(staleCallback).toBeDefined();
+
+    rerender(<EditProviderDialog open={false} {...props} />);
+    mockFormReady = false;
+    rerender(<EditProviderDialog open {...props} />);
+    const reopenedButton = await screen.findByRole("button", {
+      name: "common.save",
+    });
+    await waitFor(() => expect(reopenedButton).toBeDisabled());
+
+    act(() => staleCallback?.(true));
+    expect(reopenedButton).toBeDisabled();
+  });
+
+  it("Oh My Pi 编辑表单报告未就绪时禁用保存按钮", async () => {
+    const provider: Provider = {
+      id: "omp-provider",
+      name: "Oh My Pi Provider",
+      settingsConfig: {
+        baseUrl: "https://api.example.com/v1",
+        api: "openai-completions",
+      },
+    };
+    mockFormReady = false;
+
+    render(
+      <EditProviderDialog
+        open
+        provider={provider}
+        onOpenChange={vi.fn()}
+        onSubmit={vi.fn()}
+        appId="omp"
+      />,
+    );
+
+    const saveButton = await screen.findByRole("button", {
+      name: "common.save",
+    });
+    await waitFor(() => expect(saveButton).toBeDisabled());
+
+    act(() => submitReadyCallbacks.at(-1)?.(true));
+    await waitFor(() => expect(saveButton).toBeEnabled());
+  });
 
   it("does not reload editorView when isProxyTakeover changes mid-edit", async () => {
     const provider: Provider = {
@@ -761,5 +812,43 @@ describe("EditProviderDialog", () => {
     await act(async () => {});
 
     expect(apiMocks.getEditorView).toHaveBeenCalledTimes(1);
+  });
+
+  it("把第二个官网链接回填进表单并随保存透传", async () => {
+    const provider: Provider = {
+      id: "dual-links",
+      name: "Dual Links",
+      category: "custom",
+      websiteUrl: "https://first.example.com",
+      websiteUrl2: "https://second.example.com",
+      settingsConfig: {
+        auth: { OPENAI_API_KEY: "sk-test" },
+        config:
+          'model_provider = "custom"\n[model_providers.custom]\nbase_url = "https://proxy.example/v1"\n',
+      },
+    };
+    const handleSubmit = vi.fn().mockResolvedValue(undefined);
+
+    apiMocks.getCurrent.mockResolvedValue(provider.id);
+    apiMocks.getLiveProviderSettings.mockResolvedValue(provider.settingsConfig);
+
+    render(
+      <EditProviderDialog
+        open
+        provider={provider}
+        onOpenChange={vi.fn()}
+        onSubmit={handleSubmit}
+        appId="codex"
+      />,
+    );
+
+    // initialData 回填 → mock 表单提交 values.websiteUrl2 → 编辑对话框
+    // 组装 updatedProvider 一并透传
+    fireEvent.click(screen.getByRole("button", { name: "common.save" }));
+
+    await waitFor(() => expect(handleSubmit).toHaveBeenCalledTimes(1));
+    const submitted = handleSubmit.mock.calls[0][0].provider;
+    expect(submitted.websiteUrl).toBe("https://first.example.com");
+    expect(submitted.websiteUrl2).toBe("https://second.example.com");
   });
 });
