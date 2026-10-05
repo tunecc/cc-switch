@@ -392,6 +392,9 @@ const isJson = (text: string) => {
     return false;
   }
 };
+type LocalProxyRequestOverridesBuildResult = ReturnType<
+  typeof buildLocalProxyRequestOverrides
+>;
 
 export interface ProviderFormProps {
   appId: AppId;
