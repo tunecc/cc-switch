@@ -16,7 +16,6 @@
         "label": "main",
         "title": "",
         "titleBarStyle": "Overlay",
-        "trafficLightPosition": { "x": 14, "y": 16 },
         "width": 1000,
         "height": 650,
         "minWidth": 900,
@@ -34,7 +33,7 @@
   "bundle": {
     "active": true,
     "targets": "all",
-    "createUpdaterArtifacts": true,
+    "createUpdaterArtifacts": false,
     "publisher": "CC Switch",
     "homepage": "https://ccswitch.io",
     "copyright": "Copyright (c) 2025-2026 Jason Young",
