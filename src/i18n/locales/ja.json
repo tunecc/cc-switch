@@ -18,6 +18,7 @@
     "notInstalled": "未インストール",
     "error": "エラー",
     "unknown": "不明",
+    "enterValidValue": "有効な値を入力してください",
     "clear": "クリア",
     "format": "フォーマット",
     "formatSuccess": "整形しました",
@@ -174,6 +175,7 @@
     "adoptCatalog": "CC Switch のモデルカタログを使う",
     "adoptCatalogDone": "CC Switch のモデルカタログに切り替えました。Codex を再起動すると反映されます",
     "adoptCatalogFailed": "CC Switch のモデルカタログへの切り替えに失敗しました：{{error}}",
+    "noRoutingSupport": "ルーティング非対応",
     "addNewProvider": "プロバイダーを追加",
     "liveConfigReadFailed": "{{app}} の設定ファイルを読み込めません",
     "liveConfigReadFailedHint": "設定ファイルを修正するまで、プロバイダーの追加・削除は失敗します。",
@@ -333,7 +335,11 @@
     "editCommonConfigTitle": "共通設定スニペットを編集",
     "editCommonConfigHint": "共通設定スニペットは、この機能をオンにしたすべてのプロバイダーへマージされます"
   },
+  "claudeCode": {
+    "noRoutingSupport": "ルーティング非対応"
+  },
   "codex": {
+    "noRoutingSupport": "ルーティング非対応",
     "openAiAccount": "OpenAI アカウント",
     "chooseAccount": "アカウントを選択",
     "accountStatusUnavailable": "アカウント情報を読み込めません",
@@ -368,11 +374,16 @@
     "statusStaleRawModels": "Claude Desktop profile に Sonnet / Opus / Haiku の役割ファミリー以外のモデル ID が含まれています。新しい Claude Desktop では拒否される可能性があります。現在のプロバイダーへ再度切り替えると修復できます。",
     "statusMissingRouteMappings": "ルーティング先に有効なモデルマッピングがありません。編集して、少なくとも 1 つのマッピングを追加してください。",
     "statusGatewayTokenMissing": "ローカルルーティング token がまだ生成されていません。このプロバイダーへ再度切り替えると新しい token が書き込まれます。",
-    "statusBaseUrlMismatch": "Claude Desktop profile の URL が現在のプロバイダーと一致しません。現在: {{actual}}、期待値: {{expected}}。現在のプロバイダーへ再度切り替えると修復できます。"
+    "statusBaseUrlMismatch": "Claude Desktop profile の URL が現在のプロバイダーと一致しません。現在: {{actual}}、期待値: {{expected}}。現在のプロバイダーへ再度切り替えると修復できます。",
+    "route": {
+      "stopBlockedByTakeover": "ルーティングモードのアプリが他にもあります。それらを直接接続に戻してから、ルーティングサービスを停止してください。"
+    }
   },
   "notifications": {
     "providerAdded": "プロバイダーを追加しました",
     "officialProviderExists": "この公式プロバイダーは既に存在します。再度追加する必要はありません",
+    "providerSaved": "プロバイダー設定を保存しました",
+    "providerDeleted": "プロバイダーを削除しました",
     "switchSuccess": "切り替え成功！",
     "codexRestartRequired": "切り替えました。反映するにはクライアントを再起動してください",
     "geminiRestartRequired": "切り替えました。反映するには Gemini CLI を再起動してください",
@@ -383,8 +394,11 @@
     "removeFromConfigFailed": "プロバイダーを削除できません",
     "switchFailedTitle": "切り替えに失敗しました",
     "switchFailed": "切り替えに失敗しました: {{error}}",
+    "autoImported": "既存設定からデフォルトプロバイダーを自動作成しました",
     "addFailed": "プロバイダーの追加に失敗しました: {{error}}",
     "saveFailedGeneric": "保存に失敗しました。もう一度お試しください",
+    "appliedToClaudePlugin": "Claude プラグインに適用しました",
+    "removedFromClaudePlugin": "Claude プラグインから削除しました",
     "syncClaudePluginFailed": "Claude プラグインとの同期に失敗しました",
     "skipClaudeOnboardingFailed": "Claude Code の初回確認スキップに失敗しました",
     "clearClaudeOnboardingSkipFailed": "Claude Code の初回確認の復元に失敗しました",
@@ -404,6 +418,8 @@
     "proxyReasonDesktopMapping": "モデルマッピングを使っており（Claude Desktop は Claude のモデル名しか受け付けません）",
     "proxyReasonManagedOAuth": "マネージド OAuth ログイン（トークンはローカルルーティングが注入）を使用しており",
     "proxyReasonRoutingRequired": "リクエスト処理にローカルルーティングが必要であり",
+    "openAIFormatHint": "このプロバイダーは OpenAI 互換フォーマットを使用しており、ルーティングサービスの有効化が必要です",
+    "copilotProxyHint": "GitHub Copilot を Claude プロバイダーとして使用する場合、ローカルルーティングが常に必要です。ルーティングは現在のモデルに応じて Chat Completions または Responses を自動的に選択します。",
     "openLinkFailed": "リンクを開けませんでした",
     "openclawModelsRegistered": "モデルが /model リストに登録されました",
     "openclawDefaultModelSet": "デフォルトモデルに設定しました",
@@ -505,6 +521,12 @@
       "beta": "Beta"
     },
     "advanced": {
+      "proxy": {
+        "enableFeature": "メインページにルーティング切り替えを表示",
+        "enableFeatureDescription": "有効にすると、メインページ上部にルーティングとフェイルオーバーの切り替えが表示されます",
+        "enableStackModeDescription": "オンにすると、Claude Code と Codex のメインページのスイッチが集約モードになります。OpenCode のように複数のプロバイダーを追加でき、それらのモデルがすべてクライアントのモデル一覧に表示されます（Codex は再起動後に反映）。フェイルオーバーは行いません。ローカルルーティングのスイッチとはどちらか一方のみで、切り替え時はオンになっている Claude Code、Codex をいったん直接接続に戻します",
+        "enableFailoverToggleDescription": "有効にすると、メインページ上部にフェイルオーバー切り替えが独立して表示されます"
+      },
       "failover": {
         "title": "自動フェイルオーバー"
       },
@@ -529,6 +551,7 @@
         "description": "API リクエストの互換性問題を自動修正",
         "enabled": "整流器を有効化",
         "requestGroup": "リクエスト整流",
+        "responseGroup": "レスポンス整流",
         "thinkingSignature": "Thinking 署名整流",
         "thinkingSignatureDescription": "Anthropic タイプのプロバイダーが thinking 署名の非互換性や不正なリクエストエラーを返した場合、互換性のない thinking 関連ブロックを自動削除し、同じプロバイダーで 1 回リトライします",
         "thinkingBudget": "Thinking Budget 整流",
@@ -847,7 +870,9 @@
       "enabledHint": "S3 のアップロード/ダウンロードと自動同期を有効にします。",
       "mutualExclusionTitle": "同期方式の切り替え",
       "mutualExclusionMessage": "S3同期を有効にすると、現在のWebDAV同期が無効になります。続行しますか？",
+      "mutualExclusionMessageReverse": "WebDAV同期を有効にすると、現在のS3同期が無効になります。続行しますか？",
       "mutualExclusionFailed": "同期方式の切り替えに失敗しました：{{error}}",
+      "connectionOk": "S3接続成功",
       "test": "接続テスト",
       "testing": "テスト中...",
       "testSuccess": "S3 接続成功",
@@ -964,6 +989,10 @@
     "unifyCodexHistoryRestoreNothing": "現在の Codex ディレクトリに復元可能な移行バックアップはありません",
     "unifyCodexHistoryRestoreSkippedToggleOn": "統一セッション履歴が再度有効化されたため、復元をスキップしました",
     "appVisibility": {
+      "claudeDesc": "Anthropic Claude Code CLI",
+      "codexDesc": "OpenAI Codex CLI",
+      "geminiDesc": "Google Gemini CLI",
+      "opencodeDesc": "OpenCode CLI",
       "showProfileSwitcher": "プロジェクト切り替えを表示",
       "showProfileSwitcherDescription": "メイン画面上部にプロジェクト切り替えを表示します",
       "showProviderSearch": "プロバイダー検索を表示",
@@ -980,6 +1009,7 @@
     },
     "terminal": {
       "title": "優先ターミナル",
+      "fallbackHint": "選択したターミナルが利用できない場合、システムのデフォルトが使用されます",
       "options": {
         "macos": {
           "terminal": "Terminal.app",
@@ -1013,10 +1043,20 @@
         }
       }
     },
+    "configDirectoryOverride": "設定ディレクトリの上書き（詳細）",
     "configDirectoryDescription": "WSL などで Claude Code や Codex を使う場合、ここで設定ディレクトリを WSL 側に合わせるとデータを揃えられます。",
     "appConfigDir": "CC Switch 設定ディレクトリ",
     "appConfigDirDescription": "CC Switch の保存場所をカスタマイズします（クラウド同期フォルダを指定すると設定を同期できます）",
     "browsePlaceholderApp": "例: C:\\\\Users\\\\Administrator\\\\.cc-switch",
+    "claudeConfigDir": "Claude Code 設定ディレクトリ",
+    "codexConfigDir": "Codex 設定ディレクトリ",
+    "geminiConfigDir": "Gemini 設定ディレクトリ",
+    "grokConfigDir": "Grok Build 設定ディレクトリ",
+    "opencodeConfigDir": "OpenCode 設定ディレクトリ",
+    "openclawConfigDir": "OpenClaw 設定ディレクトリ",
+    "hermesConfigDir": "Hermes 設定ディレクトリ",
+    "piConfigDir": "Pi 設定ディレクトリ",
+    "ompConfigDir": "Oh My Pi 設定ディレクトリ",
     "browsePlaceholderClaude": "例: /home/<your-username>/.claude",
     "browsePlaceholderClaudeDesktop": "例: /home/<your-username>/.config/Claude-3p/configLibrary",
     "browsePlaceholderCodex": "例: /home/<your-username>/.codex",
@@ -1160,6 +1200,7 @@
       "testFailed": "接続に失敗しました: {{error}}",
       "pricingDefaultsTitle": "課金のデフォルト設定",
       "pricingDefaultsDescription": "アプリごとに、リクエストモデルとレスポンスモデルのどちらで価格を照合するかを設定します。ローカルルーティングを経由するリクエストにのみ適用されます。",
+      "pricingAppLabel": "アプリ",
       "pricingModelSourceLabel": "課金モード",
       "pricingModelSourceRequest": "リクエストモデル",
       "pricingModelSourceResponse": "レスポンスモデル",
@@ -1832,6 +1873,21 @@
     "conversationHistory": "会話履歴",
     "copilotDeleteHint": "セッションストアの整合性を保つため、このセッションは GitHub Copilot CLI で削除してください"
   },
+  "console": {
+    "providerSwitchReceived": "プロバイダー切り替えイベントを受信:",
+    "setupListenerFailed": "プロバイダー切り替えリスナーの設定に失敗:",
+    "updateProviderFailed": "プロバイダー更新に失敗:",
+    "autoImportFailed": "デフォルト設定の自動インポートに失敗:",
+    "getVersionFailed": "バージョン情報の取得に失敗:",
+    "loadSettingsFailed": "設定の読み込みに失敗:",
+    "getConfigPathFailed": "設定パスの取得に失敗:",
+    "getConfigDirFailed": "設定ディレクトリの取得に失敗:",
+    "detectPortableFailed": "ポータブルモードの検出に失敗:",
+    "saveSettingsFailed": "設定の保存に失敗:",
+    "openConfigFolderFailed": "設定フォルダを開けませんでした:",
+    "selectConfigDirFailed": "設定ディレクトリの選択に失敗:",
+    "getDefaultConfigDirFailed": "デフォルト設定ディレクトリの取得に失敗:"
+  },
   "providerForm": {
     "billingMultiplier": "プロバイダーの料金倍率",
     "billingMultiplierHelp": "このプロバイダーの全モデルの参考価格にこの値を掛けて、ローカルルーティング経由のリクエストにかかった費用を見積もります。0.5 は半額、空欄は 1 倍です。今後のリクエストにのみ適用されます。ルーティングを使わない直結モードでは、セッション記録から取り込んだ使用量は引き続き 1 倍で集計されます。",
@@ -2086,6 +2142,8 @@
     "statusLoadFailed": "GitHub Copilot のアカウント状態を読み込めませんでした。再試行してください。",
     "selectAccountPlaceholder": "GitHub アカウントを選択",
     "useDefaultAccount": "デフォルトアカウントを使用",
+    "loggedInAccounts": "ログイン済みアカウント",
+    "addAnotherAccount": "別のアカウントを追加",
     "retry": "再試行",
     "migrationFailed": "旧認証データの移行に失敗しました: {{error}}",
     "loadModelsFailed": "Copilot モデル一覧の読み込みに失敗しました",
@@ -2130,22 +2188,29 @@
     "statusLoading": "アカウント状態を読み込み中...",
     "statusLoadFailed": "ChatGPT のアカウント状態を読み込めませんでした。再試行してください。",
     "selectAccount": "アカウントを選択",
+    "chatgptAccount": "ChatGPT アカウント",
     "accountToUse": "使用するアカウント",
     "selectAccountPlaceholder": "ChatGPT アカウントを選択",
     "officialAccountPlaceholder": "ログイン方法を選択",
     "addOrManageAccounts": "ChatGPT アカウントを追加または管理",
     "useDefaultAccount": "デフォルトアカウントを使用",
+    "reauthDescription": "ブラウザログインと同じ挙動にするため、これらのアカウントは再ログインして必要な認証情報（id_token）を補完する必要があります。再ログイン後は管理アカウントのバインドに利用できます。",
     "reauthBadge": "再ログインが必要",
+    "reauthLogin": "再ログイン",
     "reauthSelectHint": "このアカウントは管理バインドを有効にするため再ログインが必要です。",
     "reauthNow": "今すぐ再ログイン",
     "duplicateAccount": "この ChatGPT アカウントは追加済みです。既存のアカウントを使用してください。",
+    "loggedInAccounts": "ログイン済みアカウント",
+    "addAnotherAccount": "別のアカウントを追加",
     "retry": "再試行",
     "fastMode": "FAST モード",
     "fastModeDescription": "低遅延のため service_tier=\"priority\" を送信します。既定ではオフ——オンにすると ChatGPT のクォータがより速く消費されます。",
     "loginMethod": "ログイン方法",
     "browserLogin": "ブラウザでログイン",
     "deviceCodeLogin": "デバイスコードでログイン",
-    "loginExpired": "ログインの有効期限が切れました。もう一度お試しください。"
+    "openBrowserLogin": "ブラウザのログイン画面を開く",
+    "loginExpired": "ログインの有効期限が切れました。もう一度お試しください。",
+    "reauthTitle": "再ログインが必要なアカウントがあります"
   },
   "xaiOauth": {
     "authStatus": "xAI OAuth 認証",
@@ -2199,6 +2264,7 @@
     "testSpeed": "テスト",
     "testing": "テスト中",
     "addEndpointPlaceholder": "https://api.example.com",
+    "noEndpoints": "エンドポイントがありません",
     "failed": "失敗",
     "enterValidUrl": "有効な URL を入力してください",
     "invalidUrlFormat": "URL 形式が正しくありません",
@@ -2206,7 +2272,12 @@
     "urlExists": "この URL はすでに存在します",
     "saveFailed": "保存に失敗しました。もう一度お試しください",
     "loadEndpointsFailed": "カスタムエンドポイントの読み込みに失敗:",
+    "addEndpointFailed": "カスタムエンドポイントの追加に失敗:",
+    "removeEndpointFailed": "カスタムエンドポイントの削除に失敗:",
+    "removeFailed": "削除に失敗しました: {{error}}",
+    "updateLastUsedFailed": "エンドポイントの最終使用時間の更新に失敗しました",
     "pleaseAddEndpoint": "まずエンドポイントを追加してください",
+    "testUnavailable": "速度テストを実行できません",
     "noResult": "結果がありません",
     "testFailed": "速度テストに失敗しました: {{error}}",
     "empty": "エンドポイントがありません"
@@ -2664,6 +2735,7 @@
       "syncFailed": "料金同期に失敗しました：{{error}}",
       "configLoadFailed": "ローカル料金設定の読み込みに失敗しました：{{error}}",
       "neverSynced": "未同期",
+      "commonStatus": "よく使うモデル",
       "lastError": "前回の自動同期に失敗しました：{{error}}",
       "localFile": "ローカル料金ファイル",
       "openFolder": "フォルダーを開く",
@@ -2989,27 +3061,59 @@
     "reloadInterface": "画面を再読み込み"
   },
   "presetSelector": {
-    "custom": "カスタム"
+    "custom": "カスタム",
+    "customDescription": "手動で設定。完全な構成が必要",
+    "officialDescription": "公式ログイン。API Key 不要"
   },
   "mcp": {
     "unifiedPanel": {
+      "addServer": "サーバーを追加",
+      "editServer": "サーバーを編集",
+      "deleteServer": "サーバーを削除",
+      "noServers": "まだサーバーがありません",
+      "noImportFound": "インポートする MCP サーバーが見つかりませんでした。すべてのサーバーは CC Switch で管理されています。",
       "searchAriaLabel": "管理中の MCP サーバーを検索"
     },
     "loading": "読み込み中...",
+    "form": {
+      "titlePlaceholder": "my-mcp-server",
+      "noAppsWarning": "アプリを少なくとも 1 つ選択してください",
+      "homepagePlaceholder": "https://example.com",
+      "docsPlaceholder": "https://example.com/docs",
+      "additionalInfo": "追加情報",
+      "jsonConfig": "JSON 全設定",
+      "jsonConfigOrPrefix": "JSON 全設定、または",
+      "tomlConfigOrPrefix": "TOML 全設定、または",
+      "jsonPlaceholder": "{\n  \"type\": \"stdio\",\n  \"command\": \"uvx\",\n  \"args\": [\"mcp-server-fetch\"]\n}",
+      "tomlPlaceholder": "type = \"stdio\"\ncommand = \"uvx\"\nargs = [\"mcp-server-fetch\"]",
+      "useWizard": "設定ウィザード",
+      "syncOtherSide": "{{target}} にも反映",
+      "syncOtherSideHint": "{{target}} に同じ設定を書き込みます。既存の同一 ID は上書きされます。",
+      "willOverwriteWarning": "{{target}} の同名の設定を上書きします"
+    },
     "wizard": {
+      "typeStdio": "stdio",
+      "typeHttp": "http",
+      "typeSse": "sse",
       "urlRequired": "URL を入力してください"
+    },
+    "msg": {
+      "templateAdded": "テンプレートを追加しました"
     },
     "error": {
       "idRequired": "識別子を入力してください",
+      "idExists": "この識別子は既に存在します。別のものを選んでください。",
       "jsonInvalid": "JSON 形式が無効です",
       "tomlInvalid": "TOML 形式が無効です",
       "commandRequired": "コマンドを入力してください",
+      "singleServerObjectRequired": "単一の MCP サーバーオブジェクトを貼り付けてください（トップレベルの mcpServers は不要）",
       "piSseUnsupported": "Pi は SSE 接続の MCP サーバーに対応していません。HTTP（streamable HTTP）を使用してください",
       "piInvalidName": "Pi の MCP サーバー名に使えるのは英数字、_、- のみです：{{id}}",
       "piNameConflict": "Pi は - と _ だけが異なるサーバー名を同一とみなします：{{id}} は既存の {{other}} と競合しています",
       "saveFailed": "保存に失敗しました"
     },
     "presets": {
+      "requiresEnv": "環境変数が必要",
       "fetch": {
         "description": "汎用 HTTP リクエストツール。GET/POST などに対応し、API テストや Web データ取得に最適です"
       },
@@ -3219,6 +3323,7 @@
     "openDirectory": "ファイルマネージャーで開く",
     "dailyMemory": {
       "title": "デイリーメモリー",
+      "sectionTitle": "デイリーメモリー",
       "cardTitle": "デイリーメモリーファイル",
       "createToday": "メモリーを追加",
       "empty": "デイリーメモリーファイルはまだありません",
@@ -3268,7 +3373,8 @@
       "invalidJson": "OpenClaw の env は有効な JSON である必要があります。",
       "empty": "OpenClaw の env は空にできません。空オブジェクトの場合は {} を使用してください。",
       "saveSuccess": "環境変数を保存しました",
-      "saveFailed": "環境変数の保存に失敗しました"
+      "saveFailed": "環境変数の保存に失敗しました",
+      "duplicateKey": "重複する変数名が検出されました: {{key}}"
     },
     "tools": {
       "title": "ツール権限",
@@ -3454,6 +3560,8 @@
       "missingRepoInfo": "リポジトリ情報（owner または name）が不足しています",
       "downloadTimeout": "リポジトリ {{owner}}/{{name}} のダウンロードがタイムアウトしました（{{timeout}} 秒）",
       "downloadStalled": "リポジトリ {{owner}}/{{name}} のダウンロードが止まりました（{{timeout}} 秒間データを受信していません）",
+      "downloadTimeoutHint": "ネットワークを確認するか、時間をおいて再試行してください",
+      "skillPathNotFound": "リポジトリ {{owner}}/{{name}} にスキルパス '{{path}}' がありません",
       "skillDirNotFound": "スキルディレクトリが見つかりません: {{path}}",
       "directoryConflict": "スキルディレクトリ '{{directory}}' は既に {{existing_repo}} で使用されています。{{new_repo}} からインストールできません",
       "emptyArchive": "ダウンロードしたアーカイブが空です",
@@ -3463,6 +3571,8 @@
       "archiveDownloadTooLarge": "リポジトリのアーカイブがダウンロード上限 {{limit_mb}} MB を超えたため中止しました",
       "archiveTooManyEntries": "アーカイブのエントリ数が多すぎます（{{count}}）。上限は {{limit}} です",
       "downloadFailed": "ダウンロードに失敗しました: HTTP {{status}}",
+      "allBranchesFailed": "すべてのブランチで失敗しました。試行: {{branches}}",
+      "httpError": "HTTP エラー {{status}}",
       "http403": "GitHub へのアクセスが制限されています（レート制限の可能性）",
       "http404": "リポジトリまたはブランチが見つかりません。URL を確認してください。プライベートリポジトリは先に「スキルリポジトリを管理」でアクセストークンを設定してください",
       "http429": "リクエストが多すぎます。時間をおいて再試行してください",
@@ -3475,12 +3585,16 @@
       "repoTokenStorageFailed": "{{host}} のアクセストークンを読み書きできませんでした。システムの資格情報ストアが使えるか確認してください",
       "getHomeDirFailed": "ユーザーのホームディレクトリを取得できません",
       "noSkillsInZip": "ZIP ファイルにスキルが見つかりません（SKILL.md ファイルが必要です）",
+      "parseMetadataFailed": "スキルメタデータの解析に失敗しました",
+      "networkError": "ネットワークエラー",
+      "fsError": "ファイルシステムエラー",
       "unknownError": "不明なエラー",
       "suggestion": {
         "checkNetwork": "ネットワーク接続を確認してください",
         "checkProxy": "HTTP プロキシの設定を検討してください",
         "retryLater": "時間をおいて再試行してください",
         "checkRepoUrl": "リポジトリ URL とブランチ名を確認してください",
+        "checkDiskSpace": "ディスク容量を確認してください",
         "checkPermission": "ディレクトリの権限を確認してください",
         "uninstallFirst": "同名のスキルを先にアンインストールしてください",
         "checkZipContent": "ZIP ファイルに有効なスキルディレクトリ（SKILL.md を含む）が含まれていることを確認してください"
@@ -3492,6 +3606,7 @@
       "urlPlaceholder": "owner/name、https://github.com/owner/name または https://gitlab.com/group/project",
       "branch": "ブランチ",
       "branchPlaceholder": "main",
+      "pathPlaceholder": "skills（任意。空欄はルート）",
       "add": "リポジトリを追加",
       "list": "追加済みリポジトリ",
       "empty": "リポジトリがありません",
@@ -3513,6 +3628,7 @@
       "addSuccess": "リポジトリ {{owner}}/{{name}} を追加しました。検出スキル: {{count}} 件",
       "addFailed": "追加に失敗しました",
       "removeSuccess": "リポジトリ {{owner}}/{{name}} を削除しました",
+      "removeFailed": "削除に失敗しました",
       "skillCount": "{{count}} 件のスキルを検出"
     },
     "installedSearchAriaLabel": "インストール済みスキルを検索",
@@ -3521,6 +3637,9 @@
       "loading": "skills.sh を検索中...",
       "error": "skills.sh の検索に失敗しました",
       "poweredBy": "Powered by skills.sh"
+    },
+    "filter": {
+      "allRepos": "すべてのリポジトリ"
     },
     "importSuccess": "{{count}} 件のスキルをインポートしました",
     "noUnmanagedFound": "インポートするスキルが見つかりませんでした。すべてのスキルは CC Switch で管理されています。",
@@ -3543,6 +3662,8 @@
       "failed": "バックアップからの復元に失敗しました"
     },
     "installFromZip": {
+      "successSingle": "スキル {{name}} をインストールしました",
+      "successMultiple": "{{count}} 件のスキルをインストールしました",
       "noSkillsFound": "ZIP ファイルにスキルが見つかりません（SKILL.md が必要です）",
       "skippedTitle": "{{count}} 個の Skill をスキップ：フォルダ名が使用中",
       "allSkipped": "インストールしませんでした：ZIP 内の {{count}} 個の Skill のフォルダ名はすべて使用中です",
@@ -3710,9 +3831,13 @@
       "tooLarge": "画像が 2 MB を超えています",
       "decodeFailed": "この画像を読み込めませんでした。別の画像をお試しください",
       "dimensions": "画像が大きすぎます（幅・高さは 4096 ピクセル以下）"
+    },
+    "category": {
+      "aiProvider": "AI プロバイダー"
     }
   },
   "providerIcon": {
+    "colorLabel": "アイコンカラー",
     "selectIcon": "アイコンを選択",
     "clickToChange": "クリックでアイコンを変更",
     "clickToSelect": "クリックでアイコンを選択",
@@ -3734,10 +3859,36 @@
     "disabled": "{{app}} フェイルオーバーが無効になりました",
     "toggleFailed": "操作に失敗しました: {{detail}}",
     "queueAddFailed": "キューへの追加に失敗しました: {{detail}}",
-    "queueRemoveFailed": "キューからの削除に失敗しました: {{detail}}"
+    "queueRemoveFailed": "キューからの削除に失敗しました: {{detail}}",
+    "tooltip": {
+      "takeoverRequired": "先に {{app}} を引き継いでから、フェイルオーバーを有効にしてください"
+    }
   },
   "proxy": {
+    "panel": {
+      "serviceAddress": "サービスアドレス",
+      "addressCopied": "アドレスをコピーしました",
+      "currentProvider": "現在のプロバイダー:",
+      "waitingFirstRequest": "現在のプロバイダー: 最初のリクエスト待ち...",
+      "stoppedTitle": "ルーティングサービス停止中",
+      "stoppedDescription": "上のトグルでサービスを開始できます"
+    },
     "settings": {
+      "alert": {
+        "autoApply": "変更は実行中のルーティングサービスに自動的に同期され、手動での再起動は不要です。"
+      },
+      "validation": {
+        "addressInvalid": "有効なIPアドレスを入力してください",
+        "portMin": "ポートは1024より大きい必要があります",
+        "portMax": "ポートは65535より小さい必要があります",
+        "retryMin": "リトライ回数は負の値にできません",
+        "retryMax": "リトライ回数は10を超えることはできません",
+        "timeoutNonNegative": "タイムアウトは負の値にできません",
+        "timeoutMax": "タイムアウトは600秒を超えることはできません",
+        "timeoutRange": "0または10-600の間の値を入力してください",
+        "streamingTimeoutMin": "タイムアウトは少なくとも5秒必要です",
+        "streamingTimeoutMax": "タイムアウトは300秒を超えることはできません"
+      },
       "toast": {
         "saved": "ルーティング設定を保存しました",
         "saveFailed": "保存に失敗しました: {{error}}"
@@ -3753,6 +3904,7 @@
     "stackMode": {
       "enabled": "{{app}} を集約モードにしました",
       "exitedToDirect": "{{apps}} を直接接続に戻しました",
+      "failoverUnavailable": "{{appLabel}} は集約モードのため、フェイルオーバーは行いません。キューと設定は保持され、ルーティングモードに戻すと再び有効になります",
       "codexStale": {
         "authTitle": "Codex が以前のアカウントをキャッシュしている可能性があります。新しいログインを読み込むにはバックグラウンドサーバーを再起動してください",
         "title": "Codex が古いモデル一覧を使っているため、切り替え後のモデルが表示されません",
@@ -3769,6 +3921,19 @@
         "notRunning": "Codex デーモンは動いていません。次に起動したときに現在のログインとモデル一覧が読み込まれます",
         "failed": "Codex デーモンの再起動に失敗しました：{{error}}"
       }
+    },
+    "failover": {
+      "autoSwitch": "自動フェイルオーバー",
+      "autoSwitchDescription": "有効にするとキューの P1 に即時切り替え、リクエスト失敗時はキュー内の次のプロバイダーを自動で試行します"
+    },
+    "failoverQueue": {
+      "selectProvider": "キューに追加するプロバイダーを選択",
+      "noAvailableProviders": "追加できるプロバイダーがありません",
+      "orderHint": "キューの順序はホームのプロバイダー一覧の順序と一致します。ホームでドラッグして順序を変更できます。",
+      "dragHint": "ドラッグでフェイルオーバー順序を調整します。番号が小さいほど優先度が高くなります。",
+      "removeFailed": "削除に失敗しました",
+      "reorderSuccess": "キュー順序を更新しました",
+      "reorderFailed": "順序の更新に失敗しました"
     },
     "autoFailover": {
       "info": "フェイルオーバーキューに複数のプロバイダーが設定されている場合、リクエストが失敗すると優先度順に試行します。プロバイダーが連続失敗のしきい値に達すると、サーキットブレーカーが開き、一時的にスキップされます。",
@@ -3787,6 +3952,15 @@
       "errorRateHint": "この値を超えるとサーキットブレーカーが開きます",
       "minRequests": "最小リクエスト数",
       "minRequestsHint": "エラー率を計算する前の最小リクエスト数",
+      "explanationTitle": "仕組み",
+      "failureThresholdLabel": "失敗しきい値",
+      "failureThresholdExplain": "この回数連続で失敗すると、サーキットブレーカーが開き、プロバイダーは一時的に利用不可になります",
+      "timeoutLabel": "回復待ち時間",
+      "timeoutExplain": "サーキットが開いた後、半開状態を試みるまでの待ち時間",
+      "successThresholdLabel": "回復成功しきい値",
+      "successThresholdExplain": "半開状態でこの回数成功するとサーキットブレーカーが閉じ、プロバイダーが再び利用可能になります",
+      "errorRateLabel": "エラー率しきい値",
+      "errorRateExplain": "失敗しきい値に達していなくても、エラー率がこの値を超えるとサーキットブレーカーが開きます",
       "maxRetries": "最大リトライ回数",
       "timeoutSettings": "タイムアウト設定",
       "streamingFirstByte": "ストリーミング最初のバイトタイムアウト",
@@ -3837,6 +4011,11 @@
     "disableModelsDevSync": "自動同期をオフにする",
     "modelsDevSyncDisabled": "モデル料金の自動同期をオフにしました。「利用統計 → モデル料金」で再びオンにできます。",
     "disableFailed": "オフにできませんでした：{{error}}"
+  },
+  "proxyConfig": {
+    "appTakeover": "ルーティング有効",
+    "perAppConfig": "アプリ別設定",
+    "recoveryTimeout": "回復待機時間"
   },
   "universalProvider": {
     "duplicate": "複製",
@@ -3996,6 +4175,17 @@
       "designer": "モダンなレスポンシブデザイン、CSS/Tailwindの専門知識",
       "fixer": "コード実装、リファクタリング、テスト、検証",
       "council": "複数モデルの合議エージェント。複数の読み取り専用 councillor を並列実行し、master が最終回答を統合します。"
+    }
+  },
+  "openclawConfig": {
+    "defaultModel": {
+      "primaryPlaceholder": "例: deepseek/deepseek-chat",
+      "fallbacksPlaceholder": "例: openrouter/anthropic/claude-sonnet-4.5"
+    },
+    "modelCatalog": {
+      "aliasPlaceholder": "例: DeepSeek",
+      "addEntry": "モデルを追加",
+      "removeEntry": "削除"
     }
   },
   "subscription": {
@@ -4274,6 +4464,7 @@
       "stackDefaultChanged": "集約のデフォルトを {{provider}} に設定しました。選択済みの集約モデルは引き続き各モデルのプロバイダーを使用します。",
       "clientConfigChanged": "クライアント設定も更新されました。更新後の設定を読み込むには {{app}} を再起動してください。",
       "agyDesktopModelList": "Antigravity デスクトップ版で新しいモデル一覧を見るには再起動が必要です。",
+      "defaultRemembered": "集約に切り替えると、{{provider}} が既定のプロバイダーになります。",
       "restartHint": "{{app}} の再起動後に反映されます。",
       "failed": "切り替えに失敗しました：{{detail}}"
     },
@@ -5344,6 +5535,12 @@
     "downloadingInline": "新しいバージョンをバックグラウンドでダウンロード中…",
     "downloadedInline": "ダウンロード完了"
   },
+  "connectivityCheck": {
+    "batchHint": "現在のアプリの全プロバイダーに対して単一モデルの疎通確認を実行",
+    "batchTest": "一括テスト",
+    "stopBatchHint": "一括テストを停止",
+    "stopping": "停止中"
+  },
   "unreadableEntry": {
     "title": "「{{name}}」のデータを読み取れません",
     "hint": "新しいバージョンの CC Switch で保存された可能性があります。データはそのまま保持され、編集や有効化はできません。アップグレードすると復元されます。削除することもできます。",
@@ -5470,5 +5667,17 @@
     "requestBody": "リクエストボディ",
     "responseHeaders": "レスポンスヘッダー",
     "responseBody": "レスポンスボディ"
+  },
+  "devpanel": {
+    "title": "Fork Dev Panel",
+    "description": "Centralized preview of fork modifications",
+    "badge": "Fork Dev Panel",
+    "version": "Fork Version",
+    "buildMode": "Build Mode",
+    "forkBuild": "Fork Build",
+    "upstreamSync": "Upstream Sync",
+    "upstreamSyncPending": "Not implemented",
+    "upcomingFeatures": "Upcoming Modifications",
+    "upcomingFeaturesHint": "Preset trimming, form layout, model search, home model switching, sidebar panel visibility will be integrated here"
   }
 }
