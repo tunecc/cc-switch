@@ -123,7 +123,6 @@ pub async fn save_settings(
     let tray_style_changed = merged.native_tray_menu != existing.native_tray_menu;
     let visible_apps_changed = merged.visible_apps.clone().unwrap_or_default()
         != existing.visible_apps.clone().unwrap_or_default();
-    let auto_update_disabled = existing.auto_update_enabled && !merged.auto_update_enabled;
     let without_login_changed =
         merged.codex_proxy_without_official_login != existing.codex_proxy_without_official_login;
     let preserve_login_changed = merged.preserve_codex_official_auth_on_switch
@@ -183,11 +182,6 @@ pub async fn save_settings(
         // update_tray_menu），开关一变就重建托盘。Qoder / WorkBuddy 的「已添加」按当前版本的文件现算，
         // 换了版本或目录也要重建。
         crate::tray::refresh_tray_menu(&app);
-    }
-
-    // 关闭自动更新时立即释放内存里已下载的安装包字节，避免几十 MB 常驻进程。
-    if auto_update_disabled {
-        crate::app_update::discard_pending(&app);
     }
 
     // 立即重写，失败时回滚设置，免得界面显示已改好、客户端还是旧的。
