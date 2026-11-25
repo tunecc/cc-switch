@@ -1153,11 +1153,11 @@ function ProviderFormFull({
             !(entry.preset as GeminiProviderPreset).apiFormat,
         );
     } else if (appId === "opencode") {
-      return entriesFor("opencode", opencodeProviderPresets, "opencode", false);
+      return entriesFor("opencode", opencodeProviderPresets, "opencode", true);
     } else if (appId === "openclaw") {
-      return entriesFor("openclaw", openclawProviderPresets, "openclaw", false);
+      return entriesFor("openclaw", openclawProviderPresets, "openclaw", true);
     } else if (appId === "hermes") {
-      return entriesFor("hermes", hermesProviderPresets, "hermes", false);
+      return entriesFor("hermes", hermesProviderPresets, "hermes", true);
     } else if (appId === "zcode") {
       return zcodeProviderPresets.map<PresetEntry>((preset, index) => ({
         id: `zcode-${index}`,
