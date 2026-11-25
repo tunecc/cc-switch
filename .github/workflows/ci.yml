@@ -491,11 +491,7 @@ jobs:
         if: runner.os == 'Windows' && needs.changes.outputs.wsl == 'true'
         shell: pwsh
         run: |
-          $ErrorActionPreference = "Stop"
           wsl.exe -d Ubuntu-24.04 -- bash -lc "rm -rf /var/tmp/cc-switch-windows-test-root && mkdir -p /var/tmp/cc-switch-windows-test-root/{home,temp} && chmod -R 0777 /var/tmp/cc-switch-windows-test-root"
-          if ($LASTEXITCODE -ne 0) {
-            exit $LASTEXITCODE
-          }
           $testRoot = "\\wsl.localhost\Ubuntu-24.04\var\tmp\cc-switch-windows-test-root"
           $testHome = Join-Path $testRoot "home"
           $testTemp = Join-Path $testRoot "temp"
@@ -504,16 +500,32 @@ jobs:
               throw "WSL2-backed test path is unavailable: $path"
             }
           }
-          $bins = @(Get-ChildItem -LiteralPath "src-tauri/target/debug/deps" -Filter "cc_switch_lib-*.exe" -File)
-          if (@($bins).Count -ne 1) {
-            $found = if (@($bins).Count -eq 0) { "(none)" } else { ($bins | ForEach-Object { $_.FullName }) -join ", " }
-            throw "Expected exactly 1 cc_switch_lib-*.exe test binary in src-tauri/target/debug/deps, found $(@($bins).Count): $found"
-          }
-          $testBinary = $bins[0].FullName
-          "CC_SWITCH_TEST_EXE=$testBinary" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           "CC_SWITCH_TEST_HOME=$testHome" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           "CC_SWITCH_WSL_TEST_DIR=$testRoot" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           "CC_SWITCH_WSL_TEST_TEMP=$testTemp" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Compile backend tests with native temp
+        env:
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
+        shell: pwsh
+        run: |
+          $testBinary = cargo test --lib --manifest-path src-tauri/Cargo.toml --no-run --message-format=json |
+            ForEach-Object {
+              if ($_ -match '"reason":"compiler-artifact"') {
+                $artifact = $_ | ConvertFrom-Json
+                if ($artifact.executable -and $artifact.profile.test -and $artifact.target.name -eq 'cc_switch_lib') {
+                  $artifact.executable
+                }
+              }
+            } | Select-Object -First 1 -Wait
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+          if (-not $testBinary) {
+            throw "cc_switch_lib test binary not found in cargo compiler artifacts"
+          }
+          "CC_SWITCH_TEST_EXE=$testBinary" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Run Windows-to-WSL2 filesystem contract
         if: runner.os == 'Windows' && needs.changes.outputs.wsl == 'true'
@@ -529,8 +541,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) {
             exit $LASTEXITCODE
           }
-          $expected = "${testName}: test"
-          if ($testList -notcontains $expected) {
+          if ($testList -notcontains "${testName}: test") {
             throw "Expected ignored test was not discovered: $testName"
           }
           & $env:CC_SWITCH_TEST_EXE $testName --ignored --exact --nocapture
@@ -557,7 +568,7 @@ jobs:
   ci-gate:
     name: CI gate
     runs-on: ubuntu-latest
-    needs: [changes, frontend, frontend-tests, readme-parity, frontend-contracts, backend]
+    needs: [changes, frontend, frontend-tests, readme-parity, frontend-contracts, backend, backend-windows-wsl2]
     if: always()
     permissions: {}
     steps:
