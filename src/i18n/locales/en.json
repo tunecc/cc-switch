@@ -318,7 +318,7 @@
         "account": "Account",
         "accountFollow": "Follow agy's current sign-in",
         "accountMissing": "An account not on this computer",
-        "accountHelp": "With an account selected, Open Terminal first switches agy's sign-in to it (this applies globally: agy sessions started afterwards use it). Add accounts in the Auth Center.",
+        "accountHelp": "Saving a new account binding switches the sign-in for new agy sessions. Opening a terminal from this card also switches to its bound account. Add accounts in the Auth Center.",
         "protocol": "Protocol",
         "protocolGenai": "Gemini native (genai)",
         "protocolOpenai": "OpenAI-compatible (Chat Completions)",
@@ -1397,6 +1397,14 @@
         "invalidResponse": "Service returned invalid data",
         "unavailable": "Service could not provide data"
       }
+    },
+    "copilotVscode": {
+      "enable": "Apply to VS Code Copilot extension",
+      "description": "Automatically apply the CLI's added models and API keys to all detected VS Code profiles. Provider changes sync automatically.",
+      "pending": "VS Code model sync pending",
+      "pendingDescription": "VS Code may still use the previous configuration. Retry to sync the latest changes.",
+      "noTargets": "No VS Code configuration found. Start VS Code once, then try again.",
+      "failed": "Failed to sync VS Code Copilot"
     }
   },
   "apps": {
@@ -2037,7 +2045,8 @@
     "copyCommand": "Copy Command",
     "copyMessage": "Copy Message",
     "conversationHistory": "Conversation History",
-    "copilotDeleteHint": "Delete this session in GitHub Copilot CLI so its session store stays consistent"
+    "copilotDeleteHint": "Delete this session in GitHub Copilot CLI so its session store stays consistent",
+    "codebuddyDeleteHint": "Manage this session in CodeBuddy: background jobs, teammates and file history refer to its transcript"
   },
   "console": {
     "providerSwitchReceived": "Received provider switch event:",
@@ -2388,7 +2397,8 @@
     },
     "defaultCannotRemove": "Copilot's default model belongs to this provider, so it can't be removed or deleted. Pick another provider's model with /model in copilot first.",
     "terminalNeedsAdd": "Add this provider to Copilot first so the terminal can select its model.",
-    "logoutAll": "Logout all accounts"
+    "logoutAll": "Logout all accounts",
+    "autoModelName": "GitHub Copilot Auto"
   },
   "codexOauth": {
     "authStatus": "Auth status",
@@ -2609,7 +2619,8 @@
     "commonConfigHint": "This snippet will be appended to the end of config.toml when 'Apply Common Config' is checked",
     "extractFromCurrent": "Extract from Editor",
     "extractNoCommonConfig": "No common config available to extract from editor",
-    "noCommonConfigToApply": "The common config snippet is empty or contains nothing to write"
+    "noCommonConfigToApply": "The common config snippet is empty or contains nothing to write",
+    "officialSpeedTiersNoList": "This card has no model list: the Fast tier is only added to GPT models in the model list, so it can't be turned on yet. Add GPT models to the list above to turn it on."
   },
   "geminiConfig": {
     "envFile": "Environment Variables (.env)",
@@ -2730,6 +2741,7 @@
     "loginWith": {
       "deepseek": "Sign in with a DeepSeek account",
       "workbuddy": "Sign in with a WorkBuddy account",
+      "codebuddy": "Sign in with a CodeBuddy account",
       "kimi": "Sign in with a Kimi account",
       "claude": "Sign in with a Claude account",
       "chatgpt": "Sign in with a ChatGPT account",
@@ -3156,6 +3168,7 @@
       "duration": "Duration",
       "durationEstimated": "Duration (estimated)",
       "speedTooFew": "Under 100 output tokens, so no speed",
+      "speedBurst": "Arrived in a buffered burst, so no speed",
       "speedEstimateTooFew": "Under 200 output tokens, so no estimate",
       "noTimingSession": "Session logs have no timing data",
       "noFirstToken": "No first-token timing, so no speed",
@@ -5175,6 +5188,7 @@
     },
     "updatedAt": "Updated {{time}}",
     "clickToRefresh": "Click to check again",
+    "manualIdle": "Click refresh to query quota",
     "resetCredits": {
       "label": "Resets",
       "left": "Resets left: {{count}}",
@@ -5302,6 +5316,7 @@
       "failedTitle": "Some apps couldn't be read",
       "filesTitle": "Which files were read",
       "claudeNote": " (top-level mcpServers)",
+      "codebuddyNote": " (the first existing of .mcp.json, mcp.json, ~/.codebuddy.json)",
       "dshNote": " (written to every initialized profile: web, desktop, headless, acp. The home-level ~/.dsh/cordis.patch.yml is neither read nor written; manage the MCP servers in it there)",
       "ok": "Got it",
       "qoderNote": " (top-level mcpServers in settings.json; China edition: ~/.qoder-cn/settings.json)"
@@ -5459,9 +5474,9 @@
       "disableAria": "Turn off the {{count}} selected Skills in",
       "uninstall": "Uninstall"
     },
-    "piColumnTitle": "Pi counts a Skill as enabled when its folder exists in ~/.pi/agent/skills",
+    "piColumnTitle": "Pi also reads ~/.agents/skills, so unchecked skills in that path are still directly available",
     "piHelpTitle": "How Pi counts as enabled",
-    "piHelp": "Whether the folder exists in ~/.pi/agent/skills.",
+    "piHelp": "Pi also reads ~/.agents/skills, so unchecked skills in that path are still directly available.",
     "pop": {
       "onlyApp": "Show only ones enabled in {{app}}",
       "showAll": "Show all Skills"
@@ -5741,7 +5756,6 @@
       "reauthOtherUpdated": "You signed in to a different account than {{target}}. {{login}} is already in the list; its copy was updated."
     },
     "quota": {
-      "updating": "Updating…",
       "loading": "Checking quota…",
       "refresh": "Refresh quota",
       "refreshAria": "Refresh quota for {{login}}",
@@ -5771,6 +5785,33 @@
       "quotaRefreshNotCurrent": "agy can only check the quota of the account it's signed in with. This shows the last quota checked before you switched away. Switch to this account, then refresh.",
       "quotaRefreshDisabledHint": "Switch to this account to check its latest quota",
       "quotaNotFound": "agy was not found or the sign-in state changed. Try again."
+    },
+    "codebuddy": {
+      "mainland": "China",
+      "global": "International",
+      "expiredNote": "Sign-in expired, sign in again",
+      "addedOn": "Added {{date}}",
+      "imported": "Added {{login}}.",
+      "uncollected": "CodeBuddy is signed in as {{login}}, which isn't in this list yet.",
+      "importCurrent": "Add current account",
+      "unrecognized": "CodeBuddy's sign-in file is in an unrecognized format",
+      "unrecognizedNote": "It may be encrypted by WorkBuddy. CC Switch leaves it untouched and can't switch accounts.",
+      "statusLoadFailed": "Couldn't read CodeBuddy accounts. Try again.",
+      "empty": "No CodeBuddy accounts yet. Click Add account to sign in, or add the account CodeBuddy is signed in with.",
+      "login": "Sign in to new account",
+      "current": "In use by CodeBuddy",
+      "pendingNote": "Opened codebuddy in a terminal. Follow the prompts to sign in (type /login if no sign-in screen appears); the account is added here once you finish.",
+      "reopenTerminal": "Reopen terminal",
+      "removeNote": "Only removes CC Switch's copy. CodeBuddy stays signed in.",
+      "localOnly": "Account copies are kept only on this computer and are not synced. Add accounts again on another computer.",
+      "quota": {
+        "credits": "Credits",
+        "enterprise": "Enterprise",
+        "unlimited": "Unlimited",
+        "detail": "{{remaining}} of {{total}} credits left, {{used}} used",
+        "usedDetail": "{{used}} credits used this cycle",
+        "refreshPending": "Token awaiting renewal by CodeBuddy. Switch to this account and use it once, then check again."
+      }
     },
     "workbuddy": {
       "addedOn": "Added {{date}}",
@@ -6127,5 +6168,72 @@
     "requestBody": "Request Body",
     "responseHeaders": "Response Headers",
     "responseBody": "Response Body"
+  },
+  "streamCheck": {
+    "hint": {
+      "blocked": "The system refused the connection. This usually means a firewall or security software is blocking CC Switch. Allow CC Switch network access in your firewall; local network addresses need it too.",
+      "refused": "The address is reachable, but nothing is listening on that port. Make sure the service is running and the port is correct.",
+      "timeout": "The connection timed out. Check your network and the address; a firewall or security software may also be dropping the connection silently.",
+      "dns": "The domain name could not be resolved. Check the domain in the address for typos, and check your network and DNS.",
+      "tls": "The HTTPS connection failed (certificate or handshake error). Check whether the address should use http or https, and whether the server certificate is valid."
+    }
+  },
+  "backgroundTask": {
+    "updateCheckFailed": {
+      "title": "Couldn't check for CC Switch updates",
+      "description": "At startup CC Switch contacts dl.ccswitch.io (with github.com as a fallback) to look for a new version, and this time it failed: {{detail}}. Nothing else is affected; if your network or firewall blocks it, you can ignore this."
+    },
+    "modelsDevSyncFailed": {
+      "title": "Couldn't sync model pricing",
+      "description": "CC Switch periodically fetches model prices from models.dev to calculate usage costs, and this time it failed: {{detail}}. Nothing else is affected."
+    },
+    "networkError": "couldn't reach the server",
+    "mute": "Don't show again",
+    "disableModelsDevSync": "Turn off auto sync",
+    "modelsDevSyncDisabled": "Model pricing auto sync is off. You can turn it back on under Usage Statistics → Model Pricing.",
+    "disableFailed": "Couldn't turn it off: {{error}}"
+  },
+  "codebuddy": {
+    "empty": {
+      "title": "No custom models yet",
+      "description": "CodeBuddy's official models are managed by CodeBuddy itself. To switch official accounts, create a \"CodeBuddy Official Sign-in\" card for the account and click Add here. Custom models already in ~/.codebuddy/models.json appear here automatically. Use the + button in the top-right corner to add a preset or custom model."
+    },
+    "modelsHint": "The model ID is the id written to models.json and the name you pick in /model, usually the endpoint's model name. It can't be changed once added. The display name is the same value as Name above.",
+    "modelIdDuplicate": "This model ID is already in use",
+    "modelIdInvalid": "The model ID can't start or end with a space.",
+    "vendor": "Vendor label",
+    "urlHint": "Use the full path, usually ending in /chat/completions. ${VAR} environment references work.",
+    "urlInvalid": "Enter a valid http(s) URL.",
+    "apiKeyPlaceholder": "Enter an API key, or reference an environment variable as ${MY_API_KEY}",
+    "maxInputTokens": "Max input tokens",
+    "maxOutputTokens": "Max output tokens",
+    "jsonHint": "One model entry in models.json (its id comes from Model ID above). CodeBuddy reloads the file on its own after you save.",
+    "official": {
+      "presetName": "CodeBuddy Official Sign-in",
+      "account": "Account",
+      "accountHint": "Choose the CodeBuddy account this card uses. CodeBuddy can only be signed in to one account at a time: click Add on this card in the provider list to sign CodeBuddy in to it, and a running CodeBuddy picks it up automatically.",
+      "accountDeleted": "Account removed. Choose another one.",
+      "accountDeletedChip": "Account removed",
+      "unbound": "No account chosen yet. Edit the card to choose one.",
+      "statusLoading": "Loading accounts…",
+      "expired": "This account's sign-in has expired. Sign in again in the Auth Center before adding it.",
+      "importCurrent": "Add current sign-in ({{login}})",
+      "adding": "Adding…",
+      "added": "Added {{name}}. CodeBuddy is now signed in to this account; a running CodeBuddy switches automatically, and new sessions use it too.",
+      "addFailed": "Couldn't add: {{error}}",
+      "switched": "CodeBuddy is now signed in to {{name}}. A running CodeBuddy switches automatically, and new sessions use it too.",
+      "switchFailed": "Couldn't switch: {{error}}",
+      "removeHint": "CodeBuddy can only be signed in to one account at a time. Add another official card to switch."
+    },
+    "login": {
+      "confirmTitle": "Sign in to another CodeBuddy account",
+      "confirmMessage": "CodeBuddy is signed in as {{login}} and can only use one account at a time. Continuing first adds that account to the Auth Center, then signs CodeBuddy out for now (the sign-in is kept and no server is contacted), and opens a terminal to sign in to the new account.\n\nAfter this, running CodeBuddy sessions show as signed out until you finish signing in. If you give up, you can restore the original sign-in with one click.",
+      "confirm": "Continue",
+      "signedInHint": "While CodeBuddy is signed in, signing in to a new account first signs it out of the current one: running CodeBuddy sessions show as signed out until you finish signing in.",
+      "pendingReplacing": "Signed CodeBuddy out of the current account for now and opened codebuddy in a terminal. Follow the prompts to sign in to the new account; it's added here once you finish.",
+      "restore": "Restore original sign-in",
+      "restored": "Restored the original CodeBuddy sign-in.",
+      "restoreFailed": "Couldn't restore the original sign-in (CodeBuddy may be writing its sign-in file). Sign in again from the Auth Center or a terminal."
+    }
   }
 }
