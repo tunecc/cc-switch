@@ -1273,6 +1273,14 @@
         "invalidResponse": "サービスが無効なデータを返しました",
         "unavailable": "サービスからデータを取得できません"
       }
+    },
+    "copilotVscode": {
+      "enable": "VS Code Copilot 拡張機能に適用",
+      "description": "CLI に追加したモデルと API キーを、検出したすべての VS Code プロファイルに自動で適用します。プロバイダーの変更も自動で同期されます。",
+      "pending": "VS Code モデルの同期待ち",
+      "pendingDescription": "VS Code は前の設定を使用している可能性があります。再試行して最新の変更を同期してください。",
+      "noTargets": "VS Code の設定が見つかりません。VS Code を一度起動してから再試行してください。",
+      "failed": "VS Code Copilot への同期に失敗しました"
     }
   },
   "apps": {
@@ -1874,7 +1882,8 @@
     "copyCommand": "コマンドをコピー",
     "copyMessage": "メッセージをコピー",
     "conversationHistory": "会話履歴",
-    "copilotDeleteHint": "セッションストアの整合性を保つため、このセッションは GitHub Copilot CLI で削除してください"
+    "copilotDeleteHint": "セッションストアの整合性を保つため、このセッションは GitHub Copilot CLI で削除してください",
+    "codebuddyDeleteHint": "このセッションは CodeBuddy で管理してください。バックグラウンドジョブ、チームメンバー、ファイル履歴がその記録を参照しています"
   },
   "console": {
     "providerSwitchReceived": "プロバイダー切り替えイベントを受信:",
@@ -2184,7 +2193,8 @@
     },
     "defaultCannotRemove": "Copilot の既定モデルがこのプロバイダーのものなので、削除できません。先に copilot の /model でほかのプロバイダーのモデルに切り替えてください。",
     "terminalNeedsAdd": "ターミナルでモデルを選べるよう、先にこのプロバイダーを Copilot に追加してください。",
-    "logoutAll": "すべてのアカウントをログアウト"
+    "logoutAll": "すべてのアカウントをログアウト",
+    "autoModelName": "GitHub Copilot 自動選択"
   },
   "codexOauth": {
     "loginRequired": "先に ChatGPT にログインしてください",
@@ -2390,7 +2400,8 @@
     "commonConfigHint": "「共通設定を適用」がオンの場合、config.toml の末尾に追記されます",
     "extractFromCurrent": "編集内容から抽出",
     "extractNoCommonConfig": "編集内容から抽出できる共通設定がありません",
-    "noCommonConfigToApply": "共通設定スニペットが空か、書き込む内容がありません"
+    "noCommonConfigToApply": "共通設定スニペットが空か、書き込む内容がありません",
+    "officialSpeedTiersNoList": "このカードにはモデル一覧がありません。Fast ティアはモデル一覧の GPT モデルにだけ付くため、今はオンにできません。上のモデル一覧に GPT モデルを追加するとオンにできます。"
   },
   "geminiConfig": {
     "envFile": "環境変数 (.env)",
@@ -2503,6 +2514,7 @@
     "loginWith": {
       "deepseek": "DeepSeek アカウントでログイン",
       "workbuddy": "WorkBuddy アカウントでログイン",
+      "codebuddy": "CodeBuddy アカウントでログイン",
       "kimi": "Kimi アカウントでログイン",
       "claude": "Claude アカウントでログイン",
       "chatgpt": "ChatGPT アカウントでログイン",
@@ -2898,6 +2910,7 @@
       "duration": "所要時間",
       "durationEstimated": "所要時間（推定）",
       "speedTooFew": "出力が 100 トークン未満のため速度は出しません",
+      "speedBurst": "バッファ後の一括到着とみられるため速度は出しません",
       "speedEstimateTooFew": "出力が 200 トークン未満のため速度は推定しません",
       "noTimingSession": "セッションログには計測データがありません",
       "noFirstToken": "最初のトークンの計測がないため速度は出しません",
@@ -3974,18 +3987,13 @@
     "stopWithRestoreFailed": "停止に失敗しました: {{detail}}"
   },
   "streamCheck": {
-    "reachable": "{{providerName}} は接続可能 ({{responseTimeMs}}ms)",
-    "reachableSlow": "{{providerName}} は接続可能だが低速 ({{responseTimeMs}}ms)",
-    "unreachable": "{{providerName}} に接続できません: {{message}}",
-    "unreachableHint": "接続を確立できませんでした（DNS / 接続 / TLS / タイムアウト）。base_url とネットワークを確認してください。",
     "hint": {
       "blocked": "システムが接続を拒否しました。多くの場合、ファイアウォールやセキュリティソフトが CC Switch をブロックしています。ファイアウォールで CC Switch のネットワーク接続を許可してください（ローカルネットワークのアドレスへの接続にも必要です）。",
       "refused": "アドレスには到達できますが、このポートで動いているサービスがありません。サービスが起動しているか、ポートが正しいか確認してください。",
       "timeout": "接続がタイムアウトしました。ネットワークとアドレスを確認してください。ファイアウォールやセキュリティソフトが応答せずに接続を遮断している可能性もあります。",
       "dns": "ドメイン名を解決できませんでした。アドレスのドメインに誤りがないか、ネットワークと DNS が正常か確認してください。",
       "tls": "HTTPS 接続に失敗しました（証明書またはハンドシェイクのエラー）。アドレスが http と https のどちらを使うべきか、サーバー証明書が有効か確認してください。"
-    },
-    "error": "{{providerName}} のチェックでエラーが発生しました: {{error}}"
+    }
   },
   "backgroundTask": {
     "updateCheckFailed": {
@@ -3994,7 +4002,7 @@
     },
     "modelsDevSyncFailed": {
       "title": "モデル料金を同期できませんでした",
-      "description": "CC Switch は利用料金の計算のため、定期的に {{source}} からモデル料金を取得しますが、今回は失敗しました：{{detail}}。ほかの機能には影響しません。"
+      "description": "CC Switch は利用料金の計算のため、定期的に models.dev からモデル料金を取得しますが、今回は失敗しました：{{detail}}。ほかの機能には影響しません。"
     },
     "networkError": "サーバーに接続できませんでした",
     "mute": "今後表示しない",
@@ -4637,6 +4645,7 @@
     },
     "updatedAt": "{{time}}に更新",
     "clickToRefresh": "クリックで再取得",
+    "manualIdle": "更新をクリックして残量を取得",
     "resetCredits": {
       "label": "リセット",
       "left": "リセット 残り {{count}} 回",
@@ -4793,6 +4802,7 @@
       "failedTitle": "読み込めなかったアプリがあります",
       "filesTitle": "読み込んだファイル",
       "claudeNote": "（トップレベルの mcpServers）",
+      "codebuddyNote": "（.mcp.json → mcp.json → ~/.codebuddy.json の順で最初に見つかったファイル）",
       "dshNote": "（初期化済みのすべての profile に書き込みます：web、desktop、headless、acp。ホームレベルの ~/.dsh/cordis.patch.yml は読み書きしません。そこにある MCP はそのファイルで管理してください）",
       "ok": "OK",
       "qoderNote": "（settings.json のトップレベルの mcpServers。中国版は ~/.qoder-cn/settings.json）",
@@ -4951,9 +4961,9 @@
       "disableAria": "選択した {{count}} 件の Skill をこのアプリでオフ",
       "uninstall": "アンインストール"
     },
-    "piColumnTitle": "Pi は ~/.pi/agent/skills にそのフォルダーがあるかで判定します",
+    "piColumnTitle": "Pi は ~/.agents/skills も読み込むため、未選択でもそのパスにあるスキルはそのまま利用できます",
     "piHelpTitle": "Pi の有効の判定",
-    "piHelp": "~/.pi/agent/skills にそのフォルダーがあるかどうかです。",
+    "piHelp": "Pi は ~/.agents/skills も読み込むため、未選択でもそのパスにあるスキルはそのまま利用できます。",
     "pop": {
       "onlyApp": "{{app}} で有効なものだけ表示",
       "showAll": "すべての Skill を表示"
@@ -5248,7 +5258,6 @@
       "reauthOtherUpdated": "{{target}} ではないアカウントにログインしました。{{login}} はすでに一覧にあり、コピーを更新しました。"
     },
     "quota": {
-      "updating": "更新中…",
       "loading": "残量を確認中…",
       "refresh": "残量を更新",
       "refreshAria": "{{login}} の残量を更新",
@@ -5281,7 +5290,32 @@
       "quotaCliMissing": "残量の確認には Antigravity CLI（agy）が必要です。「アプリ」ページでインストールしてから更新してください。",
       "quotaNotFound": "ログイン状態が変化しました。再試行してください。"
     },
-    "codebuddy": {},
+    "codebuddy": {
+      "mainland": "国内版",
+      "global": "国際版",
+      "expiredNote": "ログインの有効期限切れ、再ログインが必要です",
+      "addedOn": "{{date}}に追加",
+      "imported": "{{login}} を追加しました。",
+      "uncollected": "CodeBuddy は {{login}} でログイン中ですが、まだここに追加されていません。",
+      "importCurrent": "現在のアカウントを追加",
+      "unrecognized": "CodeBuddy のログインファイルの形式を認識できません",
+      "unrecognizedNote": "WorkBuddy によって暗号化管理されている可能性があります。CC Switch はこのファイルを変更せず、アカウントを切り替えることもできません。",
+      "statusLoadFailed": "CodeBuddy のアカウントを読み込めませんでした。もう一度お試しください。",
+      "empty": "CodeBuddy のアカウントはまだありません。「アカウントを追加」からログインするか、CodeBuddy で現在ログイン中のアカウントを追加してください。",
+      "current": "CodeBuddy で使用中",
+      "pendingNote": "ターミナルで codebuddy を起動しました。案内に従ってログインしてください（ログイン画面が出ない場合は /login を入力）。完了するとここに自動で追加されます。",
+      "reopenTerminal": "ターミナルを再度開く",
+      "removeNote": "CC Switch 内のコピーだけを削除します。CodeBuddy からはログアウトしません。",
+      "localOnly": "アカウントのコピーはこのコンピューターにのみ保存され、クラウド同期されません。別のコンピューターでは取り込み直してください。",
+      "quota": {
+        "credits": "クレジット",
+        "enterprise": "エンタープライズ",
+        "unlimited": "無制限",
+        "detail": "クレジット残り {{remaining}} / 合計 {{total}}、使用済み {{used}}",
+        "usedDetail": "今期の使用済みクレジット {{used}}",
+        "refreshPending": "トークンは CodeBuddy による更新待ちです。このアカウントに切り替えて一度使ってから再確認してください。"
+      }
+    },
     "workbuddy": {
       "addedOn": "{{date}}に取り込み",
       "expiredNote": "ログインの有効期限が切れています。「再ログイン」をクリックし、{{app}} でこのアカウントにログインしてください",
@@ -5453,6 +5487,7 @@
     "modelIdInvalid": "モデル ID の先頭と末尾に空白は使えません。",
     "vendor": "ベンダー表示名",
     "urlHint": "完全なパスを入力します（通常は /chat/completions で終わります）。${VAR} の環境変数参照も使えます。",
+    "urlInvalid": "有効な http(s) URL を入力してください。",
     "apiKeyPlaceholder": "API キーを入力するか、${MY_API_KEY} で環境変数を参照します",
     "maxInputTokens": "最大入力トークン",
     "maxOutputTokens": "最大出力トークン",
@@ -5468,9 +5503,7 @@
       "addFailed": "追加に失敗しました：{{error}}",
       "switched": "CodeBuddy を {{name}} に切り替えました。実行中の CodeBuddy も自動で切り替わり、新しいセッションもこのアカウントを使います。",
       "switchFailed": "切り替えに失敗しました：{{error}}",
-      "removeHint": "CodeBuddy は同時に 1 つのアカウントにしかログインできません。別の公式カードを追加すると切り替わります",
-      "accountRemoved": "このアカウントは認証センターから削除されました",
-      "unboundManaged": "公式アカウントが連携されていません。認証センターからサインインしてください"
+      "removeHint": "CodeBuddy は同時に 1 つのアカウントにしかログインできません。別の公式カードを追加すると切り替わります"
     },
     "login": {
       "confirmTitle": "別の CodeBuddy アカウントでログイン",
