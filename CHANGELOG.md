@@ -219,6 +219,12 @@ Antigravity gets route, failover and aggregation modes: agy requests can go thro
 ### Internal
 
 - CI tiers PR backend checks across operating systems and speeds up Rust compilation (#10017).
+## [4.0.45-3] - 2026-12-01
+
+### Changed
+
+- **Release Build Runner**: macOS release builds now run on `macos-15-intel` because GitHub's `macos-15` arm64 runner pool was repeatedly unavailable. The build still cross-compiles to `aarch64-apple-darwin`, so the published macOS package remains an arm64 unsigned build; this republishes the 4.0.45-2 request-details fix with macOS artifacts.
+
 ## [4.0.45-2] - 2026-12-01
 
 ### Fixed
