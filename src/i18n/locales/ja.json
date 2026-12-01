@@ -2400,8 +2400,7 @@
     "commonConfigHint": "「共通設定を適用」がオンの場合、config.toml の末尾に追記されます",
     "extractFromCurrent": "編集内容から抽出",
     "extractNoCommonConfig": "編集内容から抽出できる共通設定がありません",
-    "noCommonConfigToApply": "共通設定スニペットが空か、書き込む内容がありません",
-    "officialSpeedTiersNoList": "このカードにはモデル一覧がありません。Fast ティアはモデル一覧の GPT モデルにだけ付くため、今はオンにできません。上のモデル一覧に GPT モデルを追加するとオンにできます。"
+    "noCommonConfigToApply": "共通設定スニペットが空か、書き込む内容がありません"
   },
   "geminiConfig": {
     "envFile": "環境変数 (.env)",
@@ -3987,13 +3986,18 @@
     "stopWithRestoreFailed": "停止に失敗しました: {{detail}}"
   },
   "streamCheck": {
+    "reachable": "{{providerName}} は接続可能 ({{responseTimeMs}}ms)",
+    "reachableSlow": "{{providerName}} は接続可能だが低速 ({{responseTimeMs}}ms)",
+    "unreachable": "{{providerName}} に接続できません: {{message}}",
+    "unreachableHint": "接続を確立できませんでした（DNS / 接続 / TLS / タイムアウト）。base_url とネットワークを確認してください。",
     "hint": {
       "blocked": "システムが接続を拒否しました。多くの場合、ファイアウォールやセキュリティソフトが CC Switch をブロックしています。ファイアウォールで CC Switch のネットワーク接続を許可してください（ローカルネットワークのアドレスへの接続にも必要です）。",
       "refused": "アドレスには到達できますが、このポートで動いているサービスがありません。サービスが起動しているか、ポートが正しいか確認してください。",
       "timeout": "接続がタイムアウトしました。ネットワークとアドレスを確認してください。ファイアウォールやセキュリティソフトが応答せずに接続を遮断している可能性もあります。",
       "dns": "ドメイン名を解決できませんでした。アドレスのドメインに誤りがないか、ネットワークと DNS が正常か確認してください。",
       "tls": "HTTPS 接続に失敗しました（証明書またはハンドシェイクのエラー）。アドレスが http と https のどちらを使うべきか、サーバー証明書が有効か確認してください。"
-    }
+    },
+    "error": "{{providerName}} のチェックでエラーが発生しました: {{error}}"
   },
   "backgroundTask": {
     "updateCheckFailed": {
@@ -4002,7 +4006,7 @@
     },
     "modelsDevSyncFailed": {
       "title": "モデル料金を同期できませんでした",
-      "description": "CC Switch は利用料金の計算のため、定期的に models.dev からモデル料金を取得しますが、今回は失敗しました：{{detail}}。ほかの機能には影響しません。"
+      "description": "CC Switch は利用料金の計算のため、定期的に {{source}} からモデル料金を取得しますが、今回は失敗しました：{{detail}}。ほかの機能には影響しません。"
     },
     "networkError": "サーバーに接続できませんでした",
     "mute": "今後表示しない",
@@ -5487,7 +5491,6 @@
     "modelIdInvalid": "モデル ID の先頭と末尾に空白は使えません。",
     "vendor": "ベンダー表示名",
     "urlHint": "完全なパスを入力します（通常は /chat/completions で終わります）。${VAR} の環境変数参照も使えます。",
-    "urlInvalid": "有効な http(s) URL を入力してください。",
     "apiKeyPlaceholder": "API キーを入力するか、${MY_API_KEY} で環境変数を参照します",
     "maxInputTokens": "最大入力トークン",
     "maxOutputTokens": "最大出力トークン",
@@ -5503,7 +5506,9 @@
       "addFailed": "追加に失敗しました：{{error}}",
       "switched": "CodeBuddy を {{name}} に切り替えました。実行中の CodeBuddy も自動で切り替わり、新しいセッションもこのアカウントを使います。",
       "switchFailed": "切り替えに失敗しました：{{error}}",
-      "removeHint": "CodeBuddy は同時に 1 つのアカウントにしかログインできません。別の公式カードを追加すると切り替わります"
+      "removeHint": "CodeBuddy は同時に 1 つのアカウントにしかログインできません。別の公式カードを追加すると切り替わります",
+      "accountRemoved": "このアカウントは認証センターから削除されました",
+      "unboundManaged": "公式アカウントが連携されていません。認証センターからサインインしてください"
     },
     "login": {
       "confirmTitle": "別の CodeBuddy アカウントでログイン",
@@ -5572,19 +5577,29 @@
   },
   "zcode": {
     "addModel": "モデルを追加",
+    "apiKeyRequired": "API Key は必須です",
     "baseUrl": "ベース URL",
     "baseUrlHint": "カスタム API エンドポイント URL",
+    "baseUrlRequired": "ベース URL は必須です",
     "kind": "プロバイダーの種類",
     "kindHint": "このプロバイダーが使用する API プロトコル形式",
     "kindPlaceholder": "プロバイダーの種類を選択",
+    "limitContext": "コンテキスト",
+    "limitOutput": "出力",
     "modelId": "モデル ID",
     "modelLimits": "トークン制限",
     "modelLimitsHint": "空欄のままにすると ZCode の推奨値を使用します。",
     "models": "モデル",
     "modelsHint": "モデル ID は API リクエストで送信されるモデル名です。",
+    "noModels": "モデルが設定されていません",
+    "providerKey": "プロバイダーキー",
+    "providerKeyDuplicate": "このキーは既に使用されています",
     "providerKeyHint": "~/.zcode/v2/provider_config.json 内の固有識別子。英字、数字、コロン、アンダースコア、ハイフンのみ使用できます。",
     "providerKeyInvalid": "無効な形式です。英字、数字、コロン、アンダースコア、ハイフンのみ使用できます。",
     "providerKeyLockedHint": "キーは provider_config.json の providerId で、作成後は変更できません。",
+    "providerKeyPlaceholder": "my-provider",
+    "providerKeyRequired": "プロバイダーキーは必須です",
+    "providerKeyStatusLoading": "プロバイダーキーの状態を読み込んでいます。後でもう一度お試しください",
     "providerName": "プロバイダー名",
     "providerNameHint": "ZCode に表示される名前",
     "providerNamePlaceholder": "マイプロバイダー",

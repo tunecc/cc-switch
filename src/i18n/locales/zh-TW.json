@@ -2401,8 +2401,7 @@
     "commonConfigHint": "該片段會在勾選「套用通用設定」時附加到 config.toml 末尾",
     "extractFromCurrent": "從編輯內容擷取",
     "extractNoCommonConfig": "目前編輯內容沒有可擷取的通用設定",
-    "noCommonConfigToApply": "通用設定片段為空或沒有可寫入的內容",
-    "officialSpeedTiersNoList": "這張卡沒有模型列表：Fast 檔只加在模型列表裡的 GPT 模型上，所以現在打不開。在上面的模型列表裡加上 GPT 模型後才能開啟。"
+    "noCommonConfigToApply": "通用設定片段為空或沒有可寫入的內容"
   },
   "geminiConfig": {
     "envFile": "環境變數 (.env)",
@@ -3988,13 +3987,18 @@
     "stopWithRestoreFailed": "停止失敗：{{detail}}"
   },
   "streamCheck": {
+    "reachable": "{{providerName}} 連通正常 ({{responseTimeMs}}ms)",
+    "reachableSlow": "{{providerName}} 連通但較慢 ({{responseTimeMs}}ms)",
+    "unreachable": "{{providerName}} 無法連通: {{message}}",
+    "unreachableHint": "無法建立連線（DNS / 連線 / TLS / 逾時）。請檢查 base_url 與網路。",
     "hint": {
       "blocked": "系統拒絕了這次連線，通常是防火牆或安全軟體攔截了 CC Switch。請在防火牆裡允許 CC Switch 連網，連線區域網路位址也需要放行。",
       "refused": "位址可以到達，但這個連接埠上沒有服務在執行。請確認服務已經啟動、連接埠填寫正確。",
       "timeout": "連線逾時。請檢查網路和位址是否正確；也可能是防火牆或安全軟體攔截了連線但沒有回應。",
       "dns": "網域名稱解析失敗。請檢查位址裡的網域有沒有寫錯，或者網路、DNS 是否正常。",
       "tls": "HTTPS 連線失敗（憑證或交握出錯）。請檢查位址該用 http 還是 https，以及伺服器憑證是否有效。"
-    }
+    },
+    "error": "{{providerName}} 檢查出錯：{{error}}"
   },
   "backgroundTask": {
     "updateCheckFailed": {
@@ -4003,7 +4007,7 @@
     },
     "modelsDevSyncFailed": {
       "title": "同步模型定價失敗",
-      "description": "CC Switch 會定期從 models.dev 取得模型價格，用來計算用量費用，這次沒有成功：{{detail}}。不影響其他功能。"
+      "description": "CC Switch 會定期從 {{source}} 取得模型價格，用來計算用量費用，這次沒有成功：{{detail}}。不影響其他功能。"
     },
     "networkError": "連不上伺服器",
     "mute": "不再提示",
@@ -5488,7 +5492,6 @@
     "modelIdInvalid": "模型 ID 不能以空格開頭或結尾。",
     "vendor": "廠商標籤",
     "urlHint": "填寫完整路徑，通常以 /chat/completions 結尾；支援 ${VAR} 環境變數參照。",
-    "urlInvalid": "請輸入有效的 http(s) 位址。",
     "apiKeyPlaceholder": "輸入 API Key，或寫成 ${MY_API_KEY} 參照環境變數",
     "maxInputTokens": "最大輸入 Token",
     "maxOutputTokens": "最大輸出 Token",
@@ -5504,7 +5507,9 @@
       "addFailed": "新增失敗：{{error}}",
       "switched": "CodeBuddy 已切換到 {{name}}。正在執行的 CodeBuddy 會自動換過去，新開的也會使用它。",
       "switchFailed": "切換失敗：{{error}}",
-      "removeHint": "CodeBuddy 同時只能登入一個帳號，新增另一張官方卡即可切換"
+      "removeHint": "CodeBuddy 同時只能登入一個帳號，新增另一張官方卡即可切換",
+      "accountRemoved": "此帳號已從授權中心移除",
+      "unboundManaged": "未綁定官方帳號，請前往授權中心登入"
     },
     "login": {
       "confirmTitle": "登入新的 CodeBuddy 帳號",
@@ -5573,19 +5578,29 @@
   },
   "zcode": {
     "addModel": "新增模型",
+    "apiKeyRequired": "API Key 不能為空",
     "baseUrl": "基礎 URL",
     "baseUrlHint": "自訂 API 端點位址",
+    "baseUrlRequired": "基礎 URL 不能為空",
     "kind": "供應商類型",
     "kindHint": "此供應商使用的 API 協定格式",
     "kindPlaceholder": "選擇供應商類型",
+    "limitContext": "上下文",
+    "limitOutput": "輸出",
     "modelId": "模型 ID",
     "modelLimits": "Token 限制",
     "modelLimitsHint": "留空則沿用 ZCode 的建議值。",
     "models": "模型",
     "modelsHint": "模型 ID 就是請求介面時傳送的模型名稱。",
+    "noModels": "未設定任何模型",
+    "providerKey": "供應商識別碼",
+    "providerKeyDuplicate": "此識別碼已被使用",
     "providerKeyHint": "在 ~/.zcode/v2/provider_config.json 中的唯一識別碼。僅能使用字母、數字、冒號、底線和連字號。",
     "providerKeyInvalid": "格式無效。僅能使用字母、數字、冒號、底線和連字號。",
     "providerKeyLockedHint": "識別碼就是 provider_config.json 裡的 providerId，建立後不能再修改。",
+    "providerKeyPlaceholder": "my-provider",
+    "providerKeyRequired": "供應商識別碼不能為空",
+    "providerKeyStatusLoading": "正在載入供應商識別碼狀態，請稍後再試",
     "providerName": "供應商名稱",
     "providerNameHint": "在 ZCode 中顯示的名稱",
     "providerNamePlaceholder": "我的供應商",
