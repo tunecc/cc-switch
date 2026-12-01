@@ -36,7 +36,7 @@ function DetailSection({ label, value }: { label: string; value: unknown }) {
       <Label className="text-xs font-normal text-muted-foreground">
         {label}
       </Label>
-      <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all rounded-md border border-border-default bg-muted/40 p-2 font-mono text-xs leading-relaxed">
+      <pre className="whitespace-pre-wrap break-all rounded-md border border-border-default bg-muted/40 p-2 font-mono text-xs leading-relaxed">
         {truncateText(formatValue(value))}
       </pre>
     </div>
@@ -78,7 +78,10 @@ export function ConnectivityDetailDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl" zIndex="alert">
+      <DialogContent
+        className="flex h-[min(85vh,56rem)] max-h-[min(85vh,56rem)] w-[min(72rem,calc(100vw-4rem))] max-w-none flex-col gap-0"
+        zIndex="alert"
+      >
         <DialogHeader>
           <DialogTitle>
             {t("connectivityTest.requestDetails", {
@@ -89,7 +92,7 @@ export function ConnectivityDetailDialog({
             {description}
           </DialogDescription>
         </DialogHeader>
-        <div className="flex-1 space-y-4 overflow-y-auto px-6 py-4">
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-4">
           <DetailSection
             label={sectionLabel("requestUrl", "请求 URL")}
             value={result?.requestUrl}
