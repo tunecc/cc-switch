@@ -5,6 +5,12 @@ All notable changes to CC Switch will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.45-2] - 2026-12-01
+
+### Fixed
+
+- **Request Details Dialog Size**: The per-model connectivity test "Request Details" dialog was capped at `max-w-2xl` and each field had its own `max-h-48` scroll area, so only a small slice was visible per scroll and the body could collapse under WebKit. The dialog now matches the main connectivity test dialog (`min(72rem, 100vw - 4rem)` wide, `min(85vh, 56rem)` tall) with a single `min-h-0 flex-1` scrolling body and no nested per-field scroll areas.
+
 ## [4.0.45] - 2026-11-29
 
 Antigravity third-party cards now switch like Claude Code: switching writes an Enterprise Gateway block into `~/.gemini/config/config.json`, so new agy sessions and Antigravity Desktop (after a restart) use the relay without opening a terminal from the card. The tray lists Antigravity provider cards, and the provider form edits the gateway protocol, model list and CA certificate with a preview of the resulting `config.json`. Antigravity Desktop's own credential copies are kept in sync after a switch or sign-in. Claude Desktop model-mapping cards get the Full URL toggle, and Skills discovery skips repositories that have not changed. Fixes cover Windows tool installs under temp paths with spaces and parentheses, Codex tool turns to Fable 5.2 rejected locally, agy ignoring the global proxy and the desktop installer's `agy.exe`, the Linux AppImage crashing on newer Wayland systems, "Symlink only" Skills sync on Windows without Developer Mode, Copilot quota missing in the tray, Kimi For Coding Global quota, Codex standalone web search in aggregation mode, streamed tool calls with empty names, Pi sessions over 128 MiB, Hermes and OpenCode remote MCP servers imported as SSE, empty MCP arguments, IME input in more provider forms and screen readers reading the interface in Chinese.
