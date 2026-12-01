@@ -26,6 +26,7 @@ export interface ZCodeProviderPreset {
   icon?: string;
   iconColor?: string;
   isCustomTemplate?: boolean;
+  hidden?: boolean;
 }
 
 /**
