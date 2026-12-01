@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { ConnectivityTestDialog } from "@/components/providers/ConnectivityTestDialog";
 import { providersApi } from "@/lib/api/providers";
@@ -252,6 +258,28 @@ describe("ConnectivityTestDialog behaviors", () => {
 
     await waitFor(() => {
       expect(screen.getByText("https://relay/v1/messages")).toBeInTheDocument();
+    });
+
+    // 详情弹窗沿用主弹窗的大尺寸，并把五个字段放进同一个正文滚动区
+    const detailDialog = screen.getByRole("dialog", { name: "请求详情" });
+    expect(detailDialog.classList.contains("h-[min(85vh,56rem)]")).toBe(true);
+    expect(
+      detailDialog.classList.contains("w-[min(72rem,calc(100vw-4rem))]"),
+    ).toBe(true);
+    expect(detailDialog.classList.contains("max-w-none")).toBe(true);
+    expect(detailDialog.querySelectorAll(".overflow-y-auto")).toHaveLength(1);
+    expect(detailDialog.querySelector(".max-h-48")).toBeNull();
+    for (const label of ["请求 URL", "请求头", "请求体", "响应头", "响应体"]) {
+      expect(screen.getByText(label)).toBeInTheDocument();
+    }
+
+    fireEvent.click(
+      within(detailDialog).getByRole("button", { name: /关闭|close/i }),
+    );
+    await waitFor(() => {
+      expect(
+        screen.queryByRole("dialog", { name: "请求详情" }),
+      ).not.toBeInTheDocument();
     });
   });
 
