@@ -85,6 +85,11 @@ Antigravity gets route, failover and aggregation modes: agy requests can go thro
 ### Internal
 
 - CI tiers PR backend checks across operating systems and speeds up Rust compilation (#10017).
+## [4.0.45-2] - 2026-12-01
+
+### Fixed
+
+- **Request Details Dialog Size**: The per-model connectivity test "Request Details" dialog was capped at `max-w-2xl` and each field had its own `max-h-48` scroll area, so only a small slice was visible per scroll and the body could collapse under WebKit. The dialog now matches the main connectivity test dialog (`min(72rem, 100vw - 4rem)` wide, `min(85vh, 56rem)` tall) with a single `min-h-0 flex-1` scrolling body and no nested per-field scroll areas.
 
 ## [4.0.45] - 2026-11-29
 
