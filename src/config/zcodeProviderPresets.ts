@@ -27,6 +27,7 @@ export interface ZCodeProviderPreset extends PresetFamilyFields {
   icon?: string;
   iconColor?: string;
   isCustomTemplate?: boolean;
+  hidden?: boolean;
 }
 
 /**
