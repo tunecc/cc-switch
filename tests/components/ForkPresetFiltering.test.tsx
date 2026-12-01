@@ -6,6 +6,8 @@ import { CopilotProviderForm } from "@/components/providers/forms/CopilotProvide
 import { WorkBuddyProviderForm } from "@/components/providers/forms/WorkBuddyProviderForm";
 import { KimiProviderForm } from "@/components/providers/forms/KimiProviderForm";
 import { CodebuddyProviderForm } from "@/components/providers/forms/CodebuddyProviderForm";
+import { filterForkPresets } from "@/config/forkPresetFilter";
+import { zcodeProviderPresets } from "@/config/zcodeProviderPresets";
 import { setProviders } from "../msw/state";
 import { renderWithQueryClient } from "../utils/testQueryClient";
 
@@ -230,5 +232,10 @@ describe("fork preset filtering", () => {
         screen.queryByRole("button", { name: vendor }),
       ).not.toBeInTheDocument();
     }
+  });
+
+  it("hides every ZCode third-party preset under the fork preset policy", () => {
+    expect(zcodeProviderPresets.length).toBeGreaterThan(0);
+    expect(filterForkPresets("zcode", zcodeProviderPresets)).toEqual([]);
   });
 });
