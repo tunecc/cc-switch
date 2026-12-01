@@ -5,6 +5,12 @@ All notable changes to CC Switch will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.45-3] - 2026-12-01
+
+### Changed
+
+- **Release Build Runner**: macOS release builds now run on `macos-15-intel` because GitHub's `macos-15` arm64 runner pool was repeatedly unavailable. The build still cross-compiles to `aarch64-apple-darwin`, so the published macOS package remains an arm64 unsigned build; this republishes the 4.0.45-2 request-details fix with macOS artifacts.
+
 ## [4.0.45-2] - 2026-12-01
 
 ### Fixed

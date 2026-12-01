@@ -151,13 +151,13 @@
 - **Claude Desktop 完整 URL**：见第 3 节，按上游接纳。
 - **模型过滤**：见第 5 / 10 节，快捷切换与连通性测试统一接受上游 #10026 过滤。
 - **数据库**：schema v28→v29 增加 `enabled_zcode`；fork 的 `website_url_2` 列、解码、更新守卫与测试继续保留。
-- **发布范围**：上游 Linux AppImage 修复不进入 fork；仍只发布 Windows x64 与 macOS arm64 未签名包。
+- **发布范围**：上游 Linux AppImage 修复不进入 fork；仍只发布 Windows x64 与 macOS arm64 未签名包。macOS 构建使用 `macos-15-intel` runner 交叉编译 `aarch64-apple-darwin`，以避开 GitHub `macos-15` arm64 runner 的容量问题。
 
 ---
 
 ## 版本号
 
-采用 `4.0.45-2` 形式（合法 semver，且 Windows MSI 的第 4 位版本号为 2），与上游版本号明确区分。
+采用 `4.0.45-3` 形式（合法 semver，且 Windows MSI 的第 4 位版本号为 3），与上游版本号明确区分。
 
 ## 与上游同步
 
