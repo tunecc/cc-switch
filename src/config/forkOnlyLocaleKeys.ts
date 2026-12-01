@@ -8,8 +8,8 @@
  * autoUpdate.* 与 codexOauth.reauthTitle、settings.authCenter.title 均不是 locale 删除豁免。
  * 上游键仍按上游口径严格校验，不做任何放宽。
  *
- * v4.0.43 轮按上游 en.json 复核：fork 专属 397 个、fork 已移除 5 个。
- * 上游本轮删除的旧账号选择文案已从 en/zh/zh-TW/ja 删除（不进任何豁免清单）。
+ * v4.0.45 轮按上游 en.json 复核：fork 专属 400 个、fork 已移除 5 个。
+ * 上游本轮删除的 agy 运行中/card 隔离、V-API、session 导出短文案已从 en/zh/zh-TW/ja 删除（不进任何豁免清单）。
  * 生成方法见 docs/HOW_TO_REBASE_UPSTREAM.md §4.17。
  */
 export const FORK_ONLY_LOCALE_KEYS: ReadonlySet<string> = new Set([
@@ -223,6 +223,8 @@ export const FORK_ONLY_LOCALE_KEYS: ReadonlySet<string> = new Set([
   "provider.editCommonConfigButton",
   "provider.editCommonConfigHint",
   "provider.editCommonConfigTitle",
+  "provider.form.agy.envFile",
+  "provider.form.agy.envFileHint",
   "provider.noProvidersDescriptionSnippet",
   "provider.noRoutingSupport",
   "provider.quickMoveAlreadyBottom",
@@ -235,6 +237,7 @@ export const FORK_ONLY_LOCALE_KEYS: ReadonlySet<string> = new Set([
   "providerForm.modelOneMToggleAll",
   "providerForm.noModelsFound",
   "providerForm.partnerPromotion.everyapi",
+  "providerForm.partnerPromotion.vapi",
   "providerForm.searchModels",
   "providerForm.websiteUrl2Placeholder",
   "providerIcon.colorLabel",

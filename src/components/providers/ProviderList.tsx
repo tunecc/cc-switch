@@ -40,7 +40,6 @@ import {
 } from "@/hooks/useHermes";
 import { useZcodeLiveProviderIds } from "@/hooks/useZcode";
 import {
-  useConnectivityProbe,
   type ConnectivityProbeEntry,
   type ConnectivityProbeResults,
 } from "@/hooks/useConnectivityProbe";
