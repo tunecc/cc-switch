@@ -28,9 +28,12 @@ jobs:
           # 2026-11-09 实测：GitHub 已下线 macos-14（"The configuration
           # 'macos-14-arm64-us-default' is not supported"，macOS job 1 秒即
           # cancelled、Windows job 正常跑完 21m）。上游 v4.0.28 的 macOS job
-          # 也已用 macos-15；v4.0.24 轮的 macos-15 cancelled 是当时平台池问题
-          # （runner:null 零日志），现上游稳定在用，fork 跟改。
-          - os: macos-15
+          # 也已用 macos-15。
+          # 2026-12-01：macos-15 arm64 runner 连续 3 次因容量不足被取消
+          # （runner_id 0、steps 为空、"The job was not acquired by Runner of
+          # type hosted"）；改用 macos-15-intel 交叉编译 aarch64-apple-darwin，
+          # 产物仍是 macOS arm64 未签名包。
+          - os: macos-15-intel
 
     steps:
       - name: Checkout
