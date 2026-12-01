@@ -1085,10 +1085,17 @@ function ProviderFormFull({
     } else if (appId === "hermes") {
       return entriesFor("hermes", hermesProviderPresets, "hermes", true);
     } else if (appId === "zcode") {
-      return zcodeProviderPresets.map<PresetEntry>((preset, index) => ({
-        id: `zcode-${index}`,
-        preset,
-      }));
+      const allowed = new Set(
+        filterForkPresets("zcode", zcodeProviderPresets).map(
+          (preset) => preset.name,
+        ),
+      );
+      return zcodeProviderPresets
+        .map<PresetEntry>((preset, index) => ({
+          id: `zcode-${index}`,
+          preset,
+        }))
+        .filter((entry) => allowed.has(entry.preset.name));
     }
     return entriesFor("claude", providerPresets, "claude", true);
   }, [appId]);

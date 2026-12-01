@@ -48,6 +48,7 @@ const allAppsVisible: VisibleApps = {
   copilot: true,
   workbuddy: true,
   codebuddy: true,
+  zcode: true,
 };
 
 const onlyCodexVisible: VisibleApps = {
@@ -68,6 +69,7 @@ const onlyCodexVisible: VisibleApps = {
   copilot: false,
   workbuddy: false,
   codebuddy: false,
+  zcode: false,
 };
 
 beforeAll(async () => {

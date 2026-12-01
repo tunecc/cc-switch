@@ -59,4 +59,7 @@ export const forkOfficialAllowlist: Record<AppId, string[]> = {
   // codebuddy（腾讯 CodeBuddy，上游 v4.0.41 新增）：目录里的 DeepSeek / Xiaomi MiMo /
   // LongCat 属第三方厂商预设，默认不显示；官方登录卡单独渲染，不参与目录过滤。
   codebuddy: [],
+  // zcode（ZCode Agent，上游 v4.0.44 新增）：上游预设全部是第三方厂商，无官方条目；
+  // 按既有新应用政策留空，只支持自定义添加。
+  zcode: [],
 };

@@ -482,7 +482,7 @@ describe("useAddProviderMutation", () => {
       ],
       "claude",
     );
-    expect(newProvider.sortIndex).toBe(0);
+    expect(newProvider.provider.sortIndex).toBe(0);
     expect(apiMocks.add).toHaveBeenCalledWith(
       expect.objectContaining({ id: "generated-uuid", sortIndex: 0 }),
       "claude",
@@ -510,7 +510,7 @@ describe("useAddProviderMutation", () => {
     );
 
     expect(apiMocks.updateSortOrder).not.toHaveBeenCalled();
-    expect(newProvider.sortIndex).toBeUndefined();
+    expect(newProvider.provider.sortIndex).toBeUndefined();
     expect(apiMocks.add).toHaveBeenCalledWith(
       expect.not.objectContaining({ sortIndex: expect.anything() }),
       "claude",
@@ -546,7 +546,7 @@ describe("useAddProviderMutation", () => {
     );
 
     expect(apiMocks.updateSortOrder).not.toHaveBeenCalled();
-    expect(newProvider.sortIndex).toBe(1);
+    expect(newProvider.provider.sortIndex).toBe(1);
   });
 
   it("falls back to getAll when the providers cache is empty for the app", async () => {
@@ -611,6 +611,6 @@ describe("useAddProviderMutation", () => {
       ],
       "claude",
     );
-    expect(newProvider.sortIndex).toBe(0);
+    expect(newProvider.provider.sortIndex).toBe(0);
   });
 });

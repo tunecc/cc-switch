@@ -26,25 +26,29 @@
 
 ### 2. 预设供应商精简
 
-仅保留各 app 的官方预设，其余第三方预设全部移除；无官方预设的 app 只支持自定义添加。
+仅保留各 app 的官方预设与本机推理预设，其余第三方预设全部移除；没有官方预设的 app（CodeBuddy / ZCode / Mcode）只支持自定义添加，官方登录卡单独渲染、不参与目录过滤。
 
-| App                               | 保留的预设              |
-| --------------------------------- | ----------------------- |
-| Claude                            | Claude Official         |
-| Claude Desktop                    | Claude Desktop Official |
-| Codex                             | OpenAI Official         |
-| Gemini                            | Google Official         |
-| Grok Build                        | Grok Official           |
-| CodeBuddy                         | CodeBuddy Official      |
-| OpenCode / OpenClaw / Hermes / Pi | 无预设，仅自定义        |
+| App                                              | 保留的预设                                              |
+| ------------------------------------------------ | ------------------------------------------------------- |
+| Claude / Claude Desktop                          | 各自官方 + OpenAI API、Ollama、LM Studio、llama.cpp、vLLM |
+| Codex                                            | OpenAI Official + OpenAI API、Ollama、LM Studio、llama.cpp、vLLM |
+| Gemini / Antigravity                             | Google Official                                         |
+| Grok Build                                       | Grok Official                                           |
+| Kimi                                             | Kimi、Kimi Global、Kimi For Coding、Kimi For Coding Global |
+| OpenCode                                         | Ollama、llama.cpp、vLLM                                 |
+| OpenClaw                                         | LM Studio、llama.cpp、vLLM                              |
+| Hermes                                           | Ollama、LM Studio、llama.cpp、vLLM                      |
+| Pi / omp / dsh / copilot / workbuddy             | Ollama、LM Studio、vLLM                                 |
+| CodeBuddy / ZCode / Mcode                        | 无预设，仅自定义                                        |
 
-由 `forkOfficialAllowlist` + `forkPresetFilter` 实现，仅在 fork 构建下生效。CodeBuddy 只保留官方登录卡，上游目录里的 DeepSeek / Xiaomi MiMo / LongCat 三个第三方厂商预设在 fork 构建下不显示。
+由 `forkOfficialAllowlist` + `forkPresetFilter` 实现，仅在 fork 构建下生效。CodeBuddy 只保留官方登录卡，上游目录里的 DeepSeek / Xiaomi MiMo / LongCat 三个第三方厂商预设在 fork 构建下不显示；ZCode 为上游 v4.0.44 新增应用，其预设全部是第三方厂商，fork 按既有政策使用空白名单，只支持自定义添加。
 
 ### 3. Claude 表单调整
 
 - 「上游格式 / apiFormat」选择器从折叠的高级面板移到请求地址输入框旁边，同一行展示。
 - 删除 apiFormat 的长篇说明文字（老玩家已知用法）。
 - 1M 支持新增表头一键全选勾选（tri-state：全选 / 部分选中 / 未选）。
+- Claude Desktop 表单新增「完整 URL」开关（随上游 v4.0.45 #8713）：模型映射卡可避免版本段被重复拼接；切回直连或更换预设时复位，官方 / 托管登录不显示。fork 没有 competing 实现，按上游接纳。
 
 ### 4. 模型搜索
 
@@ -57,6 +61,7 @@
 - 供应商卡片显示当前使用的模型徽标。
 - 卡片上一键「拉取模型 → 搜索选择 → 应用到所有角色字段」的快速切换弹窗；Claude 可在此流程内一键追加 1M 标记。
 - 新增纯函数模块 `providerModelUtils`（覆盖 Claude / Codex / Gemini / GrokBuild 四类应用的模型读写语义，含 29 个单测）。
+- 模型拉取随上游 v4.0.44 #10026 过滤非对话模型（图片 / 视频 / 向量 / 重排）；快捷切换与连通性测试共用同一后端接口，fork 不增加绕过参数。
 
 ### 6. 侧边栏面板显隐设置
 
@@ -95,7 +100,7 @@
 供应商列表新增连通性测试能力，直接用供应商配置发起真实请求，验证可用性与延迟：
 
 - 测试弹窗为单一模型表格：打开即加载全部模型（待测试态），支持行勾选 / 表头全选（含半选态）与 5 格统计卡；一轮测完自动勾选失败项。
-- 实时拉取模型：通过 `/v1/models` 拉取，采用「搜索添加」多选选择器把模型加入测试表格并自动勾选；拉取结果仅会话内有效，不写回供应商配置。
+- 实时拉取模型：通过 `/v1/models` 拉取，采用「搜索添加」多选选择器把模型加入测试表格并自动勾选；拉取结果仅会话内有效，不写回供应商配置。拉取结果随上游 v4.0.44 #10026 过滤图片 / 视频 / 向量 / 重排等非对话模型。
 - 勾选即测试范围：逐模型独立并行请求 + 行级流式更新结果。
 - 后端直连执行器（reqwest + SSE 流式）：总超时 / 空闲超时控制，度量首字延迟等指标并识别错误类型。
 - 探测目标按供应商 API 格式对齐真实转发链路：按 anthropic / openai_chat / openai_responses / gemini_native 分派端点并做协议转换，鉴权头与 adapter 出站请求同源。
@@ -136,11 +141,23 @@
 - 上游 v4.0.17 把 Windows 的托盘左键改成「收起面板并打开主界面」；fork 保留上述左键切换语义，macOS 与 Windows 行为一致。
 - 仅 macOS 与 Windows 生效；Linux 系统托盘不产生点击事件，行为保持现状（平台限制）。
 
+### 15. 上游 v4.0.44–v4.0.45 终态与 fork 边界
+
+本轮同步把上游 `v4.0.43..v4.0.45` 的 91 个提交完整落地，fork 的 234 个提交按原顺序重放；以下是与 fork 现状直接相关的终态：
+
+- **ZCode 新应用**：上游 v4.0.44 新增第 18 个受管应用（`~/.zcode/v2/provider_config.json`、MCP、Prompts、会话、用量、深链接、GLM Coding Plan 额度）。fork 在所有穷尽匹配处补齐 AppId/AppType；预设按上文空白名单只留自定义，不显示上游第三方预设。
+- **Antigravity（agy）改造**：上游改为添加账号走 `agy` 终端登录、额度只读 `agy /usage`、桌面登录令牌同步、第三方卡写 Enterprise Gateway 并支持模型列表；fork 不恢复上游已删除的 OAuth / 直连额度链路。agy 仍不进入 fork 的模型徽章与快捷切换。
+- **托盘边界**：上游 agy 托盘卡片、Copilot 额度、面板高度等修复落地；fork 的托盘左键切换、`panel_visible` 与四分支契约保持不变。
+- **Claude Desktop 完整 URL**：见第 3 节，按上游接纳。
+- **模型过滤**：见第 5 / 10 节，快捷切换与连通性测试统一接受上游 #10026 过滤。
+- **数据库**：schema v28→v29 增加 `enabled_zcode`；fork 的 `website_url_2` 列、解码、更新守卫与测试继续保留。
+- **发布范围**：上游 Linux AppImage 修复不进入 fork；仍只发布 Windows x64 与 macOS arm64 未签名包。
+
 ---
 
 ## 版本号
 
-采用 `3.20.0-1` 形式（合法 semver，且 Windows MSI 的第 4 位版本号为 1），与上游版本号明确区分。
+采用 `4.0.45-1` 形式（合法 semver，且 Windows MSI 的第 4 位版本号为 1），与上游版本号明确区分。
 
 ## 与上游同步
 

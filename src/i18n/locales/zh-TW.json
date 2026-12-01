@@ -387,9 +387,9 @@
   },
   "notifications": {
     "providerAdded": "供應商已新增",
-    "officialProviderExists": "該官方供應商已存在，無需重複新增",
     "providerSaved": "供應商設定已儲存",
     "providerDeleted": "供應商刪除成功",
+    "officialProviderExists": "該官方供應商已存在，無需重複新增",
     "switchSuccess": "切換成功！",
     "codexRestartRequired": "切換成功，請重新啟動客戶端以套用",
     "geminiRestartRequired": "切換成功，請重新啟動 Gemini CLI 以套用",
@@ -446,8 +446,8 @@
       "migrationFinished": "已遷入 {{count}} 個舊會話，重新啟動 Codex 後即可繼續",
       "migrationFailed": "遷入舊會話失敗：{{error}}。下次啟動 CC Switch 會自動重試"
     },
-    "agyRestartRequired": "切換成功。新開的 agy 立即生效，Antigravity 桌面版重新啟動後生效",
-    "proxyReasonClaudeDesktop": "使用 Claude Desktop 本機路由模式"
+    "proxyReasonClaudeDesktop": "使用 Claude Desktop 本機路由模式",
+    "agyRestartRequired": "切換成功。新開的 agy 立即生效，Antigravity 桌面版重新啟動後生效"
   },
   "confirm": {
     "deleteProvider": "刪除供應商",
@@ -925,6 +925,15 @@
       "incompatibleVersion": "遠端資料版本不相容（版本 {{version}}），目前支援協議 v2 / db-v6",
       "unsaved": "未儲存",
       "saved": "已儲存",
+      "clear": "清除設定",
+      "clearing": "清除中...",
+      "clearSuccess": "已清除本機的 S3 設定",
+      "clearFailed": "清除設定失敗：{{error}}",
+      "clearConfirm": {
+        "title": "清除 S3 設定",
+        "message": "將從本機刪除已儲存的 S3 區域、儲存貯體、Access Key、Secret Key、端點和遠端目錄，並停止自動同步。儲存貯體中已上傳的資料不會被刪除。",
+        "confirm": "清除"
+      },
       "unsavedChanges": "請先儲存設定",
       "saveBeforeSync": "請先儲存設定，再使用上傳/下載。",
       "fetchingRemote": "取得遠端資訊...",
@@ -950,15 +959,6 @@
         "createdAt": "上傳時間",
         "warning": "將覆寫該 S3 路徑下已有的同步資料",
         "confirm": "確認上傳"
-      },
-      "clear": "清除設定",
-      "clearing": "清除中...",
-      "clearSuccess": "已清除本機的 S3 設定",
-      "clearFailed": "清除設定失敗：{{error}}",
-      "clearConfirm": {
-        "title": "清除 S3 設定",
-        "message": "將從本機刪除已儲存的 S3 區域、儲存貯體、Access Key、Secret Key、端點和遠端目錄，並停止自動同步。儲存貯體中已上傳的資料不會被刪除。",
-        "confirm": "清除"
       }
     },
     "autoReload": "資料已重新整理",
@@ -981,6 +981,14 @@
     "minimizeToTrayDescription": "勾選後點擊關閉按鈕會隱藏至系統匣，取消則直接退出應用程式。",
     "useAppWindowControls": "啟用應用程式等級視窗按鈕",
     "useAppWindowControlsDescription": "開啟後使用應用程式自建的最小化、最大化/還原、關閉按鈕；關閉後沿用系統視窗模式。",
+    "copilotVscode": {
+      "enable": "套用至 VS Code Copilot 外掛程式",
+      "description": "開啟後自動將 CLI 中已加入的模型和金鑰套用至偵測到的全部 VS Code 設定，後續供應商變更自動同步。",
+      "pending": "VS Code 連動待同步",
+      "pendingDescription": "VS Code 可能仍使用上次設定，可重試同步最新變更。",
+      "noTargets": "找不到 VS Code 設定，請先啟動一次 VS Code 後重試。",
+      "failed": "同步至 VS Code Copilot 失敗"
+    },
     "enableClaudePluginIntegration": "套用至 Claude Code 外掛程式",
     "enableClaudePluginIntegrationDescription": "開啟後 VS Code Claude Code 外掛程式的供應商將隨本軟體切換",
     "skipClaudeOnboarding": "跳過 Claude Code 初次安裝確認",
@@ -1293,14 +1301,6 @@
         "invalidResponse": "服務回傳無效資料",
         "unavailable": "服務無法提供資料"
       }
-    },
-    "copilotVscode": {
-      "enable": "套用至 VS Code Copilot 外掛程式",
-      "description": "開啟後自動將 CLI 中已加入的模型和金鑰套用至偵測到的全部 VS Code 設定，後續供應商變更自動同步。",
-      "pending": "VS Code 連動待同步",
-      "pendingDescription": "VS Code 可能仍使用上次設定，可重試同步最新變更。",
-      "noTargets": "找不到 VS Code 設定，請先啟動一次 VS Code 後重試。",
-      "failed": "同步至 VS Code Copilot 失敗"
     }
   },
   "apps": {
@@ -1662,6 +1662,7 @@
     "deleteEllipsis": "刪除",
     "selectSessionLabel": "選擇 {{title}}",
     "mcodeDeleteHint": "請在 MiniMax Code 中刪除",
+    "codebuddyDeleteHint": "請在 CodeBuddy 中管理此會話：背景任務、團隊成員和檔案歷史都引用它的記錄",
     "zcodeDeleteHint": "請在 ZCode 中刪除此會話，以保持會話歷史和用量記錄一致",
     "agyDeleteHint": "請在 Antigravity 中刪除工作階段，以同步清理執行狀態",
     "groupMeta": "{{count}} 個工作階段 · {{time}}",
@@ -1937,8 +1938,7 @@
     "copyCommand": "複製命令",
     "copyMessage": "複製訊息",
     "conversationHistory": "對話紀錄",
-    "copilotDeleteHint": "請在 GitHub Copilot CLI 中刪除此工作階段，以保持工作階段儲存一致",
-    "codebuddyDeleteHint": "請在 CodeBuddy 中管理此會話：背景任務、團隊成員和檔案歷史都引用它的記錄"
+    "copilotDeleteHint": "請在 GitHub Copilot CLI 中刪除此工作階段，以保持工作階段儲存一致"
   },
   "console": {
     "providerSwitchReceived": "收到供應商切換事件：",
@@ -2259,6 +2259,7 @@
     "deploymentGitHubCom": "GitHub.com",
     "deploymentEnterprise": "GitHub Enterprise Server",
     "enterpriseDomainPlaceholder": "例如：company.ghe.com",
+    "autoModelName": "GitHub Copilot 自動選擇",
     "form": {
       "officialTitle": "使用 Copilot CLI 自己的 GitHub 登入",
       "officialHint": "「開啟終端機」以這張卡的模型啟動 copilot；綁定授權中心的帳號後改用該帳號啟動。",
@@ -2289,8 +2290,7 @@
     },
     "defaultCannotRemove": "Copilot 的預設模型屬於這一家，不能移除或刪除。請先在 copilot 裡用 /model 換成別家的模型。",
     "terminalNeedsAdd": "請先把這一家新增到 Copilot，終端機才能選到它的模型。",
-    "logoutAll": "登出所有帳號",
-    "autoModelName": "GitHub Copilot 自動選擇"
+    "logoutAll": "登出所有帳號"
   },
   "codexOauth": {
     "authStatus": "驗證狀態",
@@ -2465,6 +2465,7 @@
     "autoReviewModelNoList": "這張卡沒有模型列表：Codex 會用官方的 codex-auto-review 審批，只有部分轉發 ChatGPT 帳號的中轉認得它，不認就會回報 404。在上面的模型列表裡加上模型後就能選。",
     "officialSpeedTiersLabel": "保留官方 Fast 檔",
     "officialSpeedTiersHint": "讓模型列表裡的 GPT 模型保留官方的 Fast 速度檔，Codex 選了 Fast 後請求會帶 service_tier=priority。只有轉發官方 ChatGPT 帳號的中轉（如 CPA）才認得，會更快消耗額度；其他上游可能報錯或按更高價計費。Codex 桌面版要登入 ChatGPT 才顯示 Fast：在桌面版登入後，開啟設定裡的「非接管切換時保留官方登入」（或使用路由模式），請求仍發往這張卡；不登入時只有命令列版能用（/fast）。開啟後，先前在官方卡下選過的 Fast 會立刻在這家生效。聚合模式下不生效。改完需要重新啟動 Codex。",
+    "officialSpeedTiersNoList": "這張卡沒有模型列表：Fast 檔只加在模型列表裡的 GPT 模型上，所以現在打不開。在上面的模型列表裡加上 GPT 模型後才能開啟。",
     "modelListHint": "修改後需要重新啟動 Codex。",
     "modelListDefaultHelp": "這些模型會出現在 Codex 的 /model 裡，第一行是預設模型。名稱是官方 GPT 模型的行依官方條目產生，行裡的顯示名、視窗和思考等級不生效。",
     "addCatalogModel": "手動新增",
@@ -2503,8 +2504,7 @@
     "commonConfigHint": "該片段會在勾選「套用通用設定」時附加到 config.toml 末尾",
     "extractFromCurrent": "從編輯內容擷取",
     "extractNoCommonConfig": "目前編輯內容沒有可擷取的通用設定",
-    "noCommonConfigToApply": "通用設定片段為空或沒有可寫入的內容",
-    "officialSpeedTiersNoList": "這張卡沒有模型列表：Fast 檔只加在模型列表裡的 GPT 模型上，所以現在打不開。在上面的模型列表裡加上 GPT 模型後才能開啟。"
+    "noCommonConfigToApply": "通用設定片段為空或沒有可寫入的內容"
   },
   "geminiConfig": {
     "envFile": "環境變數 (.env)",
@@ -4414,6 +4414,30 @@
     "stoppedWithRestore": "路由服務已關閉，所有應用程式已退回直連",
     "stopWithRestoreFailed": "停止失敗：{{detail}}"
   },
+  "streamCheck": {
+    "hint": {
+      "blocked": "系統拒絕了這次連線，通常是防火牆或安全軟體攔截了 CC Switch。請在防火牆裡允許 CC Switch 連網，連線區域網路位址也需要放行。",
+      "refused": "位址可以到達，但這個連接埠上沒有服務在執行。請確認服務已經啟動、連接埠填寫正確。",
+      "timeout": "連線逾時。請檢查網路和位址是否正確；也可能是防火牆或安全軟體攔截了連線但沒有回應。",
+      "dns": "網域名稱解析失敗。請檢查位址裡的網域有沒有寫錯，或者網路、DNS 是否正常。",
+      "tls": "HTTPS 連線失敗（憑證或交握出錯）。請檢查位址該用 http 還是 https，以及伺服器憑證是否有效。"
+    }
+  },
+  "backgroundTask": {
+    "updateCheckFailed": {
+      "title": "檢查 CC Switch 更新失敗",
+      "description": "CC Switch 啟動時會存取 dl.ccswitch.io（備用 github.com）查詢有沒有新版本，這次沒有成功：{{detail}}。不影響其他功能；如果是網路或防火牆攔截了，可以忽略。"
+    },
+    "modelsDevSyncFailed": {
+      "title": "同步模型定價失敗",
+      "description": "CC Switch 會定期從 models.dev 取得模型價格，用來計算用量費用，這次沒有成功：{{detail}}。不影響其他功能。"
+    },
+    "networkError": "連不上伺服器",
+    "mute": "不再提示",
+    "disableModelsDevSync": "關閉自動同步",
+    "modelsDevSyncDisabled": "已關閉模型定價自動同步，可以在「使用統計 → 模型定價」裡重新開啟。",
+    "disableFailed": "關閉失敗：{{error}}"
+  },
   "proxyConfig": {
     "proxyEnabled": "路由總開關",
     "appTakeover": "路由啟用",
@@ -5813,6 +5837,49 @@
       "legacyModelsJson": "Oh My Pi 目錄裡仍是舊的 models.json，omp 會在下次啟動時將它遷移為 models.yml。請先執行一次 omp，再回來新增供應商。"
     }
   },
+  "codebuddy": {
+    "empty": {
+      "title": "尚未新增自訂模型",
+      "description": "CodeBuddy 官方模型由 CodeBuddy 自行管理；要切換官方帳號，為帳號建立一張「CodeBuddy 官方登入」卡，在這裡點「新增」。~/.codebuddy/models.json 中已有的自訂模型會自動顯示在這裡。點擊右上角的 +，從預設或自訂設定新增模型。"
+    },
+    "modelsHint": "模型 ID 寫入 models.json 的 id，也是 /model 中選擇的名稱，通常就是介面的模型名稱，新增後不可修改。顯示名稱與上方的「名稱」是同一個值。",
+    "modelIdDuplicate": "此模型 ID 已被使用，請更換",
+    "modelIdInvalid": "模型 ID 不能以空格開頭或結尾。",
+    "vendor": "廠商標籤",
+    "urlHint": "填寫完整路徑，通常以 /chat/completions 結尾；支援 ${VAR} 環境變數參照。",
+    "urlInvalid": "請輸入有效的 http(s) 位址。",
+    "apiKeyPlaceholder": "輸入 API Key，或寫成 ${MY_API_KEY} 參照環境變數",
+    "maxInputTokens": "最大輸入 Token",
+    "maxOutputTokens": "最大輸出 Token",
+    "jsonHint": "對應 models.json 中的一筆模型設定（id 由上方模型 ID 決定）。儲存後 CodeBuddy 會自動重新載入。",
+    "official": {
+      "presetName": "CodeBuddy 官方登入",
+      "account": "登入帳號",
+      "accountHint": "選擇這張卡要用的 CodeBuddy 帳號。CodeBuddy 同時只能登入一個帳號：在供應商列表裡點這張卡的「新增」，CodeBuddy 的登入就會換成它，正在執行的 CodeBuddy 也會自動換過去。",
+      "accountDeleted": "帳號已刪除，請重新選擇",
+      "accountDeletedChip": "帳號已刪除",
+      "unbound": "還沒有選擇帳號，請編輯卡片選擇一個",
+      "statusLoading": "正在讀取帳號…",
+      "expired": "這個帳號的登入已過期，請在授權中心重新登入後再新增",
+      "importCurrent": "收錄目前登入（{{login}}）",
+      "adding": "正在新增…",
+      "added": "已新增 {{name}}，CodeBuddy 已登入這個帳號。正在執行的 CodeBuddy 會自動換過去，新開的也會使用它。",
+      "addFailed": "新增失敗：{{error}}",
+      "switched": "CodeBuddy 已切換到 {{name}}。正在執行的 CodeBuddy 會自動換過去，新開的也會使用它。",
+      "switchFailed": "切換失敗：{{error}}",
+      "removeHint": "CodeBuddy 同時只能登入一個帳號，新增另一張官方卡即可切換"
+    },
+    "login": {
+      "confirmTitle": "登入新的 CodeBuddy 帳號",
+      "confirmMessage": "CodeBuddy 目前登入的是 {{login}}，同一時間只能登入一個帳號。繼續後會先把它收錄到授權中心，再讓 CodeBuddy 暫時登出（不刪除登入資訊、不通知伺服器），然後開啟終端機登入新帳號。\n\n寫入後，正在執行的 CodeBuddy 工作階段會暫時變為未登入，直到你完成登入。中途放棄可以一鍵恢復原來的登入。",
+      "confirm": "繼續登入",
+      "signedInHint": "CodeBuddy 已登入時，登入新帳號會先讓它暫時登出原來的帳號：寫入後，正在執行的 CodeBuddy 工作階段會暫時變為未登入，直到你完成登入。",
+      "pendingReplacing": "已讓 CodeBuddy 暫時登出原來的帳號，並在終端機開啟了 codebuddy。依提示登入新帳號，完成後這裡會自動收錄。",
+      "restore": "恢復原來的登入",
+      "restored": "已恢復原來的 CodeBuddy 登入。",
+      "restoreFailed": "沒能恢復原來的登入（CodeBuddy 可能正在寫入登入檔）。可以在授權中心重新登入，或在終端機裡登入。"
+    }
+  },
   "dsh": {
     "empty": {
       "title": "新增 DeepSeek Harness 供應商",
@@ -5845,6 +5912,12 @@
     },
     "deleteSessionHint": "請在 DeepSeek Harness 中刪除此工作階段，以保持原生歷史記錄一致。"
   },
+  "connectivityCheck": {
+    "batchHint": "對當前應用全部供應商執行單模型探測",
+    "batchTest": "批量檢測",
+    "stopBatchHint": "停止批量檢測",
+    "stopping": "停止中"
+  },
   "autoUpdate": {
     "toggle": "自動下載更新",
     "toggleHelp": "在背景下載新版本，下載完成後詢問是否安裝，不會未經確認就安裝。",
@@ -5857,55 +5930,6 @@
     "installFailed": "安裝更新失敗",
     "downloadingInline": "正在背景下載新版本…",
     "downloadedInline": "已下載完畢"
-  },
-  "connectivityCheck": {
-    "batchHint": "對當前應用全部供應商執行單模型探測",
-    "batchTest": "批量檢測",
-    "stopBatchHint": "停止批量檢測",
-    "stopping": "停止中"
-  },
-  "unreadableEntry": {
-    "title": "「{{name}}」的資料無法讀取",
-    "hint": "可能由較新版本的 CC Switch 寫入。資料已原樣保留，無法編輯或啟用；升級後即可恢復，也可以刪除。",
-    "confirmTitle": "刪除無法讀取的項目",
-    "confirmMessage": "刪除「{{name}}」？只刪除 CC Switch 中的這筆記錄，不變更各應用自己的設定檔。"
-  },
-  "zcode": {
-    "addModel": "新增模型",
-    "apiKeyRequired": "API Key 不能為空",
-    "baseUrl": "基礎 URL",
-    "baseUrlHint": "自訂 API 端點位址",
-    "baseUrlRequired": "基礎 URL 不能為空",
-    "kind": "供應商類型",
-    "kindHint": "此供應商使用的 API 協定格式",
-    "kindPlaceholder": "選擇供應商類型",
-    "limitContext": "上下文",
-    "limitOutput": "輸出",
-    "modelId": "模型 ID",
-    "modelLimits": "Token 限制",
-    "modelLimitsHint": "留空則沿用 ZCode 的建議值。",
-    "models": "模型",
-    "modelsHint": "模型 ID 就是請求介面時傳送的模型名稱。",
-    "noModels": "未設定任何模型",
-    "providerKey": "供應商識別碼",
-    "providerKeyDuplicate": "此識別碼已被使用",
-    "providerKeyHint": "在 ~/.zcode/v2/provider_config.json 中的唯一識別碼。僅能使用字母、數字、冒號、底線和連字號。",
-    "providerKeyInvalid": "格式無效。僅能使用字母、數字、冒號、底線和連字號。",
-    "providerKeyLockedHint": "識別碼就是 provider_config.json 裡的 providerId，建立後不能再修改。",
-    "providerKeyPlaceholder": "my-provider",
-    "providerKeyRequired": "供應商識別碼不能為空",
-    "providerKeyStatusLoading": "正在載入供應商識別碼狀態，請稍後再試",
-    "providerName": "供應商名稱",
-    "providerNameHint": "在 ZCode 中顯示的名稱",
-    "providerNamePlaceholder": "我的供應商",
-    "toggleModelDetails": "切換模型詳情",
-    "activationHint": "ZCode 的供應商是疊加式的：儲存後寫入 ZCode 的供應商清單，但需要在 ZCode 應用的供應商選擇器中手動切換到該供應商才會實際生效。"
-  },
-  "agy": {
-    "official": {
-      "switched": "已切換到「{{name}}」，若 Antigravity 正在執行，重新啟動後生效。",
-      "switchFailed": "切換 Antigravity 帳號失敗"
-    }
   },
   "connectivityTest": {
     "title": "連通性測試",
@@ -5954,6 +5978,12 @@
     "responseHeaders": "回應頭",
     "responseBody": "回應體"
   },
+  "unreadableEntry": {
+    "title": "「{{name}}」的資料無法讀取",
+    "hint": "可能由較新版本的 CC Switch 寫入。資料已原樣保留，無法編輯或啟用；升級後即可恢復，也可以刪除。",
+    "confirmTitle": "刪除無法讀取的項目",
+    "confirmMessage": "刪除「{{name}}」？只刪除 CC Switch 中的這筆記錄，不變更各應用自己的設定檔。"
+  },
   "devpanel": {
     "title": "Fork Dev Panel",
     "description": "Centralized preview of fork modifications",
@@ -5966,71 +5996,41 @@
     "upcomingFeatures": "Upcoming Modifications",
     "upcomingFeaturesHint": "Preset trimming, form layout, model search, home model switching, sidebar panel visibility will be integrated here"
   },
-  "streamCheck": {
-    "hint": {
-      "blocked": "系統拒絕了這次連線，通常是防火牆或安全軟體攔截了 CC Switch。請在防火牆裡允許 CC Switch 連網，連線區域網路位址也需要放行。",
-      "refused": "位址可以到達，但這個連接埠上沒有服務在執行。請確認服務已經啟動、連接埠填寫正確。",
-      "timeout": "連線逾時。請檢查網路和位址是否正確；也可能是防火牆或安全軟體攔截了連線但沒有回應。",
-      "dns": "網域名稱解析失敗。請檢查位址裡的網域有沒有寫錯，或者網路、DNS 是否正常。",
-      "tls": "HTTPS 連線失敗（憑證或交握出錯）。請檢查位址該用 http 還是 https，以及伺服器憑證是否有效。"
-    }
+  "zcode": {
+    "addModel": "新增模型",
+    "apiKeyRequired": "API Key 不能為空",
+    "baseUrl": "基礎 URL",
+    "baseUrlHint": "自訂 API 端點位址",
+    "baseUrlRequired": "基礎 URL 不能為空",
+    "kind": "供應商類型",
+    "kindHint": "此供應商使用的 API 協定格式",
+    "kindPlaceholder": "選擇供應商類型",
+    "limitContext": "上下文",
+    "limitOutput": "輸出",
+    "modelId": "模型 ID",
+    "modelLimits": "Token 限制",
+    "modelLimitsHint": "留空則沿用 ZCode 的建議值。",
+    "models": "模型",
+    "modelsHint": "模型 ID 就是請求介面時傳送的模型名稱。",
+    "noModels": "未設定任何模型",
+    "providerKey": "供應商識別碼",
+    "providerKeyDuplicate": "此識別碼已被使用",
+    "providerKeyHint": "在 ~/.zcode/v2/provider_config.json 中的唯一識別碼。僅能使用字母、數字、冒號、底線和連字號。",
+    "providerKeyInvalid": "格式無效。僅能使用字母、數字、冒號、底線和連字號。",
+    "providerKeyLockedHint": "識別碼就是 provider_config.json 裡的 providerId，建立後不能再修改。",
+    "providerKeyPlaceholder": "my-provider",
+    "providerKeyRequired": "供應商識別碼不能為空",
+    "providerKeyStatusLoading": "正在載入供應商識別碼狀態，請稍後再試",
+    "providerName": "供應商名稱",
+    "providerNameHint": "在 ZCode 中顯示的名稱",
+    "providerNamePlaceholder": "我的供應商",
+    "toggleModelDetails": "切換模型詳情",
+    "activationHint": "ZCode 的供應商是疊加式的：儲存後寫入 ZCode 的供應商清單，但需要在 ZCode 應用的供應商選擇器中手動切換到該供應商才會實際生效。"
   },
-  "backgroundTask": {
-    "updateCheckFailed": {
-      "title": "檢查 CC Switch 更新失敗",
-      "description": "CC Switch 啟動時會存取 dl.ccswitch.io（備用 github.com）查詢有沒有新版本，這次沒有成功：{{detail}}。不影響其他功能；如果是網路或防火牆攔截了，可以忽略。"
-    },
-    "modelsDevSyncFailed": {
-      "title": "同步模型定價失敗",
-      "description": "CC Switch 會定期從 models.dev 取得模型價格，用來計算用量費用，這次沒有成功：{{detail}}。不影響其他功能。"
-    },
-    "networkError": "連不上伺服器",
-    "mute": "不再提示",
-    "disableModelsDevSync": "關閉自動同步",
-    "modelsDevSyncDisabled": "已關閉模型定價自動同步，可以在「使用統計 → 模型定價」裡重新開啟。",
-    "disableFailed": "關閉失敗：{{error}}"
-  },
-  "codebuddy": {
-    "empty": {
-      "title": "尚未新增自訂模型",
-      "description": "CodeBuddy 官方模型由 CodeBuddy 自行管理；要切換官方帳號，為帳號建立一張「CodeBuddy 官方登入」卡，在這裡點「新增」。~/.codebuddy/models.json 中已有的自訂模型會自動顯示在這裡。點擊右上角的 +，從預設或自訂設定新增模型。"
-    },
-    "modelsHint": "模型 ID 寫入 models.json 的 id，也是 /model 中選擇的名稱，通常就是介面的模型名稱，新增後不可修改。顯示名稱與上方的「名稱」是同一個值。",
-    "modelIdDuplicate": "此模型 ID 已被使用，請更換",
-    "modelIdInvalid": "模型 ID 不能以空格開頭或結尾。",
-    "vendor": "廠商標籤",
-    "urlHint": "填寫完整路徑，通常以 /chat/completions 結尾；支援 ${VAR} 環境變數參照。",
-    "urlInvalid": "請輸入有效的 http(s) 位址。",
-    "apiKeyPlaceholder": "輸入 API Key，或寫成 ${MY_API_KEY} 參照環境變數",
-    "maxInputTokens": "最大輸入 Token",
-    "maxOutputTokens": "最大輸出 Token",
-    "jsonHint": "對應 models.json 中的一筆模型設定（id 由上方模型 ID 決定）。儲存後 CodeBuddy 會自動重新載入。",
+  "agy": {
     "official": {
-      "presetName": "CodeBuddy 官方登入",
-      "account": "登入帳號",
-      "accountHint": "選擇這張卡要用的 CodeBuddy 帳號。CodeBuddy 同時只能登入一個帳號：在供應商列表裡點這張卡的「新增」，CodeBuddy 的登入就會換成它，正在執行的 CodeBuddy 也會自動換過去。",
-      "accountDeleted": "帳號已刪除，請重新選擇",
-      "accountDeletedChip": "帳號已刪除",
-      "unbound": "還沒有選擇帳號，請編輯卡片選擇一個",
-      "statusLoading": "正在讀取帳號…",
-      "expired": "這個帳號的登入已過期，請在授權中心重新登入後再新增",
-      "importCurrent": "收錄目前登入（{{login}}）",
-      "adding": "正在新增…",
-      "added": "已新增 {{name}}，CodeBuddy 已登入這個帳號。正在執行的 CodeBuddy 會自動換過去，新開的也會使用它。",
-      "addFailed": "新增失敗：{{error}}",
-      "switched": "CodeBuddy 已切換到 {{name}}。正在執行的 CodeBuddy 會自動換過去，新開的也會使用它。",
-      "switchFailed": "切換失敗：{{error}}",
-      "removeHint": "CodeBuddy 同時只能登入一個帳號，新增另一張官方卡即可切換"
-    },
-    "login": {
-      "confirmTitle": "登入新的 CodeBuddy 帳號",
-      "confirmMessage": "CodeBuddy 目前登入的是 {{login}}，同一時間只能登入一個帳號。繼續後會先把它收錄到授權中心，再讓 CodeBuddy 暫時登出（不刪除登入資訊、不通知伺服器），然後開啟終端機登入新帳號。\n\n寫入後，正在執行的 CodeBuddy 工作階段會暫時變為未登入，直到你完成登入。中途放棄可以一鍵恢復原來的登入。",
-      "confirm": "繼續登入",
-      "signedInHint": "CodeBuddy 已登入時，登入新帳號會先讓它暫時登出原來的帳號：寫入後，正在執行的 CodeBuddy 工作階段會暫時變為未登入，直到你完成登入。",
-      "pendingReplacing": "已讓 CodeBuddy 暫時登出原來的帳號，並在終端機開啟了 codebuddy。依提示登入新帳號，完成後這裡會自動收錄。",
-      "restore": "恢復原來的登入",
-      "restored": "已恢復原來的 CodeBuddy 登入。",
-      "restoreFailed": "沒能恢復原來的登入（CodeBuddy 可能正在寫入登入檔）。可以在授權中心重新登入，或在終端機裡登入。"
+      "switched": "已切換到「{{name}}」，若 Antigravity 正在執行，重新啟動後生效。",
+      "switchFailed": "切換 Antigravity 帳號失敗"
     }
   }
 }

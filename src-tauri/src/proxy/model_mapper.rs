@@ -273,8 +273,6 @@ mod tests {
         }
     }
 
-    }
-
     #[test]
     fn apply_model_mapping_tiers_thinking_and_fallbacks() {
         let provider = full_mapping_provider();
