@@ -584,3 +584,16 @@ rebase 时需 **保留 fork 侧改动** 的文件清单：
 - **版本与锁文件**：`package.json`、`src-tauri/tauri.conf.json`、`src-tauri/Cargo.toml`、`src-tauri/Cargo.lock` 的 cc-switch 版本统一 `4.0.45-1`；Cargo.lock 随上游依赖更新，保持无 `tauri-plugin-updater` 及其传递树。
 - **验证结果（Build 终态）**：`pnpm install --frozen-lockfile`、`pnpm typecheck`、`pnpm format:check`、`pnpm knip` 通过；`pnpm test:unit --maxWorkers=2 --minWorkers=1` 为 **368 文件 / 4891 用例**通过。`cargo fmt --check`、`cargo check --locked --all-targets`、`cargo test --locked --all-targets -- --test-threads=4` 通过（lib **5206 passed / 14 ignored**，集成 **231 passed**）；首轮 Rust 格式检查发现 `model_mapper.rs` 冲突叠加留下 1 个多余右括号，修复后全量通过。前后端重负载检查串行执行；Git diff whitespace 检查通过。
 - **保真复算口径与结果**：新增 `scripts/fidelity-v444-v445.py`，四 ref 为 `v4.0.45` / `v4.0.43` / `pre-sync-v444-v445` / `HEAD`，按 UTF-8 原文 `splitlines()` 行多重集差集计算，不做空白或符号归一化。方向 A = 6 行：`tray.rs` 4 与 `tray/tests.rs` 2 均为 fork 删除 updater「重启并更新」菜单及其专用测试后的收尾括号 / 断言残差，无上游功能缺失。方向 B = 45 行：版本流转 4；`ProviderList.tsx` 3 为 connectivity 类型导入合并为上游 `type` 形态；`forkOnlyLocaleKeys.ts` 2 为本轮头注更新；4 个主 locale 各 8 行共 32 为键序变化造成的尾逗号差异，8 个键与值在 HEAD 全部存在；`useAddProviderMutation.test.tsx` 4 为上游 `{ provider, alreadyExisted }` 返回形态适配。无未归因残余。
+
+### 4.21 v4.0.46–v4.0.47 轮的叠加要点（2026-12-03 同步实测）
+
+上游 `v4.0.45..v4.0.47` 共 71 个提交、260 个文件、+18,881/−2,700（新增 19、删除 1、修改 239、重命名 1）。目标锁定已发布 annotated tag `v4.0.47^{}` = `95d4ce7bfdd1814b239ec8961d6dd29cc69e4945`，不纳入 tag 后 `upstream/main` 的 24 个未发布提交。同步前 `v4.0.45..main` 的 240 个 fork 提交按原顺序完整重放；`v4.0.47..候选分支` 应保持 240 个重放提交，直到本轮终态提交。
+
+- **本轮没有「上游与 fork 同功能二选一」**：Codex 每模型 Fast/Lite 与 fork 模型快捷切换/Claude 1M 的数据字段、入口和写入目标不同；授权中心显式收录与 fork 跨应用供应商导入不同；预设排序权重与 fork 白名单过滤不同；托盘应用顺序/紧凑额度与 fork 左键契约不同；OMO 修复无 fork competing 实现。以上均按上游落地并保留 fork 相邻语义。
+- **agy 路由/故障转移/聚合**：`appSpecs.agy` 的 `localProxy`/`routeMode`/`stack` 随上游开启；schema v29→v30 为 `proxy_config` 增加 agy 行并保留既有配置；模型选项、思考变体、图片输入、请求头、官方额度默认与桌面登录按上游。fork 的 agy 不进入模型徽章/快捷切换，预设白名单不变。
+- **Codex Fast/Lite**：上游删除卡片级 `officialSpeedTiers` UI，模型目录每行保存 `fast`/`lite`；历史 locale 冲突统一保留上游 `catalogFast*`/`catalogLite*`/`tier*` 新键，不恢复旧 `officialSpeedTiers*` 文案。fork 1M 与快捷切换不变。
+- **CI 叠加**：上游 v4.0.47 把 WSL2 步骤并入 Windows backend 并新增 macOS 分层；fork 终态保留上游 `macos_full`/backend-v3/`CARGO_PROFILE_DEV_DEBUG=0` 结构，但把 WSL2 步骤拆回独立 `backend-windows-wsl2` job，保持 `continue-on-error: true`、restore-only `backend-v3` 缓存与 `ci-gate.needs`。`tests/config/ciWorkflow.test.ts` 同步断言 backend 无 WSL 步骤、独立 job 有 4 个 WSL 步骤。
+- **版本与发布**：`package.json`、`src-tauri/tauri.conf.json`、`src-tauri/Cargo.toml`、`src-tauri/Cargo.lock` 的 cc-switch 版本统一 `4.0.47-1`；`release.yml` 保持 fork 裁剪与 `macos-15-intel`，不引入 Linux bundle、签名或 latest.json。CHANGELOG 保留上游 4.0.46/4.0.47，并插回 fork 4.0.45-2/4.0.45-3 与本轮 4.0.47-1 条目。
+- **locale**：以 `v4.0.47` 上游内容为基线合并 fork 专属键；历史 overlay 冲突中的旧 `officialSpeedTiers*` 与旧 agy 文案均取上游新版，fork 新增 `defaultRemembered` 等键保留。最终需按对象作用域查重 dup=0，`de/ko/ru/tr` 与 tag 逐字节一致。
+- **更新器 / stream_check 边界不变**：不恢复 updater 插件、依赖、capability、自动下载 UI 或 `stream_check` 可达链路；`check_app_update_available` 白名单桩与 tunecc Releases 跳转保留。
+- **保真复算口径**：新增 `scripts/fidelity-v446-v447.py`，四 ref 为 `v4.0.47` / `v4.0.45` / `pre-sync-v446-v447` / `HEAD`，沿用原始文本行多重集差集；所有上游侧与 fork 侧残余必须逐行归因，无非预期语义丢失。
