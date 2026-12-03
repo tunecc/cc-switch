@@ -23,6 +23,11 @@ const workflow = parse(
   jobs: {
     changes: { outputs: Record<string, string>; steps: Step[] };
     backend: { if: string; steps: Step[] };
+    "backend-windows-wsl2": {
+      if: string;
+      "continue-on-error": boolean;
+      steps: Step[];
+    };
     "frontend-contracts": { if: string; steps: Step[] };
   };
 };
@@ -232,7 +237,7 @@ describe("CI backend scope", () => {
     expect(scopeFor(["README.md"], [], "push").backend).toBe(false);
   });
 
-  it("uses the resolved scope for the backend job and every WSL step", () => {
+  it("uses the resolved scope for the backend job and the fork WSL2 job", () => {
     for (const area of Object.keys(fullScope)) {
       expect(workflow.jobs.changes.outputs[area]).toBe(
         `\${{ steps.scope.outputs.${area} }}`,
@@ -241,14 +246,17 @@ describe("CI backend scope", () => {
     expect(workflow.jobs.backend.if).toBe(
       "needs.changes.outputs.backend == 'true'",
     );
-    const wslSteps = workflow.jobs.backend.steps.filter((s) =>
-      s.name.includes("WSL2"),
-    );
+    expect(
+      workflow.jobs.backend.steps.filter((step) => step.name.includes("WSL2")),
+    ).toHaveLength(0);
+
+    const wslJob = workflow.jobs["backend-windows-wsl2"];
+    expect(wslJob.if).toBe("needs.changes.outputs.wsl == 'true'");
+    expect(wslJob["continue-on-error"]).toBe(true);
+    const wslSteps = wslJob.steps.filter((step) => step.name.includes("WSL2"));
     expect(wslSteps).toHaveLength(4);
     for (const step of wslSteps) {
-      expect(step.if, step.name).toBe(
-        "runner.os == 'Windows' && needs.changes.outputs.wsl == 'true'",
-      );
+      expect(step.if, step.name).toBeUndefined();
     }
   });
 });

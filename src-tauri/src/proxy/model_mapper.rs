@@ -385,24 +385,6 @@ mod tests {
         )
     }
 
-    fn create_provider_without_mapping() -> Provider {
-        Provider {
-            id: "test".to_string(),
-            name: "Test".to_string(),
-            settings_config: json!({}),
-            website_url: None,
-            website_url_2: None,
-            category: None,
-            created_at: None,
-            sort_index: None,
-            notes: None,
-            meta: None,
-            icon: None,
-            icon_color: None,
-            in_failover_queue: false,
-        }
-    }
-
     #[test]
     fn apply_model_mapping_tiers_thinking_and_fallbacks() {
         let provider = full_mapping_provider();
