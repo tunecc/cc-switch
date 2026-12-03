@@ -2472,8 +2472,6 @@ fn problem_text(texts: &TrayTexts, problem: &TrayProblem) -> String {
     }
 }
 
-/// 打开授权中心（官方账号在那里添加、删除）。
-const AUTH_PAGE_NAV_ID: &str = "nav:page:auth";
 fn problem_id(problem: &TrayProblem) -> String {
     match problem {
         TrayProblem::ServiceDown { .. } => "nav:settings:routing".to_string(),

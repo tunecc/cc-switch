@@ -224,6 +224,13 @@ Qoder CLI joins as the nineteenth managed app, with its international and China 
 
 - rustls 0.23.46, rustls-webpki 0.103.16, webpki-roots 1.0.11 (eMudhra CA distrust) and quinn 0.11.12 (RUSTSEC DoS fixes); CI Node.js 22.23.4 (#8772).
 
+## [4.0.47-1] - 2026-12-03
+
+### Changed
+
+- **Upstream sync**: Rebased the fork onto upstream `v4.0.47`, including Antigravity route/failover/aggregation and model options, Codex per-model Fast/Lite, encrypted WebDAV/S3 sync, usage heatmap details, CodeBuddy IDE usage, Skills tabs, tray quota layout, authentication, query, OMO, OpenClaw and WorkBuddy fixes.
+- **Fork preservation**: Kept the fork's connectivity testing, model quick switch and 1M controls, dual website links, cross-app provider import, provider context menu and top insertion, sidebar panel visibility, tray left-click contract, disabled in-app updater, preset allowlist, trimmed CI/release and `macos-15-intel` runner.
+
 ## [4.0.47] - 2026-12-01
 
 Cloud sync can encrypt what it uploads: with an encryption key set, WebDAV and S3 snapshots are encrypted on the device before upload, and a device with a different key or no key cannot overwrite them by accident. The usage heatmap opens a day's totals and hourly trend in place, and Shift+click selects a date range. The Auth Center no longer collects logins the user has not added: Antigravity and WorkBuddy show an uncollected login with a button to collect it, and a displaced login is kept aside instead of being added. Antigravity third-party models on the Gemini native protocol can read images, and Codex usage from CodeBuddy IDE plugins is imported. Fixes cover the Windows Antigravity login waiting until timeout after the terminal closed, Antigravity quota missing when only the desktop app is installed, Codex managed official logins failing after Codex CLI 0.172 refreshed them, `codex login --with-api-key` logins deleted on the first third-party switch, Codex session headers dropped in aggregation, Claude Code terminals failing on Windows for providers with Chinese ids, Claude Code updates on the stable channel, OpenClaw models added while editing, OpenCode OMO state after failed writes and the macOS context menu staying in English.
