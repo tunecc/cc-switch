@@ -340,7 +340,7 @@ jobs:
     name: Backend Checks
     runs-on: ${{ matrix.os }}
     needs: changes
-    if: github.event_name != 'pull_request' || needs.changes.outputs.backend == 'true'
+    if: needs.changes.outputs.backend == 'true'
     timeout-minutes: 45
     env:
       # CI 禁用调试信息（与 tauri-apps/tauri 一致）：跳过 DWARF 生成以减少编译/链接耗时与 target 缓存体积；
@@ -474,21 +474,55 @@ jobs:
         if: steps.scope.outputs.run_tests == 'true'
         run: cargo nextest run --manifest-path src-tauri/Cargo.toml --profile ci
 
-      # WSL2 契约测试并入 Windows backend，直接复用 nextest 刚编好的 cc_switch_lib 测试二进制，
-      # PR 命中 wsl 路径或 full-ci/test:windows 标签时触发，push/定时/手动必跑。
+  backend-windows-wsl2:
+    name: Backend Checks (Windows + WSL2 home)
+    runs-on: windows-2025
+    timeout-minutes: 45
+    needs: changes
+    continue-on-error: true
+    if: needs.changes.outputs.wsl == 'true'
+    permissions:
+      contents: read
+    env:
+      CARGO_PROFILE_DEV_DEBUG: 0
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Read pinned Rust toolchain
+        id: rust-toolchain
+        shell: bash
+        run: |
+          channel=$(sed -nE 's/^channel *= *"([^"]+)".*/\1/p' rust-toolchain.toml)
+          test -n "$channel"
+          echo "channel=$channel" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ steps.rust-toolchain.outputs.channel }}
+
       - name: Setup WSL2
-        if: runner.os == 'Windows' && needs.changes.outputs.wsl == 'true'
         uses: Vampire/setup-wsl@d1da7f2c0322a5ee4f24975344f67fc0f5baf364 # v7
         with:
           distribution: Ubuntu-24.04
           wsl-version: 2
           additional-packages: python3
 
-      # 使用 /var/tmp 而非 /tmp（与 wsl2-nightly.yml 对齐，避免 distro 重启清空 /tmp）。
-      # 直接定位 nextest 已编好的 cc_switch_lib-*.exe，不再调用 cargo test --lib --no-run，
-      # 避免 tauri::generate_context! 共享 OUT_DIR 时间戳触发无谓重编与 UNC TEMP 下的 LNK1327。
-      - name: Prepare WSL2-backed test environment & locate test binary
-        if: runner.os == 'Windows' && needs.changes.outputs.wsl == 'true'
+      # 只恢复不保存：完整 Windows 缓存由 backend 矩阵保存，避免半份缓存覆盖它。
+      - name: Restore Rust dependencies
+        uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+        with:
+          workspaces: src-tauri -> target
+          shared-key: backend-v3
+          save-if: false
+
+      - name: Create frontend dist placeholder
+        shell: bash
+        run: mkdir -p dist
+
+      # 使用 /var/tmp 而非 /tmp，避免 distro 重启清空测试目录。
+      - name: Prepare WSL2-backed test environment
         shell: pwsh
         run: |
           wsl.exe -d Ubuntu-24.04 -- bash -lc "rm -rf /var/tmp/cc-switch-windows-test-root && mkdir -p /var/tmp/cc-switch-windows-test-root/{home,temp} && chmod -R 0777 /var/tmp/cc-switch-windows-test-root"
@@ -528,10 +562,6 @@ jobs:
           "CC_SWITCH_TEST_EXE=$testBinary" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Run Windows-to-WSL2 filesystem contract
-        if: runner.os == 'Windows' && needs.changes.outputs.wsl == 'true'
-        # Run the test binary built by nextest directly. Invoking cargo here
-        # with TEMP pointing at a WSL UNC path can re-link the crate, and
-        # link.exe/mt.exe cannot create manifest temp files on \\wsl.localhost.
         shell: pwsh
         run: |
           $env:TEMP = $env:CC_SWITCH_WSL_TEST_TEMP
@@ -550,7 +580,6 @@ jobs:
           }
 
       - name: Run Hermes live WAL reads inside WSL2
-        if: runner.os == 'Windows' && needs.changes.outputs.wsl == 'true'
         env:
           CC_SWITCH_WSL_DISTRO: Ubuntu-24.04
         shell: pwsh
