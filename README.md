@@ -153,11 +153,22 @@
 - **数据库**：schema v28→v29 增加 `enabled_zcode`；fork 的 `website_url_2` 列、解码、更新守卫与测试继续保留。
 - **发布范围**：上游 Linux AppImage 修复不进入 fork；仍只发布 Windows x64 与 macOS arm64 未签名包。macOS 构建使用 `macos-15-intel` runner 交叉编译 `aarch64-apple-darwin`，以避开 GitHub `macos-15` arm64 runner 的容量问题。
 
+### 16. 上游 v4.0.46–v4.0.47 终态与 fork 边界
+
+本轮同步把上游 `v4.0.45..v4.0.47` 的 71 个提交完整落地，fork 的 240 个提交按原顺序重放；以下是与 fork 现状直接相关的终态：
+
+- **Antigravity 路由与模型选项**：agy 接入路由、故障转移和聚合模式，模型行支持显示名、上下文/输出上限、思考等级、图片输入与自定义请求头；fork 保留既有预设过滤，且 agy 仍不进入模型徽章/快捷切换。
+- **Codex 每模型 Fast/Lite**：按上游替换卡片级 Fast 开关；与 fork 的模型快捷切换和 Claude 1M 控制互不覆盖。
+- **云同步加密**：WebDAV/S3 支持本机 AES-256-GCM 加密与密钥不匹配保护；不改变 fork 本地数据库迁移。
+- **用量、Skills 与托盘**：热力图原地详情/范围选择、CodeBuddy IDE 用量、Skills 三页签、托盘紧凑额度与应用顺序均按上游落地；fork 托盘左键四分支与 `panel_visible` 保持不变。
+- **账号与供应商修复**：授权中心显式收录、OMO 失败回滚、OpenClaw 模型注册、WorkBuddy 图片模型例外按上游；fork 跨应用供应商导入与其并存。
+- **CI 与发布**：采纳上游 backend 分层，同时保留 fork 独立 WSL2 job、nextest、restore-only 缓存、`continue-on-error`、裁剪发布范围与 `macos-15-intel`。
+
 ---
 
 ## 版本号
 
-采用 `4.0.45-3` 形式（合法 semver，且 Windows MSI 的第 4 位版本号为 3），与上游版本号明确区分。
+采用 `4.0.47-1` 形式（合法 semver，且 Windows MSI 的第 4 位版本号为 1），与上游版本号明确区分。
 
 ## 与上游同步
 
