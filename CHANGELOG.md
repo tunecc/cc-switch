@@ -102,6 +102,13 @@ Qoder CLI joins as the nineteenth managed app, with its international and China 
 
 - rustls 0.23.46, rustls-webpki 0.103.16, webpki-roots 1.0.11 (eMudhra CA distrust) and quinn 0.11.12 (RUSTSEC DoS fixes); CI Node.js 22.23.4 (#8772).
 
+## [4.0.49-1] - 2026-12-07
+
+### Changed
+
+- **Upstream sync**: Rebased the fork onto upstream `v4.0.49`, including Qoder CLI (dual editions), the onboarding tour, tray apps for every managed app, the Codex thinking-toggle field selector, global text-selection whitelist, configuration directories for all 19 apps, Antigravity in-app ACP login and deep-link gateway imports, plus proxy, terminal, WSL and usage fixes.
+- **Fork preservation**: Kept the fork's connectivity testing, model quick switch and 1M controls, dual website links, cross-app provider import, provider context menu and top insertion, sidebar panel visibility, tray left-click contract, disabled in-app updater, preset allowlist (now `qoder: []`), trimmed CI/release and `macos-15-intel` runner.
+
 ## [4.0.47-1] - 2026-12-03
 
 ### Changed
