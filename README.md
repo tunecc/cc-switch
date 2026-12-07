@@ -164,11 +164,25 @@
 - **账号与供应商修复**：授权中心显式收录、OMO 失败回滚、OpenClaw 模型注册、WorkBuddy 图片模型例外按上游；fork 跨应用供应商导入与其并存。
 - **CI 与发布**：采纳上游 backend 分层，同时保留 fork 独立 WSL2 job、nextest、restore-only 缓存、`continue-on-error`、裁剪发布范围与 `macos-15-intel`。
 
+### 17. 上游 v4.0.48–v4.0.49 终态与 fork 边界
+
+本轮同步把上游 `v4.0.47..v4.0.49` 的 83 个提交完整落地，fork 的 242 个提交按原顺序重放；以下是与 fork 现状直接相关的终态：
+
+- **Qoder CLI（第 19 个应用）**：国际版与国内版同一应用管理；供应商写入所选版本的 `settings.json`，官方账号卡走授权中心。fork 按新应用政策 `forkOfficialAllowlist.qoder = []`，只支持自定义添加。
+- **引导教程与欢迎流程**：`OnboardingTour` 分步教程替换欢迎框，老用户更新后看一次；fork 的侧栏面板显隐不影响教程锚点。
+- **托盘列出全部应用**：托盘应用行跟随应用页可见性与顺序，累加式应用子菜单可直接添加；fork 左键切换契约（`set_show_menu_on_left_click(false)`、四分支）叠加保留。
+- **Codex 思考开关字段选择器**：fork 的 `thinkingParam` 数据字段补上了上游 UI（thinking / enable_thinking / reasoning_split / 不发送）；fork 预设默认值不变。
+- **界面文字默认不可选中**：全局 `user-select: none` + 白名单；fork 的供应商右键菜单是 React 自绘菜单不受影响，连通性详情/快捷切换等可复制面按需加 `.selectable`。
+- **全应用配置目录**：`directoryApps` 12→21 项；与 fork 各应用目录解析互不冲突。
+- **Antigravity**：ACP 应用内登录、深链接 OpenAI 网关导入、卡片额度列密度变量按上游；`AGY_CLI_DISABLE_AUTO_UPDATE` 只禁 agy CLI 自更新，与 fork 已移除的应用内 updater 无关。
+- **代理/终端/WSL/用量修复**：导入后全局代理重载、`~/.codex/sqlite/` 候选、WSL 登录 shell、GPT-6.2 缓存键、空 `finish_reason`、文本附件透传等按上游；`rustls-platform-verifier` 随 updater 传递树继续缺席。
+- **CI 与发布**：接受上游 `host_open.rs` 一行与 nextest Windows 专项 override；其余 fork 裁剪（独立 WSL2 job、`macos-15-intel`、无 Linux bundle/签名/latest.json）保持。
+
 ---
 
 ## 版本号
 
-采用 `4.0.47-1` 形式（合法 semver，且 Windows MSI 的第 4 位版本号为 1），与上游版本号明确区分。
+采用 `4.0.49-1` 形式（合法 semver，且 Windows MSI 的第 4 位版本号为 1），与上游版本号明确区分。
 
 ## 与上游同步
 
