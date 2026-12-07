@@ -62,4 +62,7 @@ export const forkOfficialAllowlist: Record<AppId, string[]> = {
   // zcode（ZCode Agent，上游 v4.0.44 新增）：上游预设全部是第三方厂商，无官方条目；
   // 按既有新应用政策留空，只支持自定义添加。
   zcode: [],
+  // qoder（Qoder CLI，上游 v4.0.48 新增）：国际/国内双版本同策略，上游预设无官方条目；
+  // 按既有新应用政策留空，只支持自定义添加，官方登录卡单独渲染。
+  qoder: [],
 };
