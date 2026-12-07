@@ -8,9 +8,9 @@
  * autoUpdate.* 与 codexOauth.reauthTitle、settings.authCenter.title 均不是 locale 删除豁免。
  * 上游键仍按上游口径严格校验，不做任何放宽。
  *
- * v4.0.47 轮按上游 en.json 复核：fork 专属 398 个、fork 已移除 5 个。
- * 上游本轮替换的 officialSpeedTiers/agy 旧表单与 Skills 旧页签键随上游删除；
- * fork 无调用的 provider.form.agy.envFile/envFileHint 也从豁免清单移除。
+ * v4.0.49 轮按上游 en.json 复核：fork 专属 398 个、fork 已移除 5 个。
+ * 上游本轮的 Qoder/引导教程/agy ACP 键随上游落地；fork connectivityTest/connectivityCheck
+ * 等专属键保留在原位。
  * 生成方法见 docs/HOW_TO_REBASE_UPSTREAM.md §4.17。
  */
 export const FORK_ONLY_LOCALE_KEYS: ReadonlySet<string> = new Set([
@@ -414,7 +414,6 @@ export const FORK_ONLY_LOCALE_KEYS: ReadonlySet<string> = new Set([
   "workspace.dailyMemory.sectionTitle",
 ]);
 
-/** fork 的 en.json 已不含、但其他语种文件（整文件随上游）仍保留的上游键。 */
 export const FORK_REMOVED_LOCALE_KEYS: ReadonlySet<string> = new Set([
   "streamCheck.error",
   "streamCheck.reachable",
