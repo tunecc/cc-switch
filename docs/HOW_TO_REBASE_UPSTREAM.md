@@ -597,3 +597,18 @@ rebase 时需 **保留 fork 侧改动** 的文件清单：
 - **locale**：以 `v4.0.47` 上游内容为基线合并 fork 专属键；历史 overlay 冲突中的旧 `officialSpeedTiers*` 与旧 agy 文案均取上游新版，fork 新增 `defaultRemembered` 等键保留。最终需按对象作用域查重 dup=0，`de/ko/ru/tr` 与 tag 逐字节一致。
 - **更新器 / stream_check 边界不变**：不恢复 updater 插件、依赖、capability、自动下载 UI 或 `stream_check` 可达链路；`check_app_update_available` 白名单桩与 tunecc Releases 跳转保留。
 - **保真复算口径**：新增 `scripts/fidelity-v446-v447.py`，四 ref 为 `v4.0.47` / `v4.0.45` / `pre-sync-v446-v447` / `HEAD`，沿用原始文本行多重集差集；所有上游侧与 fork 侧残余必须逐行归因，无非预期语义丢失。
+
+### 4.22 v4.0.48–v4.0.49 轮的叠加要点（2026-12-07 同步实测）
+
+上游 `v4.0.47..v4.0.49` 共 83 个提交（v4.0.48 / v4.0.49 分别 50 / 33 个）、407 个文件、+31,523/−2,344（新增 46、修改 361、删除 0）。目标锁定已发布 annotated tag `v4.0.49^{}` = `def5f2a05fc67410371060d0b4c61f3fa4894f72`，不纳入 tag 后 `upstream/main` 的 3 个未发布提交（工具探测缓存、forked Claude 会话元数据、agy 尾斜杠）。同步前 `v4.0.47..main` 的 242 个 fork 提交按原顺序完整重放；`replay-map.tsv` 实测 242 行，patch-id 223 个相同、19 个不同、判空丢弃 0、主题/顺序偏差 0。
+
+- **本轮没有「上游与 fork 同功能二选一」**：Codex thinkingParam UI 补的是 fork types/预设早已携带的数据字段（fork 一直无 UI）；托盘「列出全部应用」只动菜单构建层，fork 左键契约在事件处理层叠加；复制供应商插原卡后（`planDuplicateSortOrder`）与 fork 新增默认顶部插入（`mutations.ts` 显式 sortIndex 让位）入口不同共存；全局 `user-select: none` 不影响 React 自绘右键菜单。
+- **Qoder CLI**：fork 白名单 `forkOfficialAllowlist.qoder = []`（新应用政策，同 zcode/codebuddy），`ProviderForm` qoder 分支走「原数组下标编号 → 官方卡保留 → 白名单过滤」；`tests/components/ProviderForm.crossAppImport.test.tsx` 的 VisibleApps mock 补 `qoder` 键。
+- **Cargo.lock**：`rustls-platform-verifier` / `rustls-platform-verifier-android` / `webpki-root-certs` 随 `tauri-plugin-updater` 传递树继续缺席（`cargo check` 按 fork 依赖图剪枝），其余依赖随上游；`dunce` 新依赖正常进入。
+- **locale**：本轮 rebase 冲突按「上游键保留 + fork 键插回」联合解析；`zcode`/`agy`/`qoder`/`connectivityTest`/`unreadableEntry`/`connectivityCheck` 曾出现根级重复块，按对象作用域查重清零后终态尾部顺序为 `connectivityTest → zcode → agy → qoder`（en/zh；ja/zh-TW 的 `connectivityTest` 移到 `unreadableEntry` 之后对齐）。`forkOnlyLocaleKeys.ts` 按 v4.0.49 重新生成：fork 专属 398 个、fork 已移除仍为 5 个 `streamCheck.*`；`de/ko/ru/tr` 与 `v4.0.49` 逐字节一致，8 文件 dup=0。
+- **版本与发布**：`package.json`、`src-tauri/tauri.conf.json`、`src-tauri/Cargo.toml`、`src-tauri/Cargo.lock` 的 cc-switch 版本统一 `4.0.49-1`；`release.yml` 保持 fork 裁剪与 `macos-15-intel`，不引入 Linux bundle、签名或 latest.json。CHANGELOG 保留上游 4.0.48/4.0.49，并插回 fork 4.0.47-1 条目。
+- **CI**：上游本轮仅在 backend 快速通道补 `src-tauri/src/host_open.rs` 一行、`nextest.toml` 加 Windows 专项独占槽位 override；fork 独立 WSL2 job、restore-only 缓存、`continue-on-error` 与 `macos-15-intel` 不变。
+- **更新器 / stream_check 边界不变**：不恢复 updater 插件、依赖、capability、自动下载 UI 或 `stream_check` 可达链路；上游 v4.0.48 删除 `AutoUpdatePrompt` 与 fork 现状一致；`check_app_update_available` 白名单桩与 tunecc Releases 跳转保留；`AGY_CLI_DISABLE_AUTO_UPDATE` 只禁 agy CLI 自更新，与 fork 已移除的应用内 updater 无关。
+- **schema**：上游本轮 v30→v31（会话/用量相关），fork `website_url_2` 列、守卫与 `visible_sidebar_panels`/`visible_apps` 字段保持并存。
+- **保真复算口径**：新增 `scripts/fidelity-v448.py`，四 ref 为 `v4.0.49` / `v4.0.47` / `pre-sync-v448` / `HEAD`，沿用原始文本行多重集差集；实测方向 A=2（Cargo.lock `windows-sys 0.60.2` 属 updater 传递树缺席、settings.rs 旧 `#[serde(default)]` 被 fork 接受的新 `default_true` 替换），方向 B=8（4 行版本流转 4.0.47-1→4.0.49-1、4 行 `forkOnlyLocaleKeys.ts` 头注按 v4.0.49 复核更新），全部逐行归因，无非预期语义丢失。
+- **验证结果（Build 终态）**：`pnpm install --frozen-lockfile`、`pnpm typecheck`、`pnpm format:check`、`pnpm knip` 通过；`pnpm exec vitest run --maxWorkers=2 --minWorkers=1` 为 **382 文件 / 5193 用例**通过。`cargo fmt --check`、`cargo clippy --locked --all-targets -- -D warnings`、`cargo check --locked --all-targets`、`cargo test --locked --all-targets -- --test-threads=4` 通过（合计 **5759 passed / 14 ignored / 0 failed**）。
