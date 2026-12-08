@@ -1,8 +1,10 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import {
+  applyQuickSetModelToSettings,
   copilotOneMAvailable,
   hasClaudeOneMMarker,
+  pickQuickSetModel,
   setClaudeOneMMarker,
   stripClaudeOneMMarker,
   useModelState,
@@ -170,5 +172,204 @@ describe("copilotOneMAvailable", () => {
   it("returns undefined before the list is fetched or without a model", () => {
     expect(copilotOneMAvailable("claude-fable-5.1[1M]", [])).toBeUndefined();
     expect(copilotOneMAvailable("  ", models)).toBeUndefined();
+  });
+});
+
+describe("pickQuickSetModel", () => {
+  it("takes the first non-blank value in priority order", () => {
+    expect(pickQuickSetModel(["", "  ", "sonnet-model", "opus-model"])).toBe(
+      "sonnet-model",
+    );
+    expect(pickQuickSetModel([undefined, null, "  haiku-model  "])).toBe(
+      "haiku-model",
+    );
+  });
+
+  it("returns empty when every value is blank", () => {
+    expect(pickQuickSetModel(["", "   ", null, undefined])).toBe("");
+  });
+});
+
+describe("applyQuickSetModelToSettings", () => {
+  const settings = {
+    env: {
+      ANTHROPIC_MODEL: "fallback-model",
+      ANTHROPIC_SMALL_FAST_MODEL: "legacy-small",
+      ANTHROPIC_DEFAULT_SONNET_MODEL: "old-sonnet",
+      ANTHROPIC_DEFAULT_SONNET_MODEL_NAME: "Old Sonnet",
+      ANTHROPIC_BASE_URL: "https://gateway.example",
+      CLAUDE_CODE_AUTO_MODE_SERVER: "1",
+      CUSTOM_UNKNOWN_KEY: "keep-me",
+    },
+    permissions: {
+      defaultMode: "bypassPermissions",
+      ask: ["Bash(git push:*)"],
+      deny: ["Read(.env)"],
+    },
+    hooks: { Stop: [{ hooks: [{ type: "command", command: "echo done" }] }] },
+    mcpServers: { demo: { command: "demo" } },
+  };
+
+  it("writes every role, display names, and the review model in one pass", () => {
+    const next = applyQuickSetModelToSettings(settings, "shared-model[1M]");
+    const env = next.env;
+
+    for (const field of [
+      "ANTHROPIC_DEFAULT_SONNET_MODEL",
+      "ANTHROPIC_DEFAULT_OPUS_MODEL",
+      "ANTHROPIC_DEFAULT_FABLE_MODEL",
+      "ANTHROPIC_DEFAULT_HAIKU_MODEL",
+      "CLAUDE_CODE_SUBAGENT_MODEL",
+    ]) {
+      expect(env[field], field).toBe("shared-model[1M]");
+    }
+    expect(env.CLAUDE_CODE_AUTO_MODE_MODEL).toBe("shared-model[1M]");
+    expect(env.ANTHROPIC_DEFAULT_SONNET_MODEL_NAME).toBe("shared-model");
+    expect(env.ANTHROPIC_DEFAULT_HAIKU_MODEL_NAME).toBe("shared-model");
+    // 现状语义：一键设置不写 ANTHROPIC_MODEL
+    expect(env.ANTHROPIC_MODEL).toBe("fallback-model");
+    expect(env.ANTHROPIC_SMALL_FAST_MODEL).toBeUndefined();
+  });
+
+  it("preserves unrelated env keys, unknown keys, and other top-level config", () => {
+    const next = applyQuickSetModelToSettings(settings, "shared-model");
+    expect(next.env.ANTHROPIC_BASE_URL).toBe("https://gateway.example");
+    expect(next.env.CLAUDE_CODE_AUTO_MODE_SERVER).toBe("1");
+    expect(next.env.CUSTOM_UNKNOWN_KEY).toBe("keep-me");
+    expect(next.permissions).toEqual({
+      defaultMode: "bypassPermissions",
+      ask: ["Bash(git push:*)"],
+      deny: ["Read(.env)"],
+    });
+    expect(next.hooks).toEqual(settings.hooks);
+    expect(next.mcpServers).toEqual(settings.mcpServers);
+    // 入参不被修改
+    expect((settings.env as Record<string, any>).ANTHROPIC_MODEL).toBe(
+      "fallback-model",
+    );
+  });
+
+  it("returns a copy without writing when the selection is blank", () => {
+    const next = applyQuickSetModelToSettings(settings, "   ");
+    expect(next.env.CLAUDE_CODE_AUTO_MODE_MODEL).toBeUndefined();
+    expect(next.env.ANTHROPIC_DEFAULT_SONNET_MODEL).toBe("old-sonnet");
+    expect(next).not.toBe(settings);
+  });
+});
+
+describe("handleQuickSetModels", () => {
+  it("triggers a single config update and preserves the latest JSON keys", () => {
+    let latestConfig = JSON.stringify({
+      env: {
+        ANTHROPIC_MODEL: "fallback-model",
+        ANTHROPIC_SMALL_FAST_MODEL: "legacy-small",
+      },
+      permissions: { defaultMode: "bypassPermissions" },
+    });
+    const onConfigChange = vi.fn((config: string) => {
+      latestConfig = config;
+    });
+    // 模拟其他表单刚写入、还没进入 hook 快照的键
+    const getSettingsConfig = () =>
+      JSON.stringify({
+        env: {
+          ANTHROPIC_MODEL: "fallback-model",
+          CLAUDE_CODE_AUTO_MODE_MODEL: "old-review",
+          JUST_WRITTEN_BY_JSON_EDITOR: "keep-me",
+        },
+        permissions: { defaultMode: "bypassPermissions" },
+      });
+
+    const { result } = renderHook(() =>
+      useModelState({
+        settingsConfig: latestConfig,
+        onConfigChange,
+        getSettingsConfig,
+      }),
+    );
+
+    act(() => {
+      result.current.handleQuickSetModels("shared-model[1M]");
+    });
+
+    expect(onConfigChange).toHaveBeenCalledTimes(1);
+    const env = JSON.parse(latestConfig).env;
+    expect(env.CLAUDE_CODE_AUTO_MODE_MODEL).toBe("shared-model[1M]");
+    expect(env.ANTHROPIC_DEFAULT_SONNET_MODEL).toBe("shared-model[1M]");
+    expect(env.ANTHROPIC_DEFAULT_SONNET_MODEL_NAME).toBe("shared-model");
+    expect(env.JUST_WRITTEN_BY_JSON_EDITOR).toBe("keep-me");
+    expect(env.ANTHROPIC_SMALL_FAST_MODEL).toBeUndefined();
+    expect(JSON.parse(latestConfig).permissions).toEqual({
+      defaultMode: "bypassPermissions",
+    });
+
+    expect(result.current.defaultSonnetModel).toBe("shared-model[1M]");
+    expect(result.current.defaultSonnetModelName).toBe("shared-model");
+    expect(result.current.defaultHaikuModel).toBe("shared-model[1M]");
+    expect(result.current.subagentModel).toBe("shared-model[1M]");
+  });
+
+  it("ignores a blank selection without touching the config", () => {
+    const onConfigChange = vi.fn();
+    const { result } = renderHook(() =>
+      useModelState({
+        settingsConfig: JSON.stringify({
+          env: { ANTHROPIC_MODEL: "fallback" },
+        }),
+        onConfigChange,
+      }),
+    );
+
+    let applied: boolean | undefined;
+    act(() => {
+      applied = result.current.handleQuickSetModels("   ");
+    });
+
+    expect(applied).toBe(false);
+    expect(onConfigChange).not.toHaveBeenCalled();
+  });
+
+  it("reports failure when the current JSON cannot be parsed", () => {
+    const onConfigChange = vi.fn();
+    const { result } = renderHook(() =>
+      useModelState({
+        settingsConfig: "{not-json",
+        onConfigChange,
+      }),
+    );
+
+    let applied: boolean | undefined;
+    act(() => {
+      applied = result.current.handleQuickSetModels("shared-model");
+    });
+
+    expect(applied).toBe(false);
+    expect(onConfigChange).not.toHaveBeenCalled();
+  });
+
+  it("changing a single role does not touch an existing review model", () => {
+    let latestConfig = JSON.stringify({
+      env: {
+        ANTHROPIC_DEFAULT_SONNET_MODEL: "old-sonnet",
+        CLAUDE_CODE_AUTO_MODE_MODEL: "existing-review",
+      },
+    });
+    const onConfigChange = vi.fn((config: string) => {
+      latestConfig = config;
+    });
+    const { result } = renderHook(() =>
+      useModelState({ settingsConfig: latestConfig, onConfigChange }),
+    );
+
+    act(() => {
+      result.current.handleModelChange(
+        "ANTHROPIC_DEFAULT_SONNET_MODEL",
+        "new-sonnet",
+      );
+    });
+
+    const env = JSON.parse(latestConfig).env;
+    expect(env.ANTHROPIC_DEFAULT_SONNET_MODEL).toBe("new-sonnet");
+    expect(env.CLAUDE_CODE_AUTO_MODE_MODEL).toBe("existing-review");
   });
 });

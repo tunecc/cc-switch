@@ -801,6 +801,49 @@ mod tests {
     }
 
     #[test]
+    fn auto_mode_classifier_model_is_a_key_field_and_clears_on_switch() {
+        let row = json!({ "env": {
+            "ANTHROPIC_BASE_URL": "https://a.example",
+            "CLAUDE_CODE_AUTO_MODE_MODEL": "vendor/model-a",
+            "API_TIMEOUT_MS": "300000"
+        }});
+        let projection = ClaudeProjection::of(&row);
+        assert_eq!(
+            projection.env["CLAUDE_CODE_AUTO_MODE_MODEL"],
+            json!("vendor/model-a")
+        );
+        assert!(!projection
+            .exclusive
+            .contains_key("CLAUDE_CODE_AUTO_MODE_MODEL"));
+        // 未做热撤销实测：不登记空串撤销，切走后只保证文件层清理。
+        assert!(!CLAUDE_HOT_UNSET_ENV.contains(&"CLAUDE_CODE_AUTO_MODE_MODEL"));
+
+        let prev = json!({ "env": {
+            "ANTHROPIC_BASE_URL": "https://a.example",
+            "ANTHROPIC_AUTH_TOKEN": "sk-a",
+            "CLAUDE_CODE_AUTO_MODE_MODEL": "vendor/model-a"
+        }});
+        let live = json!({ "env": {
+            "ANTHROPIC_BASE_URL": "https://a.example",
+            "ANTHROPIC_AUTH_TOKEN": "sk-a",
+            "CLAUDE_CODE_AUTO_MODE_MODEL": "vendor/model-a",
+            "API_TIMEOUT_MS": "300000"
+        }});
+        let target = json!({ "env": {
+            "ANTHROPIC_BASE_URL": "https://b.example",
+            "ANTHROPIC_AUTH_TOKEN": "sk-b"
+        }});
+        assert_eq!(
+            project(&live, Some(&prev), &target),
+            json!({ "env": {
+                "ANTHROPIC_BASE_URL": "https://b.example",
+                "ANTHROPIC_AUTH_TOKEN": "sk-b",
+                "API_TIMEOUT_MS": "300000"
+            }})
+        );
+    }
+
+    #[test]
     fn legacy_bedrock_api_key_becomes_the_bearer_env() {
         let legacy = json!({
             "apiKey": "legacy-key",

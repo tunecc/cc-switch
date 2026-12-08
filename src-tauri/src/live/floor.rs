@@ -32,6 +32,8 @@ pub const CLAUDE_FLOOR_ENV_PREFIXES: &[&str] = &["ANTHROPIC_", "AWS_", "VERTEX_R
 /// `env` 里按名字列出的关键字段（协议选择器之外）。
 pub const CLAUDE_FLOOR_ENV_KEYS: &[&str] = &[
     "CLAUDE_CODE_SUBAGENT_MODEL",
+    // auto 模式客户端分类器的模型：随供应商走，切换时清空再写目标供应商的值。
+    "CLAUDE_CODE_AUTO_MODE_MODEL",
     "CLOUD_ML_REGION",
     // Vertex 的凭据路径。
     "GOOGLE_APPLICATION_CREDENTIALS",

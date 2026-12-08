@@ -237,6 +237,7 @@ export const FORK_ONLY_LOCALE_KEYS: ReadonlySet<string> = new Set([
   "providerForm.noModelsFound",
   "providerForm.partnerPromotion.everyapi",
   "providerForm.partnerPromotion.vapi",
+  "providerForm.quickSetSuccessWithReview",
   "providerForm.searchModels",
   "providerForm.websiteUrl2Placeholder",
   "providerIcon.colorLabel",
