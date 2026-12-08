@@ -168,7 +168,11 @@ export function ModelQuickSwitchDialog({
       );
       await queryClient.invalidateQueries({ queryKey: ["providers", appId] });
       if (model) {
-        toast.success(t("providerModel.applied", { model }));
+        toast.success(
+          t("providerForm.quickSetSuccessWithReview", {
+            defaultValue: "已同步模型设置，包含自动审查模型",
+          }),
+        );
       } else {
         toast.success(
           t("providerModel.appliedOneMOnly", {

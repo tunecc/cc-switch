@@ -277,6 +277,7 @@ describe("applyModelToSettings (claude)", () => {
           ANTHROPIC_MODEL: MODEL,
           ANTHROPIC_DEFAULT_HAIKU_MODEL: MODEL,
           CLAUDE_CODE_SUBAGENT_MODEL: MODEL,
+          CLAUDE_CODE_AUTO_MODE_MODEL: MODEL,
           ANTHROPIC_DEFAULT_SONNET_MODEL_NAME: MODEL,
           ANTHROPIC_DEFAULT_OPUS_MODEL_NAME: MODEL,
           ANTHROPIC_DEFAULT_FABLE_MODEL_NAME: MODEL,
@@ -288,7 +289,11 @@ describe("applyModelToSettings (claude)", () => {
 
   it("keeps unrelated env keys and other top-level config untouched", () => {
     const settings = {
-      env: { ANTHROPIC_BASE_URL: "https://x", ANTHROPIC_AUTH_TOKEN: "t" },
+      env: {
+        ANTHROPIC_BASE_URL: "https://x",
+        ANTHROPIC_AUTH_TOKEN: "t",
+        CLAUDE_CODE_AUTO_MODE_SERVER: "1",
+      },
       permissions: { allow: ["Bash"] },
     };
     const next = applyModelToSettings("claude", settings, MODEL, {
@@ -296,7 +301,46 @@ describe("applyModelToSettings (claude)", () => {
     });
     expect(next.env.ANTHROPIC_BASE_URL).toBe("https://x");
     expect(next.env.ANTHROPIC_AUTH_TOKEN).toBe("t");
+    // 两个入口都不改写 SERVER：客户端/服务端审查的选择归用户。
+    expect(next.env.CLAUDE_CODE_AUTO_MODE_SERVER).toBe("1");
     expect(next.permissions).toEqual({ allow: ["Bash"] });
+  });
+
+  it("syncs CLAUDE_CODE_AUTO_MODE_MODEL with the main model and [1M] semantics", () => {
+    const withOneM = applyModelToSettings("claude", claudeSettings(), MODEL, {
+      withOneM: true,
+    });
+    expect(withOneM.env.CLAUDE_CODE_AUTO_MODE_MODEL).toBe(`${MODEL}[1m]`);
+
+    const plain = applyModelToSettings(
+      "claude",
+      claudeSettings(),
+      `${MODEL}[1M]`,
+      { withOneM: false },
+    );
+    expect(plain.env.CLAUDE_CODE_AUTO_MODE_MODEL).toBe(MODEL);
+  });
+
+  it("overwrites an existing review model on explicit apply", () => {
+    const next = applyModelToSettings(
+      "claude",
+      claudeSettings({
+        CLAUDE_CODE_AUTO_MODE_MODEL: "old-review-model",
+      }),
+      MODEL,
+      { withOneM: false },
+    );
+    expect(next.env.CLAUDE_CODE_AUTO_MODE_MODEL).toBe(MODEL);
+  });
+
+  it("does not add the review model for non-claude apps", () => {
+    const next = applyModelToSettings(
+      "gemini",
+      { env: { GEMINI_MODEL: "old" } },
+      MODEL,
+    );
+    expect(next.env.GEMINI_MODEL).toBe(MODEL);
+    expect(next.env.CLAUDE_CODE_AUTO_MODE_MODEL).toBeUndefined();
   });
 });
 
@@ -309,6 +353,7 @@ describe("setClaudeOneMInSettings (claude 1M 原地翻转)", () => {
       ANTHROPIC_MODEL: "model-a",
       CLAUDE_CODE_SUBAGENT_MODEL: "model-d",
       ANTHROPIC_DEFAULT_HAIKU_MODEL: "model-a",
+      CLAUDE_CODE_AUTO_MODE_MODEL: "model-a",
       ANTHROPIC_DEFAULT_SONNET_MODEL_NAME: "model-a",
       ANTHROPIC_DEFAULT_HAIKU_MODEL_NAME: "model-a",
     });
@@ -319,6 +364,8 @@ describe("setClaudeOneMInSettings (claude 1M 原地翻转)", () => {
     expect(next.env.ANTHROPIC_DEFAULT_FABLE_MODEL).toBe("model-c[1m]");
     expect(next.env.ANTHROPIC_MODEL).toBe("model-a[1m]");
     expect(next.env.CLAUDE_CODE_SUBAGENT_MODEL).toBe("model-d[1m]");
+    // 仅翻转 1M 不改审查模型
+    expect(next.env.CLAUDE_CODE_AUTO_MODE_MODEL).toBe("model-a");
     // HAIKU 模型字段与显示名字段不动，角色差异保留
     expect(next.env.ANTHROPIC_DEFAULT_HAIKU_MODEL).toBe("model-a");
     expect(next.env.ANTHROPIC_DEFAULT_SONNET_MODEL_NAME).toBe("model-a");
