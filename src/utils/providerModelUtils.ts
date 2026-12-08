@@ -10,6 +10,7 @@ import {
   setCodexModelName,
 } from "@/utils/codexConfigUtils";
 import {
+  CLAUDE_AUTO_MODE_MODEL_FIELD,
   hasClaudeOneMMarker,
   setClaudeOneMMarker,
   stripClaudeOneMMarker,
@@ -244,6 +245,8 @@ export function applyModelToSettings(
         env[field] = marked;
       }
       env[CLAUDE_HAIKU_FIELD] = base;
+      // auto 模式客户端分类器与主对话模型保持同一选择（同 [1M] 语义）。
+      env[CLAUDE_AUTO_MODE_MODEL_FIELD] = marked;
 
       // 显示名：原值为空 / 等于旧 base / 等于旧 base[1M] 时写新 base；
       // 其余视为用户自定义名，保留。
