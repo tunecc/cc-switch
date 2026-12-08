@@ -13,6 +13,7 @@ pub struct ModelMapping {
     pub opus_model: Option<String>,
     pub fable_model: Option<String>,
     pub subagent_model: Option<String>,
+    pub auto_mode_model: Option<String>,
     pub default_model: Option<String>,
 }
 
@@ -47,6 +48,12 @@ impl ModelMapping {
                 .and_then(|v| v.as_str())
                 .filter(|s| !s.is_empty())
                 .map(String::from),
+            // auto 模式客户端分类器：用户显式钉死的审查模型，不能被档位/默认模型改写。
+            auto_mode_model: env
+                .and_then(|e| e.get("CLAUDE_CODE_AUTO_MODE_MODEL"))
+                .and_then(|v| v.as_str())
+                .filter(|s| !s.is_empty())
+                .map(String::from),
             default_model: env
                 .and_then(|e| e.get("ANTHROPIC_MODEL"))
                 .and_then(|v| v.as_str())
@@ -62,11 +69,21 @@ impl ModelMapping {
             || self.opus_model.is_some()
             || self.fable_model.is_some()
             || self.subagent_model.is_some()
+            || self.auto_mode_model.is_some()
             || self.default_model.is_some()
     }
 
     /// 根据原始模型名称获取映射后的模型
     pub fn map_model(&self, original_model: &str) -> String {
+        // 显式钉死的 auto 审查模型原样保留：它已经是供应商实际提供的模型 ID，
+        // 再按档位或默认模型改写会让分类器请求发给错误的上游模型。
+        if let Some(ref m) = self.auto_mode_model {
+            if strip_one_m_suffix_for_upstream(original_model) == strip_one_m_suffix_for_upstream(m)
+            {
+                return original_model.to_string();
+            }
+        }
+
         let model_lower = original_model.to_lowercase();
 
         // 1. 按模型类型匹配
@@ -489,6 +506,58 @@ mod tests {
                 apply_model_mapping(json!({ "model": incoming }), &catalog_provider);
             assert_eq!(result["model"], expected, "{incoming}");
         }
+    }
+
+    #[test]
+    fn auto_mode_review_model_survives_model_mapping() {
+        // 一键设置/快捷切换产出的状态：审查模型与默认模型同值。
+        let provider = provider_with_settings(
+            "Test",
+            json!({
+                "env": {
+                    "ANTHROPIC_MODEL": "deepseek-v4-pro[1M]",
+                    "ANTHROPIC_DEFAULT_SONNET_MODEL": "deepseek-v4-pro[1M]",
+                    "CLAUDE_CODE_AUTO_MODE_MODEL": "deepseek-v4-pro[1M]"
+                }
+            }),
+        );
+        let (mapped, original, mapped_model) =
+            apply_model_mapping(json!({"model": "deepseek-v4-pro[1M]"}), &provider);
+        assert_eq!(original.as_deref(), Some("deepseek-v4-pro[1M]"));
+        assert_eq!(mapped["model"], "deepseek-v4-pro[1M]");
+        assert!(mapped_model.is_none());
+        assert_eq!(
+            strip_one_m_suffix_for_upstream_from_body(mapped)["model"],
+            "deepseek-v4-pro"
+        );
+    }
+
+    #[test]
+    fn explicit_auto_mode_review_model_is_never_rewritten() {
+        // 复现：审查模型与 ANTHROPIC_MODEL 不同且不匹配任何档位时，旧的默认模型
+        // 回退会把分类器请求改写走。显式约定的审查模型必须原样保留。
+        let provider = provider_with_settings(
+            "Test",
+            json!({
+                "env": {
+                    "ANTHROPIC_MODEL": "default-model",
+                    "CLAUDE_CODE_AUTO_MODE_MODEL": "vendor/review-model"
+                }
+            }),
+        );
+        for incoming in ["vendor/review-model", "vendor/review-model[1M]"] {
+            let (mapped, original, mapped_model) =
+                apply_model_mapping(json!({ "model": incoming }), &provider);
+            assert_eq!(mapped["model"], incoming, "{incoming}");
+            assert_eq!(original.as_deref(), Some(incoming), "{incoming}");
+            assert!(mapped_model.is_none(), "{incoming}");
+        }
+
+        // 其他模型仍走既有默认模型映射。
+        let (other, _, mapped) =
+            apply_model_mapping(json!({ "model": "some-other-model" }), &provider);
+        assert_eq!(other["model"], "default-model");
+        assert_eq!(mapped.as_deref(), Some("default-model"));
     }
 
     #[test]
