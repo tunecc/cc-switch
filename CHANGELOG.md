@@ -127,6 +127,12 @@ Antigravity gets adjustable thinking levels in more places: Gemini 4 Argon, Carb
 
 - No database migration. Preset changes apply to newly added providers only.
 
+## [4.0.50-2] - 2026-12-08
+
+### Added
+
+- **Auto-Review Model Sync**: The Claude provider form's quick-set button and the home model quick switch's "apply to all roles" now also write `env.CLAUDE_CODE_AUTO_MODE_MODEL`, so Claude Code's client-side auto-mode classifier follows the selected model. The key is registered as a provider key field, so live projection carries it and switching providers clears it. An explicitly configured review model is also preserved through proxy model mapping instead of falling back to the tier or default model.
+
 ## [4.0.50-1] - 2026-12-08
 
 ### Changed
