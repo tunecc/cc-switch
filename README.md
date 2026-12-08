@@ -178,11 +178,23 @@
 - **代理/终端/WSL/用量修复**：导入后全局代理重载、`~/.codex/sqlite/` 候选、WSL 登录 shell、GPT-6.2 缓存键、空 `finish_reason`、文本附件透传等按上游；`rustls-platform-verifier` 随 updater 传递树继续缺席。
 - **CI 与发布**：接受上游 `host_open.rs` 一行与 nextest Windows 专项 override；其余 fork 裁剪（独立 WSL2 job、`macos-15-intel`、无 Linux bundle/签名/latest.json）保持。
 
+### 18. 上游 v4.0.49–v4.0.50 终态与 fork 边界
+
+本轮同步把上游 `v4.0.49..v4.0.50` 的 23 个提交完整落地，fork 的 245 个提交按原顺序重放；以下是与 fork 现状直接相关的终态：
+
+- **Antigravity 思考等级**：直连第三方供应商也支持 Gemini 4 的 low/medium/high，xhigh 仅 genai 协议 Hydrogen/Neon；路由与聚合模式支持命令行 `/effort` 切档。34 个预设自动填好 Gemini 4 模型表，深链接可携带模型表与思考等级。fork 的模型徽章/快捷切换仍不覆盖 agy，预设白名单保持 `agy: ["Google Official"]`。
+- **Antigravity 系统网关提醒**：系统 `admin_settings.json` 启用网关时显示只读提醒；CC Switch 不修改该文件。
+- **WorkBuddy 预设与检测**：新增 73 条 Chat Completions 预设（总计 143 条），并识别 WorkBuddy 5.12.1 改名后的 Windows 进程；已安装但未启动的 ZCode/WorkBuddy 通过 `.app` 包/卸载注册表识别。fork 预设白名单仍按 `name` 过滤，WorkBuddy 只显示 Ollama / LM Studio / vLLM。
+- **应用页检测重试**：工具检测失败后自动重试，状态显示「未检测到」并提供「重试」；与 fork 的供应商连通性测试是两条独立链路。
+- **模型与预设**：New API 按 Gemini 协议返回的模型列表可解析；中转预设主力 GPT 模型改为 `gpt-6.2-sol`，88API 迁至 `88api.net`。
+- **Claude / 会话 / DSH / OpenCode / WebDAV**：Claude 桌面版自带 CLI 插件回退、Claude Code 分叉会话目录恢复、DSH 压缩用量、OpenCode 保存失败回滚、WebDAV 上传重试、Gemini/Antigravity 请求地址尾斜杠可输入均按上游。
+- **CI 与发布**：接受上游 backend 快速通道的 `desktop_app.rs` 一行；其余 fork 裁剪（独立 WSL2 job、nextest、`macos-15-intel`、无 Linux bundle/签名/latest.json）保持。本轮无数据库 schema 升级（保持 v31），无新增运行时依赖。
+
 ---
 
 ## 版本号
 
-采用 `4.0.49-1` 形式（合法 semver，且 Windows MSI 的第 4 位版本号为 1），与上游版本号明确区分。
+采用 `4.0.50-1` 形式（合法 semver，且 Windows MSI 的第 4 位版本号为 1），与上游版本号明确区分。
 
 ## 与上游同步
 

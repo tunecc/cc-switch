@@ -612,3 +612,16 @@ rebase 时需 **保留 fork 侧改动** 的文件清单：
 - **schema**：上游本轮 v30→v31（会话/用量相关），fork `website_url_2` 列、守卫与 `visible_sidebar_panels`/`visible_apps` 字段保持并存。
 - **保真复算口径**：新增 `scripts/fidelity-v448.py`，四 ref 为 `v4.0.49` / `v4.0.47` / `pre-sync-v448` / `HEAD`，沿用原始文本行多重集差集；实测方向 A=2（Cargo.lock `windows-sys 0.60.2` 属 updater 传递树缺席、settings.rs 旧 `#[serde(default)]` 被 fork 接受的新 `default_true` 替换），方向 B=8（4 行版本流转 4.0.47-1→4.0.49-1、4 行 `forkOnlyLocaleKeys.ts` 头注按 v4.0.49 复核更新），全部逐行归因，无非预期语义丢失。
 - **验证结果（Build 终态）**：`pnpm install --frozen-lockfile`、`pnpm typecheck`、`pnpm format:check`、`pnpm knip` 通过；`pnpm exec vitest run --maxWorkers=2 --minWorkers=1` 为 **382 文件 / 5193 用例**通过。`cargo fmt --check`、`cargo clippy --locked --all-targets -- -D warnings`、`cargo check --locked --all-targets`、`cargo test --locked --all-targets -- --test-threads=4` 通过（合计 **5759 passed / 14 ignored / 0 failed**）。
+
+### 4.23 v4.0.49–v4.0.50 轮的叠加要点（2026-12-08 同步实测）
+
+上游 `v4.0.49..v4.0.50` 共 23 个提交、109 个文件、+4,828/−737（新增 10、修改 99、删除 0）。目标锁定已发布 annotated tag `v4.0.50^{}` = `b0950d3d7aec1bdc25b23ec89fb401349e533609`，不纳入 tag 后 `upstream/main` 的 2 个未发布提交（韩语 UI/托盘翻译、macOS 后端检查拆分）。同步前 `v4.0.49..main` 的 245 个 fork 提交按原顺序完整重放；`replay-map.tsv` 实测 245 行。
+
+- **本轮没有「上游与 fork 同功能二选一」**：WorkBuddy 73 条 Chat Completions 预设走既有 `filterForkPresets("workbuddy", …)`，fork 白名单仍只显示 Ollama / LM Studio / vLLM；应用页工具检测重试与 fork 供应商连通性测试对象不同；New API Gemini 模型列表只改后端解析；Claude 桌面版 CLI 回退与 fork Claude Desktop 完整 URL 无交集；agy 思考等级/深链接模型表不进入 fork 模型徽章与快捷切换。
+- **rebase 冲突**：仅两处。`README.md` 取 fork 侧（fork README 只记录差异，不吸收上游赞助商内容）；`package.json` / `src-tauri/Cargo.toml` / `src-tauri/Cargo.lock` / `src-tauri/tauri.conf.json` 的中间版本冲突取正在重放的 fork 侧版本，终态由收尾提交统一为 `4.0.50-1`。
+- **locale**：上游本轮 8 个 locale 各 +5/−2；fork 的 overlay 提交未删除这些键，按对象作用域查重后 `de/ko/ru/tr` 与 `v4.0.50` 逐字节一致。`forkOnlyLocaleKeys.ts` 按 v4.0.50 复核。
+- **版本与发布**：四处版本统一 `4.0.50-1`；`release.yml` 保持 fork 裁剪与 `macos-15-intel`，不引入 Linux bundle、签名或 latest.json。CHANGELOG 保留上游 4.0.50，并插回 fork 4.0.50-1 条目；README 新增第 18 节。
+- **CI**：上游本轮仅在 backend 快速通道补 `src-tauri/src/desktop_app.rs` 一行；fork 独立 WSL2 job、nextest、restore-only 缓存与 `macos-15-intel` 不变。
+- **更新器 / stream_check 边界不变**：不恢复 updater 插件、依赖、capability、自动下载 UI 或 `stream_check` 可达链路。
+- **schema / 依赖**：本轮无数据库 schema 升级（保持 v31）、无新增运行时依赖；`Cargo.lock` 仅 cc-switch 版本行变化，`tauri-plugin-updater` 传递树继续缺席。
+- **保真复算口径**：新增 `scripts/fidelity-v450.py`，四 ref 为 `v4.0.50` / `v4.0.49` / `pre-sync-v450` / `HEAD`，沿用原始文本行多重集差集。
