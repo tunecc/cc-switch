@@ -734,6 +734,7 @@ function ProviderFormFull({
     defaultFableModelName,
     subagentModel,
     handleModelChange,
+    handleQuickSetModels,
   } = useModelState({
     settingsConfig: form.getValues("settingsConfig"),
     onConfigChange: handleSettingsConfigChange,
@@ -3099,6 +3100,7 @@ function ProviderFormFull({
               defaultFableModelName={defaultFableModelName}
               subagentModel={subagentModel}
               onModelChange={handleModelChange}
+              onQuickSetModels={handleQuickSetModels}
               speedTestEndpoints={speedTestEndpoints}
               apiFormat={localApiFormat}
               onApiFormatChange={handleApiFormatChange}

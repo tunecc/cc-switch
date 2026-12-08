@@ -23,6 +23,15 @@ const modelFetchApiMock = vi.hoisted(() => ({
   showFetchModelsError: vi.fn(),
 }));
 
+const toastMock = vi.hoisted(() => ({
+  success: vi.fn(),
+  error: vi.fn(),
+  info: vi.fn(),
+  warning: vi.fn(),
+}));
+
+vi.mock("@/lib/toast", () => ({ toast: toastMock }));
+
 vi.mock("@/lib/api/copilot", () => ({
   copilotGetModels: copilotApiMock.copilotGetModels,
   copilotGetModelsForAccount: copilotApiMock.copilotGetModelsForAccount,
@@ -148,6 +157,8 @@ describe("ClaudeFormFields", () => {
     });
     modelFetchApiMock.fetchCodexOauthModels.mockResolvedValue([]);
     modelFetchApiMock.fetchModelsForConfig.mockResolvedValue([]);
+    toastMock.success.mockClear();
+    toastMock.error.mockClear();
   });
 
   it("不会在 Copilot 表单打开时自动获取模型列表", () => {
@@ -494,6 +505,67 @@ describe("ClaudeFormFields", () => {
       "CLAUDE_CODE_SUBAGENT_MODEL",
       "shared-model[1M]",
     );
+  });
+
+  it("一键设置改用统一写入时只触发一次合并回调", () => {
+    const onQuickSetModels = vi.fn();
+    const onModelChange = vi.fn();
+    renderCopilotForm({
+      claudeModel: "",
+      defaultSonnetModel: "sonnet-model",
+      defaultSonnetModelName: "",
+      onModelChange,
+      onQuickSetModels,
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "一键设置" }));
+
+    expect(onQuickSetModels).toHaveBeenCalledTimes(1);
+    expect(onQuickSetModels).toHaveBeenCalledWith("sonnet-model");
+    expect(onModelChange).not.toHaveBeenCalled();
+    expect(toastMock.success).toHaveBeenCalledWith(
+      "已同步模型设置，包含自动审查模型",
+    );
+  });
+
+  it("配置写入失败时不显示成功文案", () => {
+    const onQuickSetModels = vi.fn(() => false);
+    renderCopilotForm({
+      defaultSonnetModel: "sonnet-model",
+      onQuickSetModels,
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "一键设置" }));
+
+    expect(onQuickSetModels).toHaveBeenCalledWith("sonnet-model");
+    expect(toastMock.success).not.toHaveBeenCalled();
+  });
+
+  it("一键设置忽略空白值并取后续第一个有效模型", () => {
+    const onQuickSetModels = vi.fn();
+    renderCopilotForm({
+      claudeModel: "   ",
+      defaultSonnetModel: "  ",
+      defaultOpusModel: "opus-model",
+      onQuickSetModels,
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "一键设置" }));
+
+    expect(onQuickSetModels).toHaveBeenCalledWith("opus-model");
+  });
+
+  it("所有模型值都是空白时一键设置禁用", () => {
+    renderCopilotForm({
+      claudeModel: "   ",
+      defaultSonnetModel: " ",
+      defaultOpusModel: "\t",
+      defaultFableModel: "",
+      defaultHaikuModel: "  ",
+      subagentModel: "\n",
+    });
+
+    expect(screen.getByRole("button", { name: "一键设置" })).toBeDisabled();
   });
 
   it("兜底模型勾选 1M 后，表头一键勾选呈半选并写入全部角色", () => {
