@@ -75,8 +75,10 @@ import type {
 } from "@/types";
 import type { ManagedAuthProvider } from "@/lib/api";
 import {
+  CLAUDE_AUTO_MODE_MODEL_FIELD,
   copilotOneMAvailable,
   hasClaudeOneMMarker,
+  pickQuickSetModel,
   setClaudeOneMMarker,
   stripClaudeOneMMarker,
   type ClaudeModelEnvField,
@@ -157,6 +159,8 @@ interface ClaudeFormFieldsProps {
   defaultFableModelName: string;
   subagentModel: string;
   onModelChange: (field: ClaudeModelEnvField, value: string) => void;
+  /** 一键设置：返回 false 表示配置未能写入（如 JSON 解析失败），不显示成功文案。 */
+  onQuickSetModels?: (model: string) => boolean | void;
 
   // Speed Test Endpoints
   speedTestEndpoints: EndpointCandidate[];
@@ -255,6 +259,7 @@ export function ClaudeFormFields({
   defaultFableModelName,
   subagentModel,
   onModelChange,
+  onQuickSetModels,
   speedTestEndpoints,
   apiFormat,
   onApiFormatChange,
@@ -733,6 +738,16 @@ export function ClaudeFormFields({
     },
   ];
 
+  // 一键设置取第一个非空白模型值；全空白时按钮禁用，不写空审查模型。
+  const quickSetModel = pickQuickSetModel([
+    claudeModel,
+    defaultSonnetModel,
+    defaultOpusModel,
+    defaultFableModel,
+    defaultHaikuModel,
+    subagentModel,
+  ]);
+
   const handleRoleModelChange = (row: ModelRoleRow, value: string) => {
     const oldModelBase = stripClaudeOneMMarker(row.model).trim();
     const nextModelBase = stripClaudeOneMMarker(value).trim();
@@ -1038,44 +1053,41 @@ export function ClaudeFormFields({
                 </HelpTip>
               </div>
               <div className="flex gap-2">
-                {/* 一键设置按钮：优先取兜底模型，应用到所有角色 */}
+                {/* 一键设置按钮：按优先级取第一个非空白模型，应用到所有角色与审查模型 */}
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
                   onClick={() => {
-                    const value =
-                      claudeModel ||
-                      defaultSonnetModel ||
-                      defaultOpusModel ||
-                      defaultFableModel ||
-                      defaultHaikuModel ||
-                      subagentModel;
-                    if (value) {
+                    if (!quickSetModel) return;
+                    let applied = true;
+                    if (onQuickSetModels) {
+                      // 一次合并写入：全部角色 + 显示名 + auto 审查模型只触发一次配置更新
+                      applied = onQuickSetModels(quickSetModel) !== false;
+                    } else {
                       for (const row of modelRoleRows) {
-                        onModelChange(row.modelField, value);
+                        onModelChange(row.modelField, quickSetModel);
                         if (row.displayNameField) {
                           onModelChange(
                             row.displayNameField,
-                            stripClaudeOneMMarker(value),
+                            stripClaudeOneMMarker(quickSetModel),
                           );
                         }
                       }
+                      onModelChange(
+                        CLAUDE_AUTO_MODE_MODEL_FIELD,
+                        quickSetModel,
+                      );
+                    }
+                    if (applied) {
                       toast.success(
-                        t("providerForm.quickSetSuccess", {
-                          defaultValue: "已将模型名称应用到所有角色",
+                        t("providerForm.quickSetSuccessWithReview", {
+                          defaultValue: "已同步模型设置，包含自动审查模型",
                         }),
                       );
                     }
                   }}
-                  disabled={
-                    !claudeModel &&
-                    !defaultHaikuModel &&
-                    !defaultSonnetModel &&
-                    !defaultOpusModel &&
-                    !defaultFableModel &&
-                    !subagentModel
-                  }
+                  disabled={!quickSetModel}
                   className="h-7 gap-1"
                 >
                   <Wand2 className="h-3.5 w-3.5" />

@@ -2279,6 +2279,7 @@
     "fallbackModelMissing": "没填：没落到任何一档的请求会用原始 Claude 模型名发给上游，可能报错。",
     "quickSetModels": "一键设置",
     "quickSetSuccess": "已将模型名称应用到所有角色",
+    "quickSetSuccessWithReview": "已同步模型设置，包含自动审查模型",
     "advancedOptionsToggle": "高级选项",
     "categoryOfficial": "官方",
     "categoryCnOfficial": "开源官方",

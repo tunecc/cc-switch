@@ -1911,6 +1911,11 @@ mod tests {
                 resolve_in(&fx, app.clone(), "claude-sonnet-5"),
                 Resolved::Plain
             ));
+            // auto 审查模型以普通模型名写入，聚合模式不接管，保持 Plain 交给代理映射
+            assert!(matches!(
+                resolve_in(&fx, app.clone(), "vendor/auto-review-model"),
+                Resolved::Plain
+            ));
 
             state::update(&fx.store, |live| {
                 live.apps.get_mut("claude-desktop").unwrap().stack.enabled = false;
