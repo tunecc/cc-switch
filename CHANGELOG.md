@@ -42,6 +42,13 @@ Antigravity gets adjustable thinking levels in more places: Gemini 4 Argon, Carb
 
 - No database migration. Preset changes apply to newly added providers only.
 
+## [4.0.50-1] - 2026-12-08
+
+### Changed
+
+- **Upstream sync**: Rebased the fork onto upstream `v4.0.50`, including Gemini 4 thinking levels on direct Antigravity connections, `/effort` in routing and aggregation, Antigravity model tables in presets and deep links, the system-wide Antigravity gateway warning, 73 WorkBuddy Chat Completions presets, app detection before first launch, tool detection retries, New API Gemini model lists, Claude desktop bundled CLI fallback, forked Claude Code session project recovery, DeepSeek Harness compaction usage, OpenCode update rollback and WebDAV upload retries.
+- **Fork preservation**: Kept the fork's connectivity testing, model quick switch and 1M controls, dual website links, cross-app provider import, provider context menu and top insertion, sidebar panel visibility, tray left-click contract, disabled in-app updater, preset allowlist (WorkBuddy still shows only Ollama / LM Studio / vLLM), trimmed CI/release and `macos-15-intel` runner.
+
 ## [4.0.49] - 2026-12-06
 
 Settings → App config now has a configuration directory for every managed app: Claude Desktop, MiniMax Code, Kimi Code, Antigravity, GitHub Copilot CLI, WorkBuddy, CodeBuddy and Qoder CLI join the eleven that had one. Codex Chat Completions providers can choose which request field turns thinking on, Linux adds Ptyxis, GNOME Console, Terminator, WezTerm and foot to the terminal list, and Antigravity deep links import OpenAI-compatible gateways. Linux WebView acceleration, on by default since 4.0.48, now needs WebKitGTK 2.54.4 or newer, because older versions leak file descriptors on NVIDIA and the window hung after hours of use. Other fixes cover text file attachments dropped by format conversion, GPT-6.2 prompt caching through OpenAI Responses providers, tool calls reported as `end_turn` when upstreams send an empty `finish_reason`, Grok Build crashing on replies without `annotations`, the Azure OpenAI Codex preset ignoring the entered key, WSL installs not finding npm from nvm / mise, the global proxy not reloading after sync or import, Codex quota protection staying blocked after a refresh, and more.
