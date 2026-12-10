@@ -5,6 +5,13 @@ All notable changes to CC Switch will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.52-1] - 2026-12-10
+
+### Changed
+
+- **Upstream Sync**: Rebased the fork onto upstream `v4.0.52`, including WorkBuddy AI (international edition) with an edition picker, the quota time-pace marker and pace badge, official models as Codex aggregation sub-agents, the Fable model in deep links, the Claude Ultra / Max plan rename, and fixes for deleting aggregated Antigravity cards, WorkBuddy 5.13 account switching, Antigravity Skills on Windows, dotted Claude pricing rows, Codex image input after model renames, Bedrock behind LiteLLM, GitHub Copilot MAI Code models, OpenCode Muse models, Gemini CLI personal accounts, empty Command Code balances, Codex plugin listing timeouts and Ghostty session resume.
+- **Fork preservation**: Kept all fork customizations (`dev:fork` script, fork repository URL, disabled in-app updater, preset allowlist, trimmed CI/release, non-blocking WSL2 steps).
+
 ## [4.0.52] - 2026-12-10
 
 WorkBuddy AI, the international edition, joins the China edition as one app with an edition picker. Quota bars gain a time-pace marker and provider cards a pace badge, Codex aggregation can hand sub-agents to the official default provider's own models, and deep links can fill Claude's Fable model. Fixes cover deleting an aggregated Antigravity card (which locked up CC Switch until it was killed), WorkBuddy 5.13 account switching, Antigravity Skills on Windows, Claude models that stayed unpriced after a models.dev import, Codex image input after renaming a catalog row, Bedrock behind LiteLLM in aggregation, GitHub Copilot's MAI Code models, OpenCode's Muse models in Codex, Gemini CLI personal accounts, empty Command Code balances, Codex plugin listing timeouts and Ghostty session resume.
@@ -96,6 +103,19 @@ Mostly a fix release. Codex command session snapshots no longer break the upstre
 - No database migration. Preset changes apply to newly added providers only.
 - An Antigravity card that is in use in direct mode with a Google Gemini API key must be opened and saved once, followed by a restart of Antigravity.
 
+## [4.0.50-2] - 2026-12-08
+
+### Added
+
+- **Auto-Review Model Sync**: The Claude provider form's quick-set button and the home model quick switch's "apply to all roles" now also write `env.CLAUDE_CODE_AUTO_MODE_MODEL`, so Claude Code's client-side auto-mode classifier follows the selected model. The key is registered as a provider key field, so live projection carries it and switching providers clears it. An explicitly configured review model is also preserved through proxy model mapping instead of falling back to the tier or default model.
+
+## [4.0.50-1] - 2026-12-08
+
+### Changed
+
+- **Upstream sync**: Rebased the fork onto upstream `v4.0.50`, including Gemini 4 thinking levels on direct Antigravity connections, `/effort` in routing and aggregation, Antigravity model tables in presets and deep links, the system-wide Antigravity gateway warning, 73 WorkBuddy Chat Completions presets, app detection before first launch, tool detection retries, New API Gemini model lists, Claude desktop bundled CLI fallback, forked Claude Code session project recovery, DeepSeek Harness compaction usage, OpenCode update rollback and WebDAV upload retries.
+- **Fork preservation**: Kept the fork's connectivity testing, model quick switch and 1M controls, dual website links, cross-app provider import, provider context menu and top insertion, sidebar panel visibility, tray left-click contract, disabled in-app updater, preset allowlist (WorkBuddy still shows only Ollama / LM Studio / vLLM), trimmed CI/release and `macos-15-intel` runner.
+
 ## [4.0.50] - 2026-12-07
 
 Antigravity gets adjustable thinking levels in more places: Gemini 4 Argon, Carbon, Hydrogen and Neon keep their levels when connecting directly to a third-party gateway, the CLI's `/effort` switches levels in routing and aggregation, 34 presets fill in the Gemini 4 models with their levels, and deep links can carry a model table. WorkBuddy gains 73 provider presets. Fixes cover the renamed WorkBuddy process on Windows, failed tool detection cached as "not installed", model lists from New API relays on the Gemini protocol, forked Claude Code sessions without a project, DeepSeek Harness compaction usage, WebDAV uploads on closed connections, and more.
@@ -133,18 +153,12 @@ Antigravity gets adjustable thinking levels in more places: Gemini 4 Argon, Carb
 
 - No database migration. Preset changes apply to newly added providers only.
 
-## [4.0.50-2] - 2026-12-08
-
-### Added
-
-- **Auto-Review Model Sync**: The Claude provider form's quick-set button and the home model quick switch's "apply to all roles" now also write `env.CLAUDE_CODE_AUTO_MODE_MODEL`, so Claude Code's client-side auto-mode classifier follows the selected model. The key is registered as a provider key field, so live projection carries it and switching providers clears it. An explicitly configured review model is also preserved through proxy model mapping instead of falling back to the tier or default model.
-
-## [4.0.50-1] - 2026-12-08
+## [4.0.49-1] - 2026-12-07
 
 ### Changed
 
-- **Upstream sync**: Rebased the fork onto upstream `v4.0.50`, including Gemini 4 thinking levels on direct Antigravity connections, `/effort` in routing and aggregation, Antigravity model tables in presets and deep links, the system-wide Antigravity gateway warning, 73 WorkBuddy Chat Completions presets, app detection before first launch, tool detection retries, New API Gemini model lists, Claude desktop bundled CLI fallback, forked Claude Code session project recovery, DeepSeek Harness compaction usage, OpenCode update rollback and WebDAV upload retries.
-- **Fork preservation**: Kept the fork's connectivity testing, model quick switch and 1M controls, dual website links, cross-app provider import, provider context menu and top insertion, sidebar panel visibility, tray left-click contract, disabled in-app updater, preset allowlist (WorkBuddy still shows only Ollama / LM Studio / vLLM), trimmed CI/release and `macos-15-intel` runner.
+- **Upstream sync**: Rebased the fork onto upstream `v4.0.49`, including Qoder CLI (dual editions), the onboarding tour, tray apps for every managed app, the Codex thinking-toggle field selector, global text-selection whitelist, configuration directories for all 19 apps, Antigravity in-app ACP login and deep-link gateway imports, plus proxy, terminal, WSL and usage fixes.
+- **Fork preservation**: Kept the fork's connectivity testing, model quick switch and 1M controls, dual website links, cross-app provider import, provider context menu and top insertion, sidebar panel visibility, tray left-click contract, disabled in-app updater, preset allowlist (now `qoder: []`), trimmed CI/release and `macos-15-intel` runner.
 
 ## [4.0.49] - 2026-12-06
 
@@ -243,13 +257,6 @@ Qoder CLI joins as the nineteenth managed app, with its international and China 
 
 - rustls 0.23.46, rustls-webpki 0.103.16, webpki-roots 1.0.11 (eMudhra CA distrust) and quinn 0.11.12 (RUSTSEC DoS fixes); CI Node.js 22.23.4 (#8772).
 
-## [4.0.49-1] - 2026-12-07
-
-### Changed
-
-- **Upstream sync**: Rebased the fork onto upstream `v4.0.49`, including Qoder CLI (dual editions), the onboarding tour, tray apps for every managed app, the Codex thinking-toggle field selector, global text-selection whitelist, configuration directories for all 19 apps, Antigravity in-app ACP login and deep-link gateway imports, plus proxy, terminal, WSL and usage fixes.
-- **Fork preservation**: Kept the fork's connectivity testing, model quick switch and 1M controls, dual website links, cross-app provider import, provider context menu and top insertion, sidebar panel visibility, tray left-click contract, disabled in-app updater, preset allowlist (now `qoder: []`), trimmed CI/release and `macos-15-intel` runner.
-
 ## [4.0.47-1] - 2026-12-03
 
 ### Changed
@@ -337,6 +344,7 @@ Antigravity gets route, failover and aggregation modes: agy requests can go thro
 ### Internal
 
 - CI tiers PR backend checks across operating systems and speeds up Rust compilation (#10017).
+
 ## [4.0.45-3] - 2026-12-01
 
 ### Changed
