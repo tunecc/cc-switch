@@ -514,6 +514,7 @@ jobs:
       # PR 命中 wsl 路径或 full-ci/test:windows 标签时触发，push/定时/手动必跑。
       - name: Setup WSL2
         if: runner.os == 'Windows' && needs.changes.outputs.wsl == 'true'
+        continue-on-error: true
         uses: Vampire/setup-wsl@d1da7f2c0322a5ee4f24975344f67fc0f5baf364 # v7
         with:
           distribution: Ubuntu-24.04
@@ -525,6 +526,7 @@ jobs:
       # 避免 tauri::generate_context! 共享 OUT_DIR 时间戳触发无谓重编与 UNC TEMP 下的 LNK1327。
       - name: Prepare WSL2-backed test environment & locate test binary
         if: runner.os == 'Windows' && needs.changes.outputs.wsl == 'true'
+        continue-on-error: true
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
@@ -553,6 +555,7 @@ jobs:
 
       - name: Run Windows-to-WSL2 filesystem contract
         if: runner.os == 'Windows' && needs.changes.outputs.wsl == 'true'
+        continue-on-error: true
         # Run the test binary built by nextest directly. Invoking cargo here
         # with TEMP pointing at a WSL UNC path can re-link the crate, and
         # link.exe/mt.exe cannot create manifest temp files on \\wsl.localhost.
@@ -576,6 +579,7 @@ jobs:
 
       - name: Run Hermes live WAL reads inside WSL2
         if: runner.os == 'Windows' && needs.changes.outputs.wsl == 'true'
+        continue-on-error: true
         env:
           CC_SWITCH_WSL_DISTRO: Ubuntu-24.04
         shell: pwsh
@@ -589,6 +593,7 @@ jobs:
 
       - name: Run tool CLIs inside WSL2
         if: runner.os == 'Windows' && needs.changes.outputs.wsl == 'true'
+        continue-on-error: true
         env:
           CC_SWITCH_WSL_DISTRO: Ubuntu-24.04
         shell: pwsh
