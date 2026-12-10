@@ -9,6 +9,7 @@
  * 上游键仍按上游口径严格校验，不做任何放宽。
  *
  * v4.0.50 轮按上游 en.json 复核：fork 专属 398 个、fork 已移除 5 个。
+ * v4.0.52 轮补登 fork 专属 quota.balanceUsedUp（a0b722c34），fork 专属共 399 个。
  * 上游本轮的 agy 思考等级/深链接/WorkBuddy 预设等键随上游落地；fork connectivityTest/connectivityCheck
  * 等专属键保留在原位。
  * 生成方法见 docs/HOW_TO_REBASE_UPSTREAM.md §4.17。
@@ -307,6 +308,7 @@ export const FORK_ONLY_LOCALE_KEYS: ReadonlySet<string> = new Set([
   "proxyConfig.appTakeover",
   "proxyConfig.perAppConfig",
   "proxyConfig.recoveryTimeout",
+  "quota.balanceUsedUp",
   "sessionManager.batchDeleteConfirmAction",
   "sessionManager.batchDeleteConfirmMessage",
   "sessionManager.batchDeleteConfirmTitle",
