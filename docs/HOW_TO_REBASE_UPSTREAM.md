@@ -625,3 +625,17 @@ rebase 时需 **保留 fork 侧改动** 的文件清单：
 - **更新器 / stream_check 边界不变**：不恢复 updater 插件、依赖、capability、自动下载 UI 或 `stream_check` 可达链路。
 - **schema / 依赖**：本轮无数据库 schema 升级（保持 v31）、无新增运行时依赖；`Cargo.lock` 仅 cc-switch 版本行变化，`tauri-plugin-updater` 传递树继续缺席。
 - **保真复算口径**：新增 `scripts/fidelity-v450.py`，四 ref 为 `v4.0.50` / `v4.0.49` / `pre-sync-v450` / `HEAD`，沿用原始文本行多重集差集。
+
+### 4.24 v4.0.51–v4.0.52 轮的叠加要点（2026-12-10 同步实测）
+
+上游 `v4.0.51..v4.0.52` 共 27 个提交、172 个文件、+10,643/−1,478（新增 11、修改 161、删除 0）。目标锁定已发布 annotated tag `v4.0.52^{}` = `74136b06f997d59f3f5847bb4529596e30b52ba9`，不纳入 tag 后 `upstream/main` 的 5 个未发布提交（`.cc-switch` 0700 权限、隐藏列表搜索快捷键、OpenCode 空显示名回退、流式 message start content、Windows MSI 元数据）。同步前 `v4.0.51..main` 的 253 个 fork 提交按原顺序完整重放；`replay-map.tsv` 实测 253 行，patch-id 239 个相同、13 个不同、判空丢弃 1（#251 merge 提交 `7a2b3bdf3` 被 rebase 压平，其上游内容已含于 `v4.0.52` 基线）。
+
+- **本轮没有「上游与 fork 同功能二选一」**：deeplink `fableModel` 补的是导入链路，与 fork 供应商表单 Fable 档互补；WorkBuddy 国际版/国内版只动版本与目录逻辑，与 fork 删除的 updater 链路无交集；额度进度线与 fork 托盘/卡片改动并存，`ProviderCard.tsx` 冲突仅额度列宽一行，合入 `--w-quota-pace`。
+- **rebase 冲突与消化**：#34、#177 的 Sidebar 改动被上游 `useAppDisplayOrder` 消化（弃用 `orderAppIds` import）；`ProviderList.tsx` +1/−2 归属由 #216 前移至 #67，总量不变；#233 及 `ci.yml`/`ciWorkflow.test.ts` 由 rerere 复用历轮解法；中间版本冲突取 fork 侧，终态由收尾提交统一为 `4.0.52-1`，CHANGELOG 两侧段落并集。
+- **托盘面板**：上游 `QuotaMeter`/`computeQuotaPace`/`formatTrayPaceHint`/`usePanelClock` 全部落地；fork 继续删除 `state?.update` 下载按钮与 `Download` import，托盘左键四分支与 `tray_left_click_never_opens_the_menu` 不变。
+- **locale**：#177 四主语言冲突取 HEAD，保留上游 `quota.pace`，fork 专属 `quota.balanceUsedUp` 接在其后（`pace` 闭合行因此多尾逗号）；`forkOnlyLocaleKeys.ts` 补登 `quota.balanceUsedUp`，fork 专属共 399 个。
+- **版本与发布**：四处版本统一 `4.0.52-1`；`Cargo.toml` 保持 tunecc repository 与 `codegen-units = 1`（不采纳上游 16）；`release.yml` 保持 fork 裁剪与 `macos-15` 语义。CHANGELOG 保留上游 4.0.52 并插回 fork 4.0.52-1，fork 段落按版本从新到旧排列；README 新增第 19 节。
+- **CI**：fork 独立 WSL2 job（`continue-on-error`）、nextest、restore-only 缓存不变。
+- **更新器 / stream_check 边界不变**：不恢复 updater 插件、依赖、命令、托盘菜单项、面板下载按钮或 `stream_check` 可达链路。
+- **schema / 依赖**：本轮无数据库 schema 升级、无新增运行时依赖；新增 `workbuddy_edition`、`workbuddy_ai_config_dir` 设置字段，fork `website_url_2`、`visible_sidebar_panels` 不变。
+- **保真复算口径**：新增 `scripts/fidelity-v452.py`，四 ref 为 `v4.0.52` / `v4.0.51` / `pre-sync-v452` / `HEAD`；实测方向 A=9（`Cargo.toml` 3 行 `codegen-units`、四主 locale 各 1 行尾逗号、`TrayPanel.tsx` 2 行下载按钮 `cn(` 残差），方向 B=4（版本流转 4.0.51-1→4.0.52-1），全部逐行归因。

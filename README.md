@@ -190,11 +190,23 @@
 - **Claude / 会话 / DSH / OpenCode / WebDAV**：Claude 桌面版自带 CLI 插件回退、Claude Code 分叉会话目录恢复、DSH 压缩用量、OpenCode 保存失败回滚、WebDAV 上传重试、Gemini/Antigravity 请求地址尾斜杠可输入均按上游。
 - **CI 与发布**：接受上游 backend 快速通道的 `desktop_app.rs` 一行；其余 fork 裁剪（独立 WSL2 job、nextest、`macos-15-intel`、无 Linux bundle/签名/latest.json）保持。本轮无数据库 schema 升级（保持 v31），无新增运行时依赖。
 
+### 19. 上游 v4.0.51–v4.0.52 终态与 fork 边界
+
+本轮同步把上游 `v4.0.51..v4.0.52` 的 27 个提交完整落地，fork 的 253 个提交按原顺序重放；以下是与 fork 现状直接相关的终态：
+
+- **额度时间进度线**：授权中心、展开额度条、供应商卡片额度列（`--w-quota-pace`）与托盘面板显示时间进度对比；fork 卡片的模型徽章、快捷切换、连通性入口与双官网链接保持，托盘面板仍无更新下载按钮。
+- **WorkBuddy 国际版 / 国内版**：切换版本时重写 MCP/Skills/提示词并刷新托盘，含 WorkBuddy 5.13 授权目录与 Windows 检测修复；fork 预设白名单不变。
+- **Claude**：Max 20x 显示 Ultra、Max 5x 显示 Max；models.dev 带点号定价行兜底匹配，新增 Claude Mythos 5.2 定价。
+- **深链接 `fableModel`**：Claude / Claude Desktop 链接可选 Fable 模型，与 fork 供应商表单的 Fable 档互补。
+- **Codex / Copilot / 代理与其他修复**：官方模型可作聚合子代理、Copilot MAI Code、OpenCode Muse、Bedrock、Gemini CLI 个人账号停服说明、Command Code 空余额、Ghostty 会话恢复、Antigravity 技能复制与聚合卡删除死锁等均按上游。
+- **本地化**：上游 `quota.pace` 与 fork 专属 `quota.balanceUsedUp` 在同一 `quota` 对象内并存。
+- **CI 与发布**：fork 保持 `codegen-units = 1`（不采纳上游 16）、独立 WSL2 job（`continue-on-error`）、nextest 与裁剪发布范围。本轮无数据库 schema 升级，无新增运行时依赖。
+
 ---
 
 ## 版本号
 
-采用 `4.0.50-1` 形式（合法 semver，且 Windows MSI 的第 4 位版本号为 1），与上游版本号明确区分。
+采用 `4.0.52-1` 形式（合法 semver，且 Windows MSI 的第 4 位版本号为 1），与上游版本号明确区分。
 
 ## 与上游同步
 
