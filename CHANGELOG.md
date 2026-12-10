@@ -42,6 +42,12 @@ WorkBuddy AI, the international edition, joins the China edition as one app with
 - **Usage App Filter Order** (#10439, closes #10438): The app chips follow the same order as the sidebar.
 - **Deep Link Generator Labels** (#10443, closes #10442): The Base64 inputs have accessible names.
 
+## [4.0.51-1] - 2026-12-10
+
+### Changed
+
+- **Upstream Sync**: Merged upstream v4.0.51 while keeping fork customizations (`dev:fork` script, fork repository URL, updater disabled). WSL2 contract steps now run inside the Windows backend job and are non-blocking (`continue-on-error`), replacing the separate fork WSL2 job.
+
 ## [4.0.51] - 2026-12-08
 
 Mostly a fix release. Codex command session snapshots no longer break the upstream prompt cache in format conversion, official quota protection stays engaged once a threshold is reached, and Antigravity works with Google's own Gemini API keys and keeps its aggregation models when the default provider's list fails. Codex models can choose their tool mode, Claude Desktop providers gain User-Agent and request overrides, usage tables sort by column, and Settings → App config has a quick-jump bar. Other fixes cover WSL plugin commands, app names cut off in narrow windows, the minimum window height on scaled Windows screens, tray icons on Linux Mint 22, shell aliases in provider terminals, and Antigravity usage from before October 10.
