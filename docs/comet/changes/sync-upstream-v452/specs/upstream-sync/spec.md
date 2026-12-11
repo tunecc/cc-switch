@@ -53,7 +53,7 @@ fork `tunecc/cc-switch` 保持可干净 rebase 到上游已发布版本之上的
 ## locale 终态
 
 - 四主语言以 `v4.0.52` 上游内容为基线，上游新增键（`quota.pace.*` 等）合入，fork 专属键插回。
-- `forkOnlyLocaleKeys.ts` 补登 fork 专属 `quota.balanceUsedUp`（a0b722c34），fork 专属共 399 个；`localeParity.test.ts` 45 用例通过。
+- `forkOnlyLocaleKeys.ts` 补登 fork 专属 `quota.balanceUsedUp`（a0b722c34），按 v4.0.52 en.json 复核 fork 专属共 400 个（含 v4.0.50 后 auto-review 轮新增的 `providerForm.quickSetSuccessWithReview`）；`localeParity.test.ts` 45 用例通过。
 
 ## 版本与锁文件终态
 
