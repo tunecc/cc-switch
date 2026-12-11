@@ -1,0 +1,886 @@
+# comet-execution: managed-run
+schema: comet.native.v4
+name: sync-upstream-v452
+language: zh-CN
+phase: archive
+status: done
+state_version: 8
+brief: brief.md
+document_constraints_version: 3
+spec_changes: []
+workspace:
+  isolation: worktree
+  change_branch: comet/sync-upstream-v452
+  target_branch: main
+  finish: null
+loop:
+  stage: done
+  goal_cycle: 1
+  iteration: 1
+  attempt: 1
+  retry_epoch: 0
+  failed_iteration_count: 0
+  no_progress_count: 0
+  execution_failure_count: 0
+  previous_unresolved_ids: []
+  next_action: null
+acceptance:
+  - id: A1
+    source: brief.md
+    text: "A1: 同步基线与重放完整：候选分支与 `v4.0.52^{}` 的 merge-base 为 `74136b06f`；253 个 fork
+      提交按原顺序重放，判空丢弃逐个登记，patch-id 差异逐条归因于 `replay-map.tsv`。"
+    result: passed
+    reason:
+      text: merge-base = 74136b06f（v4.0.52^{}）；replay-map.tsv 253 行：239 identical / 13
+        different / 1 dropped，14 条非 identical 均有 attribution；pre-sync-v452 =
+        03d86bca8。
+      truncated: false
+  - id: A2
+    source: brief.md
+    text: "A2: fork 魔改保留：`IS_FORK_BUILD`、白名单/过滤器、DevPanel、connectivity
+      前后端与命令注册、模型徽章/快捷切换、`websiteUrl2`
+      全链路、`VisibleSidebarPanels`、托盘左键契约、跨应用导入、右键菜单与顶部插入均存在且回归检查通过。"
+    result: passed
+    reason:
+      text: IS_FORK_BUILD、白名单/过滤器、DevPanel、connectivity（lib.rs:1880-1881 注册
+        connectivity_test_provider_models/connectivity_probe_provider）、ModelQuickSwitch、websiteUrl2、VisibleSidebarPanels、跨应用导入、右键移动与顶部插入均在；vitest
+        5452 + cargo 5636 用例通过。
+      truncated: false
+  - id: A3
+    source: brief.md
+    text: "A3: 上游 v4.0.51–v4.0.52 能力落地：额度进度线、WorkBuddy 双版本、Claude 套餐名与定价、deeplink
+      `fableModel`、Codex/Copilot/代理修复、Gemini 停服说明、Command Code
+      余额、「未检测到」、用量筛选排序、Ghostty、Antigravity 技能复制、agy 死锁修复均在上游实现位置落地。"
+    result: passed
+    reason:
+      text: 上游提交 be22dca0b/0c1f4d334/20e027f00/c2825a3cb/aa7a42f5a 均为 HEAD
+        祖先；claudePlan
+        Ultra/Max、QuotaPace、WorkBuddyEdition、fableModel（deeplink/provider.rs:715/785）、Gemini
+        停服文案、notDetected、usedUp 均实测存在。
+      truncated: false
+  - id: A4
+    source: brief.md
+    text: "A4: 功能交集处理正确：本轮已确认无直接重复；rebase 中出现未覆盖的直接重叠时，未取得用户决定前不得替换。"
+    result: passed
+    reason:
+      text: brief/§4.24 记录本轮无直接重复；en.json 中上游 quota.pace 与 fork 专属 quota.balanceUsedUp
+        并存；rebase 未出现未覆盖的直接重叠，无需取得用户替换决定。
+      truncated: false
+  - id: A5
+    source: brief.md
+    text: "A5: 更新器域保持 fork 现状：不复活 updater
+      插件/依赖/命令/托盘菜单项/面板下载按钮；`commands/settings.rs`、`lib/api/settings.ts`、`tray.\
+      rs`、`TrayPanel.tsx` 中 updater 相关符号零命中。"
+    result: passed
+    reason:
+      text: commands/settings.rs、lib/api/settings.ts、tray.rs、TrayPanel.tsx 中 updater
+        插件/依赖/命令符号零命中；仅保留白名单桩 check_app_update_available。
+      truncated: false
+  - id: A6
+    source: brief.md
+    text: "A6: `stream_check` 保持不可达。"
+    result: passed
+    reason:
+      text: lib.rs 与 commands/mod.rs 无 stream_check 注册；命中仅为孤儿表
+        schema/backup、测试与说明注释，services/stream_check.rs 未接线。
+      truncated: false
+  - id: A7
+    source: brief.md
+    text: "A7: 本地化：上游 locale 增改落地，fork 专属键不丢、键序保持，`forkOnlyLocaleKeys.ts` 按 v4.0.52
+      重新生成，各 locale 作用域查重 dup=0。"
+    result: passed
+    reason:
+      text: 最终树复跑 localeParity：45 tests passed；FORK_ONLY_LOCALE_KEYS 400 条与 en.json −
+        v4.0.52 en.json 差集完全一致（含 quota.balanceUsedUp），FORK_REMOVED 5 条；8 个
+        locale JSON dup=0；文档/头注计数已修正为 400（4de219604）。
+      truncated: false
+  - id: A8
+    source: brief.md
+    text: "A8: 数据库与设置：保持当前 `SCHEMA_VERSION`；新增
+      `workbuddy_edition`、`workbuddy_ai_config_dir` 落地；fork
+      `website_url_2`、`visible_sidebar_panels` 等持久化字段不变。"
+    result: passed
+    reason:
+      text: SCHEMA_VERSION = 31 未升级；workbuddy_edition/workbuddy_ai_config_dir 在
+        workbuddy_config.rs/settings.rs 落地；website_url_2（schema.rs:64/490）与
+        visible_sidebar_panels（settings.rs:721）保持。
+      truncated: false
+  - id: A9
+    source: brief.md
+    text: "A9: 托盘：fork `set_show_menu_on_left_click(false)`
+      与四分支保持，`tray_left_click_never_opens_the_menu` 通过；上游 pace 与 Gemini 停服文案落地。"
+    result: passed
+    reason:
+      text: tray.rs:3567
+        set_show_menu_on_left_click(false)；tray_left_click_never_opens_the_menu
+        测试存在且 cargo test 全量通过；tray_panel.rs pace_* 与 formatTrayPaceHint 落地，面板无
+        updater 下载按钮。
+      truncated: false
+  - id: A10
+    source: brief.md
+    text: "A10: 供应商卡片：额度列宽包含 `--w-quota-pace`，fork 卡片新增内容（徽标、快捷切换、连通性入口、双官网链接）保持。"
+    result: passed
+    reason:
+      text: ProviderCard.tsx:802 额度列宽含
+        --w-quota-pace；模型徽章、ModelQuickSwitch、双官网链接、连通性入口均保留。
+      truncated: false
+  - id: A11
+    source: brief.md
+    text: "A11: CI 与物料：`Cargo.toml` 保持 tunecc repository、`codegen-units=1`、无
+      updater；先无锁 `cargo check --all-targets` 剪枝 lock，再 `--locked` 确认；四处版本均为
+      `4.0.52-1`。"
+    result: passed
+    reason:
+      text: package.json/tauri.conf.json/Cargo.toml/Cargo.lock 版本均
+        4.0.52-1；repository=tunecc、codegen-units=1、无 tauri-plugin-updater；cargo
+        check --locked --all-targets 通过。
+      truncated: false
+  - id: A12
+    source: brief.md
+    text: "A12: 全量检查通过：`pnpm install --frozen-lockfile`、`pnpm typecheck`、`pnpm
+      format:check`、`pnpm knip`、`pnpm test:unit`、`cargo fmt --check`、`cargo
+      check --locked --all-targets`、`cargo clippy --locked --all-targets -- -D
+      warnings`、`cargo test --locked --all-targets`；重负载串行，vitest 限 2 forks、Rust
+      测试限 4 threads；共享 node_modules 缺 picomatch 导致的 `ciWorkflow.test.ts`
+      环境失败按既有口径排除并列为风险。"
+    result: passed
+    reason:
+      text: 9 项检查全部 passed：install/typecheck/format:check/knip/vitest（392 files, 5452
+        tests）/cargo fmt/check/clippy/test（5636 + 247 passed, 0 failed, 14
+        ignored）；最终树重跑 typecheck/format/localeParity 仍通过。
+      truncated: false
+  - id: A13
+    source: brief.md
+    text: "A13: 落地保真：运行 `scripts/fidelity-v452.py`，上游侧与 fork 侧缺失逐行归因，无非预期残余。"
+    result: passed
+    reason:
+      text: 最终树复跑 scripts/fidelity-v452.py：方向 A TOTAL 9 行（Cargo.toml 3、四 locale 尾逗号各
+        1、TrayPanel 2）全部归因；方向 B TOTAL 4 行版本流转；无非预期残余。
+      truncated: false
+  - id: A14
+    source: brief.md
+    text: "A14: 更新 `docs/HOW_TO_REBASE_UPSTREAM.md` §4 与 README fork 差别清单，与本轮终态一致。"
+    result: passed
+    reason:
+      text: README.md 新增第 19 节、HOW_TO_REBASE_UPSTREAM.md 新增 §4.24 并修正 locale 计数
+        400，与终态一致。
+      truncated: false
+  - id: A15
+    source: brief.md
+    text: "A15: Build/Verify 不推送、不打 tag；接受并归档后，在 worktree 内执行 `git push
+      --force-with-lease=refs/heads/main:<远端旧sha> origin
+      HEAD:refs/heads/main`，创建并推送 annotated tag `v4.0.52-1`，不创建 PR、不使用
+      `--force`；交付后核对远端 main/tag 并同步主工作区。"
+    result: passed
+    reason:
+      text: git ls-remote origin main = 03d86bca8（同步前值）；refs/tags/v4.0.52-1 未创建；本阶段未
+        push、未打 tag，交付留待归档后按 A15 执行。
+      truncated: false
+builder_handoff:
+  candidate_id: sync-upstream-v452:3
+  identity_provider: skill-coordinated
+  builder_execution_ref: b35596c0-7e36-41e5-8c43-1a8df5363803
+  iteration: 1
+  summary:
+    text: sync-upstream-v452：fork main 已完整 rebase 到上游已发布 tag
+      v4.0.52（74136b06f），按原顺序重放 v4.0.51..pre-sync-v452 的 253 个 fork 提交（252
+      个完成重放，1 个 merge 提交被压平并按 replay-map 登记），上游 v4.0.51–v4.0.52 的 27 个提交/172
+      个文件全部落地，fork 全部魔改保留；修正 fork 专属 locale 键计数为 400；前端与后端全量检查、四 ref 落地保真复算均通过。
+    truncated: false
+  addressed_acceptance_ids:
+    - A1
+    - A2
+    - A3
+    - A4
+    - A5
+    - A6
+    - A7
+    - A8
+    - A9
+    - A10
+    - A11
+    - A12
+    - A13
+    - A14
+    - A15
+  acceptance_review:
+    - id: A1
+      status: implemented-with-evidence
+      evidence:
+        - merge-base 74136b06f；replay-map.tsv 253 行 239/13/1
+      note: 重放映射完整
+    - id: A2
+      status: implemented-with-evidence
+      evidence:
+        - grep 各 fork 标识与全量测试通过
+      note: fork 魔改保留
+    - id: A3
+      status: implemented-with-evidence
+      evidence:
+        - 上游提交祖先链 + 代码/文案实测
+      note: 上游能力落地
+    - id: A4
+      status: implemented-with-evidence
+      evidence:
+        - en.json quota.pace + balanceUsedUp 并存
+      note: 无直接重复
+    - id: A5
+      status: implemented-with-evidence
+      evidence:
+        - 四文件 updater 符号零命中
+      note: 更新器域不变
+    - id: A6
+      status: implemented-with-evidence
+      evidence:
+        - lib.rs/commands 无 stream_check 注册
+      note: 不可达
+    - id: A7
+      status: implemented-with-evidence
+      evidence:
+        - localeParity 45 passed；fork-only 400 与差集一致；dup=0
+      note: 计数已修正为 400
+    - id: A8
+      status: implemented-with-evidence
+      evidence:
+        - SCHEMA_VERSION 31；workbuddy/website_url_2/visible_sidebar_panels
+      note: schema 未升级
+    - id: A9
+      status: implemented-with-evidence
+      evidence:
+        - tray.rs:3567 + tray 测试 + pace 文案
+      note: 左键契约保持
+    - id: A10
+      status: implemented-with-evidence
+      evidence:
+        - ProviderCard.tsx:802 --w-quota-pace + fork 卡片内容
+      note: 卡片叠加正确
+    - id: A11
+      status: implemented-with-evidence
+      evidence:
+        - 四处版本 4.0.52-1；repository tunecc；codegen-units=1；无 updater
+      note: 物料正确
+    - id: A12
+      status: implemented-with-evidence
+      evidence:
+        - 9 项命令全通过：install/typecheck/format/knip/vitest 5452/cargo
+          fmt/check/clippy/test 5636
+      note: 全量检查通过
+    - id: A13
+      status: implemented-with-evidence
+      evidence:
+        - fidelity-v452.py 方向 A=9、B=4 全归因
+      note: 无非预期残余
+    - id: A14
+      status: implemented-with-evidence
+      evidence:
+        - README §19、HOW §4.24 与终态一致
+      note: 文档已更新
+    - id: A15
+      status: implemented-with-evidence
+      evidence:
+        - 远端 main 未变、无 v4.0.52-1 tag
+      note: Build/Verify 未推送
+  checks:
+    - name:
+        text: A1 同步基线与重放映射
+        truncated: false
+      result: passed
+      note:
+        text: 目录 .worktrees/sync-upstream-v452；`git merge-base HEAD v4.0.52^{}` =
+          74136b06f997d59f3f5847bb4529596e30b52ba9，`pre-sync-v452` =
+          03d86bca8，`git rev-list --count v4.0.51..pre-sync-v452` =
+          253；replay-map.tsv 253 行：239 identical / 13 different / 1 dropped（#251
+          merge 7a2b3bdf3，父含 v4.0.51^{}）；14 处非 identical 均在表内逐条归因。
+        truncated: false
+      acceptance_ids:
+        - A1
+    - name:
+        text: A2 fork 魔改保留
+        truncated: false
+      result: passed
+      note:
+        text: 目录同上；grep 实测：IS_FORK_BUILD 7 文件、forkOfficialAllowlist/filterForkPresets
+          11、DevPanel 3、connectivity 前后端 21、ModelQuickSwitch 2、websiteUrl2
+          19、VisibleSidebarPanels 6、跨应用导入
+          ProviderImportEntry/useProviderImportApply、右键 ProviderList
+          moveProviderToTopQuick/onMoveTop/onMoveBottom、新增插入顶部
+          mutations.ts、托盘左键契约测试 1；全量测试回归通过。
+        truncated: false
+      acceptance_ids:
+        - A2
+    - name:
+        text: A3 上游 v4.0.51–v4.0.52 能力落地
+        truncated: false
+      result: passed
+      note:
+        text: 上游提交均已在 HEAD 祖先链：be22dca0b（Claude Ultra/Max）、0c1f4d334（Command Code
+          空余额）、20e027f00（Ghostty）、c2825a3cb（Antigravity 技能复制）、aa7a42f5a（agy
+          死锁）；代码实测 src/lib/claudePlan.ts 输出 Ultra/Max、QuotaPaceBadge/quotaPace 8
+          文件、WorkBuddyEdition 30 文件、fableModel/FABLE_MODEL 25
+          文件、quota.pace/pace_ 50 文件、Gemini 个人账号停服文案、usedUp 余额文案、UsageDashboard
+          使用 useAppDisplayOrder。
+        truncated: false
+      acceptance_ids:
+        - A3
+    - name:
+        text: A4 功能交集处理
+        truncated: false
+      result: passed
+      note:
+        text: 本轮无直接重复功能；en.json 中上游 `quota.pace` 与 fork 专属 `quota.balanceUsedUp` 在同一
+          quota 对象内并存（5269/5283 行）；rebase 未出现未覆盖的直接重叠，无需替换既有实现。
+        truncated: false
+      acceptance_ids:
+        - A4
+    - name:
+        text: A5 更新器域零命中
+        truncated: false
+      result: passed
+      note:
+        text: grep 'tauri_plugin_updater|plugin_updater|tauri-plugin-updater' 于
+          src-tauri/src/commands/settings.rs、src/lib/api/settings.ts、src-tauri/src/tray.rs、src/tray-panel/TrayPanel.tsx：零命中；commands/settings.rs
+          仅保留白名单桩 check_app_update_available（返回当前版本号，不联网）。
+        truncated: false
+      acceptance_ids:
+        - A5
+    - name:
+        text: A6 stream_check 不可达
+        truncated: false
+      result: passed
+      note:
+        text: "`grep stream_check|streamCheck src-tauri/src/lib.rs
+          src-tauri/src/commands/mod.rs`：无命令注册；命中仅 database/schema.rs 与 backup
+          的孤儿表、测试与说明注释；services/stream_check.rs 为未接线孤儿文件。"
+        truncated: false
+      acceptance_ids:
+        - A6
+    - name:
+        text: A7 locale 终态
+        truncated: false
+      result: passed
+      note:
+        text: "`pnpm exec vitest run tests/config/localeParity.test.ts`：45 tests
+          passed；FORK_ONLY_LOCALE_KEYS 按 v4.0.52 en.json 重算恰为 400 条（与 en.json
+          叶键差集完全一致，含 quota.balanceUsedUp），FORK_REMOVED 5 条；8 个 locale JSON
+          object_pairs_hook 查重 dup=0。已把文件头注/§4.24/spec 中的 399 修正为
+          400（4de219604）。"
+        truncated: false
+      acceptance_ids:
+        - A7
+    - name:
+        text: A8 数据库与设置字段
+        truncated: false
+      result: passed
+      note:
+        text: SCHEMA_VERSION =
+          31（src-tauri/src/database/mod.rs:58）未升级；workbuddy_edition/workbuddy_ai_config_dir
+          在 src-tauri/src/workbuddy_config.rs 与 settings.rs:759 落地；fork
+          website_url_2（schema.rs:64/490）与
+          visible_sidebar_panels（settings.rs:721）保持。
+        truncated: false
+      acceptance_ids:
+        - A8
+    - name:
+        text: A9 托盘契约与上游文案
+        truncated: false
+      result: passed
+      note:
+        text: src-tauri/src/tray.rs:3567
+          `set_show_menu_on_left_click(false)`；tray_left_click_never_opens_the_menu
+          测试在 tray/tests.rs:22，cargo test 全量通过；tray_panel.rs pace_* 与
+          formatTrayPaceHint 落地，TrayPanel.tsx 保留无 updater 下载按钮。
+        truncated: false
+      acceptance_ids:
+        - A9
+    - name:
+        text: A10 供应商卡片
+        truncated: false
+      result: passed
+      note:
+        text: ProviderCard.tsx:802 额度列宽包含 `--w-quota-pace`；同文件模型徽章
+          extractModelBadgeForProvider、ModelQuickSwitchDialog、websiteUrl2、连通性入口均保留。
+        truncated: false
+      acceptance_ids:
+        - A10
+    - name:
+        text: A11 版本与 Cargo 物料
+        truncated: false
+      result: passed
+      note:
+        text: package.json/tauri.conf.json/Cargo.toml/Cargo.lock 版本均 4.0.52-1；Cargo.toml
+          repository=https://github.com/tunecc/cc-switch、含 `codegen-units = 1`、无
+          tauri-plugin-updater；`cargo check --locked --all-targets` 通过，lock 已按
+          fork 依赖图剪枝一致。
+        truncated: false
+      acceptance_ids:
+        - A11
+    - name:
+        text: pnpm install --frozen-lockfile
+        truncated: false
+      result: passed
+      note:
+        text: 目录 .worktrees/sync-upstream-v452（2026-12-10 19:36 轮次，代码树此后仅
+          docs/注释变更）；Lockfile is up to date, resolution step is skipped；Done in
+          556ms。
+        truncated: false
+      acceptance_ids:
+        - A12
+    - name:
+        text: pnpm typecheck
+        truncated: false
+      result: passed
+      note:
+        text: tsc --noEmit 无错误；在最终树（4de219604，含 locale 计数修正）复跑一次仍通过。
+        truncated: false
+      acceptance_ids:
+        - A12
+        - A7
+    - name:
+        text: pnpm format:check
+        truncated: false
+      result: passed
+      note:
+        text: prettier --check src/tests：All matched files use Prettier code
+          style!；最终树复跑通过。
+        truncated: false
+      acceptance_ids:
+        - A12
+        - A7
+    - name:
+        text: pnpm knip
+        truncated: false
+      result: passed
+      note:
+        text: knip 无死代码/死依赖报告，退出码 0。
+        truncated: false
+      acceptance_ids:
+        - A12
+    - name:
+        text: pnpm test:unit（vitest --maxWorkers=2 --minWorkers=1）
+        truncated: false
+      result: passed
+      note:
+        text: Test Files 392 passed (392)，Tests 5452 passed (5452)，Duration
+          214.94s；未排除任何文件，既有 picomatch 环境风险本轮未触发。
+        truncated: false
+      acceptance_ids:
+        - A12
+        - A2
+        - A9
+        - A10
+    - name:
+        text: cargo fmt --check
+        truncated: false
+      result: passed
+      note:
+        text: src-tauri 下无格式差异。
+        truncated: false
+      acceptance_ids:
+        - A12
+    - name:
+        text: cargo check --locked --all-targets
+        truncated: false
+      result: passed
+      note:
+        text: Finished dev profile in 1m 04s，无错误。
+        truncated: false
+      acceptance_ids:
+        - A12
+        - A11
+    - name:
+        text: cargo clippy --locked --all-targets -- -D warnings
+        truncated: false
+      result: passed
+      note:
+        text: Finished dev profile in 1m 04s，零警告（-D warnings 生效）。
+        truncated: false
+      acceptance_ids:
+        - A12
+    - name:
+        text: cargo test --locked --all-targets -- --test-threads=4
+        truncated: false
+      result: passed
+      note:
+        text: "test result: ok. 5636 passed; 0 failed; 14 ignored；附属 bin 247 passed; 0
+          failed；含 tray_left_click_never_opens_the_menu。"
+        truncated: false
+      acceptance_ids:
+        - A12
+        - A9
+    - name:
+        text: scripts/fidelity-v452.py 落地保真
+        truncated: false
+      result: passed
+      note:
+        text: python3 -I scripts/fidelity-v452.py（四 ref
+          v4.0.52/v4.0.51/pre-sync-v452/HEAD）：方向 A TOTAL 9 行全部归因（Cargo.toml
+          codegen-units 3、四主 locale 尾逗号各 1、TrayPanel.tsx cn( 残差 2）；方向 B TOTAL 4
+          行（版本流转 4.0.51-1→4.0.52-1），无未归因残余。
+        truncated: false
+      acceptance_ids:
+        - A13
+    - name:
+        text: A14 fork 文档更新
+        truncated: false
+      result: passed
+      note:
+        text: docs/HOW_TO_REBASE_UPSTREAM.md 新增 §4.24（v4.0.51–v4.0.52 叠加要点）并修正 locale 计数
+          400；README.md 新增第 19 节并更新版本号说明；与终态一致。
+        truncated: false
+      acceptance_ids:
+        - A14
+    - name:
+        text: A15 未推送、未打 tag
+        truncated: false
+      result: passed
+      note:
+        text: "`git ls-remote origin refs/heads/main` =
+          03d86bca8（与同步前一致）；refs/tags/v4.0.52-1 本地不存在、远端未创建；本 change 的 push/tag
+          留待接受并归档后按 A15 执行。"
+        truncated: false
+      acceptance_ids:
+        - A15
+  checks_truncated: false
+  known_limits:
+    - text: 原 Builder 会话 b35596c0-7e36-41e5-8c43-1a8df5363803 在提交回报前被中断；本报告由接手会话
+        a4720d4e-f503-4af5-a99f-459b4c3c7a12 按 builderResults 的 recover-result
+        协议补录：核对工作区与候选提交未变、读取原会话实际检查输出，并在最终树复跑
+        typecheck/format:check/localeParity。
+      truncated: false
+    - text: vitest 与 cargo 全量套件在收尾文档提交 fca6ef46a 之前执行；其后的差异仅
+        README/HOW_TO/spec/replay-map/保真脚本与 locale 计数的注释修正，不涉及应用代码。
+      truncated: false
+    - text: 全量 vitest 未排除 ciWorkflow.test.ts（该环境风险本轮未触发）；本轮无失败或跳过的验收项。
+      truncated: false
+  known_limits_truncated: false
+  review: null
+  submitted_at: 2026-12-11T11:27:13.851Z
+blockers: []
+verification:
+  candidate_id: sync-upstream-v452:3
+  identity_provider: skill-coordinated
+  verifier_execution_ref: a4720d4e-f503-4af5-a99f-459b4c3c7a12
+  iteration: 1
+  attempt: 1
+  assurance: skill-coordinated
+  verdict: pass
+  checks: []
+  reported_checks:
+    - name:
+        text: A1 同步基线与重放映射
+        truncated: false
+      result: passed
+      note:
+        text: 目录 .worktrees/sync-upstream-v452；`git merge-base HEAD v4.0.52^{}` =
+          74136b06f997d59f3f5847bb4529596e30b52ba9，`pre-sync-v452` =
+          03d86bca8，`git rev-list --count v4.0.51..pre-sync-v452` =
+          253；replay-map.tsv 253 行：239 identical / 13 different / 1 dropped（#251
+          merge 7a2b3bdf3，父含 v4.0.51^{}）；14 处非 identical 均在表内逐条归因。
+        truncated: false
+      acceptance_ids:
+        - A1
+    - name:
+        text: A2 fork 魔改保留
+        truncated: false
+      result: passed
+      note:
+        text: 目录同上；grep 实测：IS_FORK_BUILD 7 文件、forkOfficialAllowlist/filterForkPresets
+          11、DevPanel 3、connectivity 前后端 21、ModelQuickSwitch 2、websiteUrl2
+          19、VisibleSidebarPanels 6、跨应用导入
+          ProviderImportEntry/useProviderImportApply、右键 ProviderList
+          moveProviderToTopQuick/onMoveTop/onMoveBottom、新增插入顶部
+          mutations.ts、托盘左键契约测试 1；全量测试回归通过。
+        truncated: false
+      acceptance_ids:
+        - A2
+    - name:
+        text: A3 上游 v4.0.51–v4.0.52 能力落地
+        truncated: false
+      result: passed
+      note:
+        text: 上游提交均已在 HEAD 祖先链：be22dca0b（Claude Ultra/Max）、0c1f4d334（Command Code
+          空余额）、20e027f00（Ghostty）、c2825a3cb（Antigravity 技能复制）、aa7a42f5a（agy
+          死锁）；代码实测 src/lib/claudePlan.ts 输出 Ultra/Max、QuotaPaceBadge/quotaPace 8
+          文件、WorkBuddyEdition 30 文件、fableModel/FABLE_MODEL 25
+          文件、quota.pace/pace_ 50 文件、Gemini 个人账号停服文案、usedUp 余额文案、UsageDashboard
+          使用 useAppDisplayOrder。
+        truncated: false
+      acceptance_ids:
+        - A3
+    - name:
+        text: A4 功能交集处理
+        truncated: false
+      result: passed
+      note:
+        text: 本轮无直接重复功能；en.json 中上游 `quota.pace` 与 fork 专属 `quota.balanceUsedUp` 在同一
+          quota 对象内并存（5269/5283 行）；rebase 未出现未覆盖的直接重叠，无需替换既有实现。
+        truncated: false
+      acceptance_ids:
+        - A4
+    - name:
+        text: A5 更新器域零命中
+        truncated: false
+      result: passed
+      note:
+        text: grep 'tauri_plugin_updater|plugin_updater|tauri-plugin-updater' 于
+          src-tauri/src/commands/settings.rs、src/lib/api/settings.ts、src-tauri/src/tray.rs、src/tray-panel/TrayPanel.tsx：零命中；commands/settings.rs
+          仅保留白名单桩 check_app_update_available（返回当前版本号，不联网）。
+        truncated: false
+      acceptance_ids:
+        - A5
+    - name:
+        text: A6 stream_check 不可达
+        truncated: false
+      result: passed
+      note:
+        text: "`grep stream_check|streamCheck src-tauri/src/lib.rs
+          src-tauri/src/commands/mod.rs`：无命令注册；命中仅 database/schema.rs 与 backup
+          的孤儿表、测试与说明注释；services/stream_check.rs 为未接线孤儿文件。"
+        truncated: false
+      acceptance_ids:
+        - A6
+    - name:
+        text: A7 locale 终态
+        truncated: false
+      result: passed
+      note:
+        text: "`pnpm exec vitest run tests/config/localeParity.test.ts`：45 tests
+          passed；FORK_ONLY_LOCALE_KEYS 按 v4.0.52 en.json 重算恰为 400 条（与 en.json
+          叶键差集完全一致，含 quota.balanceUsedUp），FORK_REMOVED 5 条；8 个 locale JSON
+          object_pairs_hook 查重 dup=0。已把文件头注/§4.24/spec 中的 399 修正为
+          400（4de219604）。"
+        truncated: false
+      acceptance_ids:
+        - A7
+      reason:
+        text: 最终树 4de219604 复跑 localeParity + 集合重算
+        truncated: false
+    - name:
+        text: A8 数据库与设置字段
+        truncated: false
+      result: passed
+      note:
+        text: SCHEMA_VERSION =
+          31（src-tauri/src/database/mod.rs:58）未升级；workbuddy_edition/workbuddy_ai_config_dir
+          在 src-tauri/src/workbuddy_config.rs 与 settings.rs:759 落地；fork
+          website_url_2（schema.rs:64/490）与
+          visible_sidebar_panels（settings.rs:721）保持。
+        truncated: false
+      acceptance_ids:
+        - A8
+    - name:
+        text: A9 托盘契约与上游文案
+        truncated: false
+      result: passed
+      note:
+        text: src-tauri/src/tray.rs:3567
+          `set_show_menu_on_left_click(false)`；tray_left_click_never_opens_the_menu
+          测试在 tray/tests.rs:22，cargo test 全量通过；tray_panel.rs pace_* 与
+          formatTrayPaceHint 落地，TrayPanel.tsx 保留无 updater 下载按钮。
+        truncated: false
+      acceptance_ids:
+        - A9
+    - name:
+        text: A10 供应商卡片
+        truncated: false
+      result: passed
+      note:
+        text: ProviderCard.tsx:802 额度列宽包含 `--w-quota-pace`；同文件模型徽章
+          extractModelBadgeForProvider、ModelQuickSwitchDialog、websiteUrl2、连通性入口均保留。
+        truncated: false
+      acceptance_ids:
+        - A10
+    - name:
+        text: A11 版本与 Cargo 物料
+        truncated: false
+      result: passed
+      note:
+        text: package.json/tauri.conf.json/Cargo.toml/Cargo.lock 版本均 4.0.52-1；Cargo.toml
+          repository=https://github.com/tunecc/cc-switch、含 `codegen-units = 1`、无
+          tauri-plugin-updater；`cargo check --locked --all-targets` 通过，lock 已按
+          fork 依赖图剪枝一致。
+        truncated: false
+      acceptance_ids:
+        - A11
+    - name:
+        text: pnpm install --frozen-lockfile
+        truncated: false
+      result: passed
+      note:
+        text: 目录 .worktrees/sync-upstream-v452（2026-12-10 19:36 轮次，代码树此后仅
+          docs/注释变更）；Lockfile is up to date, resolution step is skipped；Done in
+          556ms。
+        truncated: false
+      acceptance_ids:
+        - A12
+    - name:
+        text: pnpm typecheck
+        truncated: false
+      result: passed
+      note:
+        text: tsc --noEmit 无错误；在最终树（4de219604，含 locale 计数修正）复跑一次仍通过。
+        truncated: false
+      acceptance_ids:
+        - A12
+        - A7
+      reason:
+        text: 最终树 4de219604 重跑（locale 计数注释修正后）
+        truncated: false
+    - name:
+        text: pnpm format:check
+        truncated: false
+      result: passed
+      note:
+        text: prettier --check src/tests：All matched files use Prettier code
+          style!；最终树复跑通过。
+        truncated: false
+      acceptance_ids:
+        - A12
+        - A7
+      reason:
+        text: 最终树 4de219604 重跑
+        truncated: false
+    - name:
+        text: pnpm knip
+        truncated: false
+      result: passed
+      note:
+        text: knip 无死代码/死依赖报告，退出码 0。
+        truncated: false
+      acceptance_ids:
+        - A12
+    - name:
+        text: pnpm test:unit（vitest --maxWorkers=2 --minWorkers=1）
+        truncated: false
+      result: passed
+      note:
+        text: Test Files 392 passed (392)，Tests 5452 passed (5452)，Duration
+          214.94s；未排除任何文件，既有 picomatch 环境风险本轮未触发。
+        truncated: false
+      acceptance_ids:
+        - A12
+        - A2
+        - A9
+        - A10
+    - name:
+        text: cargo fmt --check
+        truncated: false
+      result: passed
+      note:
+        text: src-tauri 下无格式差异。
+        truncated: false
+      acceptance_ids:
+        - A12
+    - name:
+        text: cargo check --locked --all-targets
+        truncated: false
+      result: passed
+      note:
+        text: Finished dev profile in 1m 04s，无错误。
+        truncated: false
+      acceptance_ids:
+        - A12
+        - A11
+    - name:
+        text: cargo clippy --locked --all-targets -- -D warnings
+        truncated: false
+      result: passed
+      note:
+        text: Finished dev profile in 1m 04s，零警告（-D warnings 生效）。
+        truncated: false
+      acceptance_ids:
+        - A12
+    - name:
+        text: cargo test --locked --all-targets -- --test-threads=4
+        truncated: false
+      result: passed
+      note:
+        text: "test result: ok. 5636 passed; 0 failed; 14 ignored；附属 bin 247 passed; 0
+          failed；含 tray_left_click_never_opens_the_menu。"
+        truncated: false
+      acceptance_ids:
+        - A12
+        - A9
+    - name:
+        text: scripts/fidelity-v452.py 落地保真
+        truncated: false
+      result: passed
+      note:
+        text: python3 -I scripts/fidelity-v452.py（四 ref
+          v4.0.52/v4.0.51/pre-sync-v452/HEAD）：方向 A TOTAL 9 行全部归因（Cargo.toml
+          codegen-units 3、四主 locale 尾逗号各 1、TrayPanel.tsx cn( 残差 2）；方向 B TOTAL 4
+          行（版本流转 4.0.51-1→4.0.52-1），无未归因残余。
+        truncated: false
+      acceptance_ids:
+        - A13
+      reason:
+        text: 最终树 4de219604 复跑（A=9/B=4 未变）
+        truncated: false
+    - name:
+        text: A14 fork 文档更新
+        truncated: false
+      result: passed
+      note:
+        text: docs/HOW_TO_REBASE_UPSTREAM.md 新增 §4.24（v4.0.51–v4.0.52 叠加要点）并修正 locale 计数
+          400；README.md 新增第 19 节并更新版本号说明；与终态一致。
+        truncated: false
+      acceptance_ids:
+        - A14
+    - name:
+        text: A15 未推送、未打 tag
+        truncated: false
+      result: passed
+      note:
+        text: "`git ls-remote origin refs/heads/main` =
+          03d86bca8（与同步前一致）；refs/tags/v4.0.52-1 本地不存在、远端未创建；本 change 的 push/tag
+          留待接受并归档后按 A15 执行。"
+        truncated: false
+      acceptance_ids:
+        - A15
+  summary:
+    text: 全部 15 项验收通过：v4.0.52 同步基线与 253 条重放映射完整，fork 魔改与上游 v4.0.51–v4.0.52
+      能力均落地，功能交集无直接重复，updater/stream_check 边界与 schema 不变，locale 集合经 400
+      条精确复核，全量前端/后端检查与四 ref 保真通过，文档一致且尚未推送/打 tag。
+    truncated: false
+  risks:
+    - text: 原 Builder 会话中断后由接手会话按 recover-result 补录；全量 vitest/cargo 套件在 docs-only
+        收尾提交前执行，最终树仅重跑 typecheck/format/localeParity/fidelity（应用代码未变）。
+      truncated: false
+    - text: comet-state.yaml 在验收过程中由 Runtime 更新，属流程状态文件，不是实现改动。
+      truncated: false
+  risks_truncated: false
+  completed_at: 2026-12-11T11:28:12.987Z
+history:
+  - goal_cycle: 1
+    iteration: 1
+    attempt: 1
+    outcome: pass
+    unresolved_ids: []
+    summary:
+      text: 全部 15 项验收通过：v4.0.52 同步基线与 253 条重放映射完整，fork 魔改与上游 v4.0.51–v4.0.52
+        能力均落地，功能交集无直接重复，updater/stream_check 边界与 schema 不变，locale 集合经 400
+        条精确复核，全量前端/后端检查与四 ref 保真通过，文档一致且尚未推送/打 tag。
+      truncated: false
+    completed_at: 2026-12-11T11:28:12.987Z
+history_overflow:
+  dropped_entries: 0
+  first_dropped_at: null
+  last_dropped_at: null
+  outcome_counts:
+    pass: 0
+    fail: 0
+    blocked: 0
+    execution-error: 0
+    recovery: 0
+verification_result: pass
+verification_report: verification.md
+archived: true
+created_at: 2026-12-10T10:21:12.616Z
+archive_receipt:
+  runId: sync-upstream-v452
+  change: sync-upstream-v452
+  archiveRef: 2026-12-11-sync-upstream-v452
+  transactionId: 5137d42d-1121-4489-88ce-116ec5f186c9
+  stateVersion: 8
+  specs: []
+run_checkpoint: {"schema":"comet.workflow-run-checkpoint.v2","hash":"08ece68eabc2298ac59c2b78fb3bd30900c231316c9ca9466981ad6b1aea2fa6","run":{"protocolVersion":1,"schemaVersion":1,"runId":"sync-upstream-v452","revision":1,"workflow":{"id":"comet-native","version":"4","hash":"a4e64ffbd76a550331a69bca1a149bcae73b6fabe8117152be4bfc1abf28d8eb"},"definitionHashes":{"[\"comet-native\",\"4\"]":"a4e64ffbd76a550331a69bca1a149bcae73b6fabe8117152be4bfc1abf28d8eb"},"initialStateHash":"d4c8939aff0d30d47c27d4a5019538cbc7f03b002c7214db39b823ea0bc76768","input":{"artifactRootRef":"docs","name":"sync-upstream-v452","task":"继续同步上游更新，保留我们自己的修改。如果我们做的功能上游有增加了，我们你就询问一下，分析一下，看一下保留上游的还是我们自己的更好。（本次目标：上游已发布 tag v4.0.52；沿用历次口径，只锁已发布 tag，不纳入未发布提交）"},"state":{"acceptance":[{"id":"A1","reason":{"text":"merge-base = 74136b06f（v4.0.52^{}）；replay-map.tsv 253 行：239 identical / 13 different / 1 dropped，14 条非 identical 均有 attribution；pre-sync-v452 = 03d86bca8。","truncated":false},"result":"passed","source":"brief.md","text":"A1: 同步基线与重放完整：候选分支与 `v4.0.52^{}` 的 merge-base 为 `74136b06f`；253 个 fork 提交按原顺序重放，判空丢弃逐个登记，patch-id 差异逐条归因于 `replay-map.tsv`。"},{"id":"A2","reason":{"text":"IS_FORK_BUILD、白名单/过滤器、DevPanel、connectivity（lib.rs:1880-1881 注册 connectivity_test_provider_models/connectivity_probe_provider）、ModelQuickSwitch、websiteUrl2、VisibleSidebarPanels、跨应用导入、右键移动与顶部插入均在；vitest 5452 + cargo 5636 用例通过。","truncated":false},"result":"passed","source":"brief.md","text":"A2: fork 魔改保留：`IS_FORK_BUILD`、白名单/过滤器、DevPanel、connectivity 前后端与命令注册、模型徽章/快捷切换、`websiteUrl2` 全链路、`VisibleSidebarPanels`、托盘左键契约、跨应用导入、右键菜单与顶部插入均存在且回归检查通过。"},{"id":"A3","reason":{"text":"上游提交 be22dca0b/0c1f4d334/20e027f00/c2825a3cb/aa7a42f5a 均为 HEAD 祖先；claudePlan Ultra/Max、QuotaPace、WorkBuddyEdition、fableModel（deeplink/provider.rs:715/785）、Gemini 停服文案、notDetected、usedUp 均实测存在。","truncated":false},"result":"passed","source":"brief.md","text":"A3: 上游 v4.0.51–v4.0.52 能力落地：额度进度线、WorkBuddy 双版本、Claude 套餐名与定价、deeplink `fableModel`、Codex/Copilot/代理修复、Gemini 停服说明、Command Code 余额、「未检测到」、用量筛选排序、Ghostty、Antigravity 技能复制、agy 死锁修复均在上游实现位置落地。"},{"id":"A4","reason":{"text":"brief/§4.24 记录本轮无直接重复；en.json 中上游 quota.pace 与 fork 专属 quota.balanceUsedUp 并存；rebase 未出现未覆盖的直接重叠，无需取得用户替换决定。","truncated":false},"result":"passed","source":"brief.md","text":"A4: 功能交集处理正确：本轮已确认无直接重复；rebase 中出现未覆盖的直接重叠时，未取得用户决定前不得替换。"},{"id":"A5","reason":{"text":"commands/settings.rs、lib/api/settings.ts、tray.rs、TrayPanel.tsx 中 updater 插件/依赖/命令符号零命中；仅保留白名单桩 check_app_update_available。","truncated":false},"result":"passed","source":"brief.md","text":"A5: 更新器域保持 fork 现状：不复活 updater 插件/依赖/命令/托盘菜单项/面板下载按钮；`commands/settings.rs`、`lib/api/settings.ts`、`tray.rs`、`TrayPanel.tsx` 中 updater 相关符号零命中。"},{"id":"A6","reason":{"text":"lib.rs 与 commands/mod.rs 无 stream_check 注册；命中仅为孤儿表 schema/backup、测试与说明注释，services/stream_check.rs 未接线。","truncated":false},"result":"passed","source":"brief.md","text":"A6: `stream_check` 保持不可达。"},{"id":"A7","reason":{"text":"最终树复跑 localeParity：45 tests passed；FORK_ONLY_LOCALE_KEYS 400 条与 en.json − v4.0.52 en.json 差集完全一致（含 quota.balanceUsedUp），FORK_REMOVED 5 条；8 个 locale JSON dup=0；文档/头注计数已修正为 400（4de219604）。","truncated":false},"result":"passed","source":"brief.md","text":"A7: 本地化：上游 locale 增改落地，fork 专属键不丢、键序保持，`forkOnlyLocaleKeys.ts` 按 v4.0.52 重新生成，各 locale 作用域查重 dup=0。"},{"id":"A8","reason":{"text":"SCHEMA_VERSION = 31 未升级；workbuddy_edition/workbuddy_ai_config_dir 在 workbuddy_config.rs/settings.rs 落地；website_url_2（schema.rs:64/490）与 visible_sidebar_panels（settings.rs:721）保持。","truncated":false},"result":"passed","source":"brief.md","text":"A8: 数据库与设置：保持当前 `SCHEMA_VERSION`；新增 `workbuddy_edition`、`workbuddy_ai_config_dir` 落地；fork `website_url_2`、`visible_sidebar_panels` 等持久化字段不变。"},{"id":"A9","reason":{"text":"tray.rs:3567 set_show_menu_on_left_click(false)；tray_left_click_never_opens_the_menu 测试存在且 cargo test 全量通过；tray_panel.rs pace_* 与 formatTrayPaceHint 落地，面板无 updater 下载按钮。","truncated":false},"result":"passed","source":"brief.md","text":"A9: 托盘：fork `set_show_menu_on_left_click(false)` 与四分支保持，`tray_left_click_never_opens_the_menu` 通过；上游 pace 与 Gemini 停服文案落地。"},{"id":"A10","reason":{"text":"ProviderCard.tsx:802 额度列宽含 --w-quota-pace；模型徽章、ModelQuickSwitch、双官网链接、连通性入口均保留。","truncated":false},"result":"passed","source":"brief.md","text":"A10: 供应商卡片：额度列宽包含 `--w-quota-pace`，fork 卡片新增内容（徽标、快捷切换、连通性入口、双官网链接）保持。"},{"id":"A11","reason":{"text":"package.json/tauri.conf.json/Cargo.toml/Cargo.lock 版本均 4.0.52-1；repository=tunecc、codegen-units=1、无 tauri-plugin-updater；cargo check --locked --all-targets 通过。","truncated":false},"result":"passed","source":"brief.md","text":"A11: CI 与物料：`Cargo.toml` 保持 tunecc repository、`codegen-units=1`、无 updater；先无锁 `cargo check --all-targets` 剪枝 lock，再 `--locked` 确认；四处版本均为 `4.0.52-1`。"},{"id":"A12","reason":{"text":"9 项检查全部 passed：install/typecheck/format:check/knip/vitest（392 files, 5452 tests）/cargo fmt/check/clippy/test（5636 + 247 passed, 0 failed, 14 ignored）；最终树重跑 typecheck/format/localeParity 仍通过。","truncated":false},"result":"passed","source":"brief.md","text":"A12: 全量检查通过：`pnpm install --frozen-lockfile`、`pnpm typecheck`、`pnpm format:check`、`pnpm knip`、`pnpm test:unit`、`cargo fmt --check`、`cargo check --locked --all-targets`、`cargo clippy --locked --all-targets -- -D warnings`、`cargo test --locked --all-targets`；重负载串行，vitest 限 2 forks、Rust 测试限 4 threads；共享 node_modules 缺 picomatch 导致的 `ciWorkflow.test.ts` 环境失败按既有口径排除并列为风险。"},{"id":"A13","reason":{"text":"最终树复跑 scripts/fidelity-v452.py：方向 A TOTAL 9 行（Cargo.toml 3、四 locale 尾逗号各 1、TrayPanel 2）全部归因；方向 B TOTAL 4 行版本流转；无非预期残余。","truncated":false},"result":"passed","source":"brief.md","text":"A13: 落地保真：运行 `scripts/fidelity-v452.py`，上游侧与 fork 侧缺失逐行归因，无非预期残余。"},{"id":"A14","reason":{"text":"README.md 新增第 19 节、HOW_TO_REBASE_UPSTREAM.md 新增 §4.24 并修正 locale 计数 400，与终态一致。","truncated":false},"result":"passed","source":"brief.md","text":"A14: 更新 `docs/HOW_TO_REBASE_UPSTREAM.md` §4 与 README fork 差别清单，与本轮终态一致。"},{"id":"A15","reason":{"text":"git ls-remote origin main = 03d86bca8（同步前值）；refs/tags/v4.0.52-1 未创建；本阶段未 push、未打 tag，交付留待归档后按 A15 执行。","truncated":false},"result":"passed","source":"brief.md","text":"A15: Build/Verify 不推送、不打 tag；接受并归档后，在 worktree 内执行 `git push --force-with-lease=refs/heads/main:<远端旧sha> origin HEAD:refs/heads/main`，创建并推送 annotated tag `v4.0.52-1`，不创建 PR、不使用 `--force`；交付后核对远端 main/tag 并同步主工作区。"}],"archived":true,"blockers":[],"brief":"brief.md","builder_handoff":{"acceptance_review":[{"evidence":["merge-base 74136b06f；replay-map.tsv 253 行 239/13/1"],"id":"A1","note":"重放映射完整","status":"implemented-with-evidence"},{"evidence":["grep 各 fork 标识与全量测试通过"],"id":"A2","note":"fork 魔改保留","status":"implemented-with-evidence"},{"evidence":["上游提交祖先链 + 代码/文案实测"],"id":"A3","note":"上游能力落地","status":"implemented-with-evidence"},{"evidence":["en.json quota.pace + balanceUsedUp 并存"],"id":"A4","note":"无直接重复","status":"implemented-with-evidence"},{"evidence":["四文件 updater 符号零命中"],"id":"A5","note":"更新器域不变","status":"implemented-with-evidence"},{"evidence":["lib.rs/commands 无 stream_check 注册"],"id":"A6","note":"不可达","status":"implemented-with-evidence"},{"evidence":["localeParity 45 passed；fork-only 400 与差集一致；dup=0"],"id":"A7","note":"计数已修正为 400","status":"implemented-with-evidence"},{"evidence":["SCHEMA_VERSION 31；workbuddy/website_url_2/visible_sidebar_panels"],"id":"A8","note":"schema 未升级","status":"implemented-with-evidence"},{"evidence":["tray.rs:3567 + tray 测试 + pace 文案"],"id":"A9","note":"左键契约保持","status":"implemented-with-evidence"},{"evidence":["ProviderCard.tsx:802 --w-quota-pace + fork 卡片内容"],"id":"A10","note":"卡片叠加正确","status":"implemented-with-evidence"},{"evidence":["四处版本 4.0.52-1；repository tunecc；codegen-units=1；无 updater"],"id":"A11","note":"物料正确","status":"implemented-with-evidence"},{"evidence":["9 项命令全通过：install/typecheck/format/knip/vitest 5452/cargo fmt/check/clippy/test 5636"],"id":"A12","note":"全量检查通过","status":"implemented-with-evidence"},{"evidence":["fidelity-v452.py 方向 A=9、B=4 全归因"],"id":"A13","note":"无非预期残余","status":"implemented-with-evidence"},{"evidence":["README §19、HOW §4.24 与终态一致"],"id":"A14","note":"文档已更新","status":"implemented-with-evidence"},{"evidence":["远端 main 未变、无 v4.0.52-1 tag"],"id":"A15","note":"Build/Verify 未推送","status":"implemented-with-evidence"}],"addressed_acceptance_ids":["A1","A2","A3","A4","A5","A6","A7","A8","A9","A10","A11","A12","A13","A14","A15"],"builder_execution_ref":"b35596c0-7e36-41e5-8c43-1a8df5363803","candidate_id":"sync-upstream-v452:3","checks":[{"acceptance_ids":["A1"],"name":{"text":"A1 同步基线与重放映射","truncated":false},"note":{"text":"目录 .worktrees/sync-upstream-v452；`git merge-base HEAD v4.0.52^{}` = 74136b06f997d59f3f5847bb4529596e30b52ba9，`pre-sync-v452` = 03d86bca8，`git rev-list --count v4.0.51..pre-sync-v452` = 253；replay-map.tsv 253 行：239 identical / 13 different / 1 dropped（#251 merge 7a2b3bdf3，父含 v4.0.51^{}）；14 处非 identical 均在表内逐条归因。","truncated":false},"result":"passed"},{"acceptance_ids":["A2"],"name":{"text":"A2 fork 魔改保留","truncated":false},"note":{"text":"目录同上；grep 实测：IS_FORK_BUILD 7 文件、forkOfficialAllowlist/filterForkPresets 11、DevPanel 3、connectivity 前后端 21、ModelQuickSwitch 2、websiteUrl2 19、VisibleSidebarPanels 6、跨应用导入 ProviderImportEntry/useProviderImportApply、右键 ProviderList moveProviderToTopQuick/onMoveTop/onMoveBottom、新增插入顶部 mutations.ts、托盘左键契约测试 1；全量测试回归通过。","truncated":false},"result":"passed"},{"acceptance_ids":["A3"],"name":{"text":"A3 上游 v4.0.51–v4.0.52 能力落地","truncated":false},"note":{"text":"上游提交均已在 HEAD 祖先链：be22dca0b（Claude Ultra/Max）、0c1f4d334（Command Code 空余额）、20e027f00（Ghostty）、c2825a3cb（Antigravity 技能复制）、aa7a42f5a（agy 死锁）；代码实测 src/lib/claudePlan.ts 输出 Ultra/Max、QuotaPaceBadge/quotaPace 8 文件、WorkBuddyEdition 30 文件、fableModel/FABLE_MODEL 25 文件、quota.pace/pace_ 50 文件、Gemini 个人账号停服文案、usedUp 余额文案、UsageDashboard 使用 useAppDisplayOrder。","truncated":false},"result":"passed"},{"acceptance_ids":["A4"],"name":{"text":"A4 功能交集处理","truncated":false},"note":{"text":"本轮无直接重复功能；en.json 中上游 `quota.pace` 与 fork 专属 `quota.balanceUsedUp` 在同一 quota 对象内并存（5269/5283 行）；rebase 未出现未覆盖的直接重叠，无需替换既有实现。","truncated":false},"result":"passed"},{"acceptance_ids":["A5"],"name":{"text":"A5 更新器域零命中","truncated":false},"note":{"text":"grep 'tauri_plugin_updater|plugin_updater|tauri-plugin-updater' 于 src-tauri/src/commands/settings.rs、src/lib/api/settings.ts、src-tauri/src/tray.rs、src/tray-panel/TrayPanel.tsx：零命中；commands/settings.rs 仅保留白名单桩 check_app_update_available（返回当前版本号，不联网）。","truncated":false},"result":"passed"},{"acceptance_ids":["A6"],"name":{"text":"A6 stream_check 不可达","truncated":false},"note":{"text":"`grep stream_check|streamCheck src-tauri/src/lib.rs src-tauri/src/commands/mod.rs`：无命令注册；命中仅 database/schema.rs 与 backup 的孤儿表、测试与说明注释；services/stream_check.rs 为未接线孤儿文件。","truncated":false},"result":"passed"},{"acceptance_ids":["A7"],"name":{"text":"A7 locale 终态","truncated":false},"note":{"text":"`pnpm exec vitest run tests/config/localeParity.test.ts`：45 tests passed；FORK_ONLY_LOCALE_KEYS 按 v4.0.52 en.json 重算恰为 400 条（与 en.json 叶键差集完全一致，含 quota.balanceUsedUp），FORK_REMOVED 5 条；8 个 locale JSON object_pairs_hook 查重 dup=0。已把文件头注/§4.24/spec 中的 399 修正为 400（4de219604）。","truncated":false},"result":"passed"},{"acceptance_ids":["A8"],"name":{"text":"A8 数据库与设置字段","truncated":false},"note":{"text":"SCHEMA_VERSION = 31（src-tauri/src/database/mod.rs:58）未升级；workbuddy_edition/workbuddy_ai_config_dir 在 src-tauri/src/workbuddy_config.rs 与 settings.rs:759 落地；fork website_url_2（schema.rs:64/490）与 visible_sidebar_panels（settings.rs:721）保持。","truncated":false},"result":"passed"},{"acceptance_ids":["A9"],"name":{"text":"A9 托盘契约与上游文案","truncated":false},"note":{"text":"src-tauri/src/tray.rs:3567 `set_show_menu_on_left_click(false)`；tray_left_click_never_opens_the_menu 测试在 tray/tests.rs:22，cargo test 全量通过；tray_panel.rs pace_* 与 formatTrayPaceHint 落地，TrayPanel.tsx 保留无 updater 下载按钮。","truncated":false},"result":"passed"},{"acceptance_ids":["A10"],"name":{"text":"A10 供应商卡片","truncated":false},"note":{"text":"ProviderCard.tsx:802 额度列宽包含 `--w-quota-pace`；同文件模型徽章 extractModelBadgeForProvider、ModelQuickSwitchDialog、websiteUrl2、连通性入口均保留。","truncated":false},"result":"passed"},{"acceptance_ids":["A11"],"name":{"text":"A11 版本与 Cargo 物料","truncated":false},"note":{"text":"package.json/tauri.conf.json/Cargo.toml/Cargo.lock 版本均 4.0.52-1；Cargo.toml repository=https://github.com/tunecc/cc-switch、含 `codegen-units = 1`、无 tauri-plugin-updater；`cargo check --locked --all-targets` 通过，lock 已按 fork 依赖图剪枝一致。","truncated":false},"result":"passed"},{"acceptance_ids":["A12"],"name":{"text":"pnpm install --frozen-lockfile","truncated":false},"note":{"text":"目录 .worktrees/sync-upstream-v452（2026-12-10 19:36 轮次，代码树此后仅 docs/注释变更）；Lockfile is up to date, resolution step is skipped；Done in 556ms。","truncated":false},"result":"passed"},{"acceptance_ids":["A12","A7"],"name":{"text":"pnpm typecheck","truncated":false},"note":{"text":"tsc --noEmit 无错误；在最终树（4de219604，含 locale 计数修正）复跑一次仍通过。","truncated":false},"result":"passed"},{"acceptance_ids":["A12","A7"],"name":{"text":"pnpm format:check","truncated":false},"note":{"text":"prettier --check src/tests：All matched files use Prettier code style!；最终树复跑通过。","truncated":false},"result":"passed"},{"acceptance_ids":["A12"],"name":{"text":"pnpm knip","truncated":false},"note":{"text":"knip 无死代码/死依赖报告，退出码 0。","truncated":false},"result":"passed"},{"acceptance_ids":["A12","A2","A9","A10"],"name":{"text":"pnpm test:unit（vitest --maxWorkers=2 --minWorkers=1）","truncated":false},"note":{"text":"Test Files 392 passed (392)，Tests 5452 passed (5452)，Duration 214.94s；未排除任何文件，既有 picomatch 环境风险本轮未触发。","truncated":false},"result":"passed"},{"acceptance_ids":["A12"],"name":{"text":"cargo fmt --check","truncated":false},"note":{"text":"src-tauri 下无格式差异。","truncated":false},"result":"passed"},{"acceptance_ids":["A12","A11"],"name":{"text":"cargo check --locked --all-targets","truncated":false},"note":{"text":"Finished dev profile in 1m 04s，无错误。","truncated":false},"result":"passed"},{"acceptance_ids":["A12"],"name":{"text":"cargo clippy --locked --all-targets -- -D warnings","truncated":false},"note":{"text":"Finished dev profile in 1m 04s，零警告（-D warnings 生效）。","truncated":false},"result":"passed"},{"acceptance_ids":["A12","A9"],"name":{"text":"cargo test --locked --all-targets -- --test-threads=4","truncated":false},"note":{"text":"test result: ok. 5636 passed; 0 failed; 14 ignored；附属 bin 247 passed; 0 failed；含 tray_left_click_never_opens_the_menu。","truncated":false},"result":"passed"},{"acceptance_ids":["A13"],"name":{"text":"scripts/fidelity-v452.py 落地保真","truncated":false},"note":{"text":"python3 -I scripts/fidelity-v452.py（四 ref v4.0.52/v4.0.51/pre-sync-v452/HEAD）：方向 A TOTAL 9 行全部归因（Cargo.toml codegen-units 3、四主 locale 尾逗号各 1、TrayPanel.tsx cn( 残差 2）；方向 B TOTAL 4 行（版本流转 4.0.51-1→4.0.52-1），无未归因残余。","truncated":false},"result":"passed"},{"acceptance_ids":["A14"],"name":{"text":"A14 fork 文档更新","truncated":false},"note":{"text":"docs/HOW_TO_REBASE_UPSTREAM.md 新增 §4.24（v4.0.51–v4.0.52 叠加要点）并修正 locale 计数 400；README.md 新增第 19 节并更新版本号说明；与终态一致。","truncated":false},"result":"passed"},{"acceptance_ids":["A15"],"name":{"text":"A15 未推送、未打 tag","truncated":false},"note":{"text":"`git ls-remote origin refs/heads/main` = 03d86bca8（与同步前一致）；refs/tags/v4.0.52-1 本地不存在、远端未创建；本 change 的 push/tag 留待接受并归档后按 A15 执行。","truncated":false},"result":"passed"}],"checks_truncated":false,"identity_provider":"skill-coordinated","iteration":1,"known_limits":[{"text":"原 Builder 会话 b35596c0-7e36-41e5-8c43-1a8df5363803 在提交回报前被中断；本报告由接手会话 a4720d4e-f503-4af5-a99f-459b4c3c7a12 按 builderResults 的 recover-result 协议补录：核对工作区与候选提交未变、读取原会话实际检查输出，并在最终树复跑 typecheck/format:check/localeParity。","truncated":false},{"text":"vitest 与 cargo 全量套件在收尾文档提交 fca6ef46a 之前执行；其后的差异仅 README/HOW_TO/spec/replay-map/保真脚本与 locale 计数的注释修正，不涉及应用代码。","truncated":false},{"text":"全量 vitest 未排除 ciWorkflow.test.ts（该环境风险本轮未触发）；本轮无失败或跳过的验收项。","truncated":false}],"known_limits_truncated":false,"review":null,"submitted_at":"2026-12-11T11:27:13.851Z","summary":{"text":"sync-upstream-v452：fork main 已完整 rebase 到上游已发布 tag v4.0.52（74136b06f），按原顺序重放 v4.0.51..pre-sync-v452 的 253 个 fork 提交（252 个完成重放，1 个 merge 提交被压平并按 replay-map 登记），上游 v4.0.51–v4.0.52 的 27 个提交/172 个文件全部落地，fork 全部魔改保留；修正 fork 专属 locale 键计数为 400；前端与后端全量检查、四 ref 落地保真复算均通过。","truncated":false}},"created_at":"2026-12-10T10:21:12.616Z","document_constraints_version":3,"history":[{"attempt":1,"completed_at":"2026-12-11T11:28:12.987Z","goal_cycle":1,"iteration":1,"outcome":"pass","summary":{"text":"全部 15 项验收通过：v4.0.52 同步基线与 253 条重放映射完整，fork 魔改与上游 v4.0.51–v4.0.52 能力均落地，功能交集无直接重复，updater/stream_check 边界与 schema 不变，locale 集合经 400 条精确复核，全量前端/后端检查与四 ref 保真通过，文档一致且尚未推送/打 tag。","truncated":false},"unresolved_ids":[]}],"history_overflow":{"dropped_entries":0,"first_dropped_at":null,"last_dropped_at":null,"outcome_counts":{"blocked":0,"execution-error":0,"fail":0,"pass":0,"recovery":0}},"language":"zh-CN","loop":{"attempt":1,"execution_failure_count":0,"failed_iteration_count":0,"goal_cycle":1,"iteration":1,"next_action":null,"no_progress_count":0,"previous_unresolved_ids":[],"retry_epoch":0,"stage":"done"},"name":"sync-upstream-v452","phase":"archive","schema":"comet.native.v4","spec_changes":[],"state_version":8,"status":"done","verification":{"assurance":"skill-coordinated","attempt":1,"candidate_id":"sync-upstream-v452:3","checks":[],"completed_at":"2026-12-11T11:28:12.987Z","identity_provider":"skill-coordinated","iteration":1,"reported_checks":[{"acceptance_ids":["A1"],"name":{"text":"A1 同步基线与重放映射","truncated":false},"note":{"text":"目录 .worktrees/sync-upstream-v452；`git merge-base HEAD v4.0.52^{}` = 74136b06f997d59f3f5847bb4529596e30b52ba9，`pre-sync-v452` = 03d86bca8，`git rev-list --count v4.0.51..pre-sync-v452` = 253；replay-map.tsv 253 行：239 identical / 13 different / 1 dropped（#251 merge 7a2b3bdf3，父含 v4.0.51^{}）；14 处非 identical 均在表内逐条归因。","truncated":false},"result":"passed"},{"acceptance_ids":["A2"],"name":{"text":"A2 fork 魔改保留","truncated":false},"note":{"text":"目录同上；grep 实测：IS_FORK_BUILD 7 文件、forkOfficialAllowlist/filterForkPresets 11、DevPanel 3、connectivity 前后端 21、ModelQuickSwitch 2、websiteUrl2 19、VisibleSidebarPanels 6、跨应用导入 ProviderImportEntry/useProviderImportApply、右键 ProviderList moveProviderToTopQuick/onMoveTop/onMoveBottom、新增插入顶部 mutations.ts、托盘左键契约测试 1；全量测试回归通过。","truncated":false},"result":"passed"},{"acceptance_ids":["A3"],"name":{"text":"A3 上游 v4.0.51–v4.0.52 能力落地","truncated":false},"note":{"text":"上游提交均已在 HEAD 祖先链：be22dca0b（Claude Ultra/Max）、0c1f4d334（Command Code 空余额）、20e027f00（Ghostty）、c2825a3cb（Antigravity 技能复制）、aa7a42f5a（agy 死锁）；代码实测 src/lib/claudePlan.ts 输出 Ultra/Max、QuotaPaceBadge/quotaPace 8 文件、WorkBuddyEdition 30 文件、fableModel/FABLE_MODEL 25 文件、quota.pace/pace_ 50 文件、Gemini 个人账号停服文案、usedUp 余额文案、UsageDashboard 使用 useAppDisplayOrder。","truncated":false},"result":"passed"},{"acceptance_ids":["A4"],"name":{"text":"A4 功能交集处理","truncated":false},"note":{"text":"本轮无直接重复功能；en.json 中上游 `quota.pace` 与 fork 专属 `quota.balanceUsedUp` 在同一 quota 对象内并存（5269/5283 行）；rebase 未出现未覆盖的直接重叠，无需替换既有实现。","truncated":false},"result":"passed"},{"acceptance_ids":["A5"],"name":{"text":"A5 更新器域零命中","truncated":false},"note":{"text":"grep 'tauri_plugin_updater|plugin_updater|tauri-plugin-updater' 于 src-tauri/src/commands/settings.rs、src/lib/api/settings.ts、src-tauri/src/tray.rs、src/tray-panel/TrayPanel.tsx：零命中；commands/settings.rs 仅保留白名单桩 check_app_update_available（返回当前版本号，不联网）。","truncated":false},"result":"passed"},{"acceptance_ids":["A6"],"name":{"text":"A6 stream_check 不可达","truncated":false},"note":{"text":"`grep stream_check|streamCheck src-tauri/src/lib.rs src-tauri/src/commands/mod.rs`：无命令注册；命中仅 database/schema.rs 与 backup 的孤儿表、测试与说明注释；services/stream_check.rs 为未接线孤儿文件。","truncated":false},"result":"passed"},{"acceptance_ids":["A7"],"name":{"text":"A7 locale 终态","truncated":false},"note":{"text":"`pnpm exec vitest run tests/config/localeParity.test.ts`：45 tests passed；FORK_ONLY_LOCALE_KEYS 按 v4.0.52 en.json 重算恰为 400 条（与 en.json 叶键差集完全一致，含 quota.balanceUsedUp），FORK_REMOVED 5 条；8 个 locale JSON object_pairs_hook 查重 dup=0。已把文件头注/§4.24/spec 中的 399 修正为 400（4de219604）。","truncated":false},"reason":{"text":"最终树 4de219604 复跑 localeParity + 集合重算","truncated":false},"result":"passed"},{"acceptance_ids":["A8"],"name":{"text":"A8 数据库与设置字段","truncated":false},"note":{"text":"SCHEMA_VERSION = 31（src-tauri/src/database/mod.rs:58）未升级；workbuddy_edition/workbuddy_ai_config_dir 在 src-tauri/src/workbuddy_config.rs 与 settings.rs:759 落地；fork website_url_2（schema.rs:64/490）与 visible_sidebar_panels（settings.rs:721）保持。","truncated":false},"result":"passed"},{"acceptance_ids":["A9"],"name":{"text":"A9 托盘契约与上游文案","truncated":false},"note":{"text":"src-tauri/src/tray.rs:3567 `set_show_menu_on_left_click(false)`；tray_left_click_never_opens_the_menu 测试在 tray/tests.rs:22，cargo test 全量通过；tray_panel.rs pace_* 与 formatTrayPaceHint 落地，TrayPanel.tsx 保留无 updater 下载按钮。","truncated":false},"result":"passed"},{"acceptance_ids":["A10"],"name":{"text":"A10 供应商卡片","truncated":false},"note":{"text":"ProviderCard.tsx:802 额度列宽包含 `--w-quota-pace`；同文件模型徽章 extractModelBadgeForProvider、ModelQuickSwitchDialog、websiteUrl2、连通性入口均保留。","truncated":false},"result":"passed"},{"acceptance_ids":["A11"],"name":{"text":"A11 版本与 Cargo 物料","truncated":false},"note":{"text":"package.json/tauri.conf.json/Cargo.toml/Cargo.lock 版本均 4.0.52-1；Cargo.toml repository=https://github.com/tunecc/cc-switch、含 `codegen-units = 1`、无 tauri-plugin-updater；`cargo check --locked --all-targets` 通过，lock 已按 fork 依赖图剪枝一致。","truncated":false},"result":"passed"},{"acceptance_ids":["A12"],"name":{"text":"pnpm install --frozen-lockfile","truncated":false},"note":{"text":"目录 .worktrees/sync-upstream-v452（2026-12-10 19:36 轮次，代码树此后仅 docs/注释变更）；Lockfile is up to date, resolution step is skipped；Done in 556ms。","truncated":false},"result":"passed"},{"acceptance_ids":["A12","A7"],"name":{"text":"pnpm typecheck","truncated":false},"note":{"text":"tsc --noEmit 无错误；在最终树（4de219604，含 locale 计数修正）复跑一次仍通过。","truncated":false},"reason":{"text":"最终树 4de219604 重跑（locale 计数注释修正后）","truncated":false},"result":"passed"},{"acceptance_ids":["A12","A7"],"name":{"text":"pnpm format:check","truncated":false},"note":{"text":"prettier --check src/tests：All matched files use Prettier code style!；最终树复跑通过。","truncated":false},"reason":{"text":"最终树 4de219604 重跑","truncated":false},"result":"passed"},{"acceptance_ids":["A12"],"name":{"text":"pnpm knip","truncated":false},"note":{"text":"knip 无死代码/死依赖报告，退出码 0。","truncated":false},"result":"passed"},{"acceptance_ids":["A12","A2","A9","A10"],"name":{"text":"pnpm test:unit（vitest --maxWorkers=2 --minWorkers=1）","truncated":false},"note":{"text":"Test Files 392 passed (392)，Tests 5452 passed (5452)，Duration 214.94s；未排除任何文件，既有 picomatch 环境风险本轮未触发。","truncated":false},"result":"passed"},{"acceptance_ids":["A12"],"name":{"text":"cargo fmt --check","truncated":false},"note":{"text":"src-tauri 下无格式差异。","truncated":false},"result":"passed"},{"acceptance_ids":["A12","A11"],"name":{"text":"cargo check --locked --all-targets","truncated":false},"note":{"text":"Finished dev profile in 1m 04s，无错误。","truncated":false},"result":"passed"},{"acceptance_ids":["A12"],"name":{"text":"cargo clippy --locked --all-targets -- -D warnings","truncated":false},"note":{"text":"Finished dev profile in 1m 04s，零警告（-D warnings 生效）。","truncated":false},"result":"passed"},{"acceptance_ids":["A12","A9"],"name":{"text":"cargo test --locked --all-targets -- --test-threads=4","truncated":false},"note":{"text":"test result: ok. 5636 passed; 0 failed; 14 ignored；附属 bin 247 passed; 0 failed；含 tray_left_click_never_opens_the_menu。","truncated":false},"result":"passed"},{"acceptance_ids":["A13"],"name":{"text":"scripts/fidelity-v452.py 落地保真","truncated":false},"note":{"text":"python3 -I scripts/fidelity-v452.py（四 ref v4.0.52/v4.0.51/pre-sync-v452/HEAD）：方向 A TOTAL 9 行全部归因（Cargo.toml codegen-units 3、四主 locale 尾逗号各 1、TrayPanel.tsx cn( 残差 2）；方向 B TOTAL 4 行（版本流转 4.0.51-1→4.0.52-1），无未归因残余。","truncated":false},"reason":{"text":"最终树 4de219604 复跑（A=9/B=4 未变）","truncated":false},"result":"passed"},{"acceptance_ids":["A14"],"name":{"text":"A14 fork 文档更新","truncated":false},"note":{"text":"docs/HOW_TO_REBASE_UPSTREAM.md 新增 §4.24（v4.0.51–v4.0.52 叠加要点）并修正 locale 计数 400；README.md 新增第 19 节并更新版本号说明；与终态一致。","truncated":false},"result":"passed"},{"acceptance_ids":["A15"],"name":{"text":"A15 未推送、未打 tag","truncated":false},"note":{"text":"`git ls-remote origin refs/heads/main` = 03d86bca8（与同步前一致）；refs/tags/v4.0.52-1 本地不存在、远端未创建；本 change 的 push/tag 留待接受并归档后按 A15 执行。","truncated":false},"result":"passed"}],"risks":[{"text":"原 Builder 会话中断后由接手会话按 recover-result 补录；全量 vitest/cargo 套件在 docs-only 收尾提交前执行，最终树仅重跑 typecheck/format/localeParity/fidelity（应用代码未变）。","truncated":false},{"text":"comet-state.yaml 在验收过程中由 Runtime 更新，属流程状态文件，不是实现改动。","truncated":false}],"risks_truncated":false,"summary":{"text":"全部 15 项验收通过：v4.0.52 同步基线与 253 条重放映射完整，fork 魔改与上游 v4.0.51–v4.0.52 能力均落地，功能交集无直接重复，updater/stream_check 边界与 schema 不变，locale 集合经 400 条精确复核，全量前端/后端检查与四 ref 保真通过，文档一致且尚未推送/打 tag。","truncated":false},"verdict":"pass","verifier_execution_ref":"a4720d4e-f503-4af5-a99f-459b4c3c7a12"},"verification_report":"verification.md","verification_result":"pass","workspace":{"change_branch":"comet/sync-upstream-v452","finish":null,"isolation":"worktree","target_branch":"main"}},"status":"completed","sequence":8,"actions":[{"attempt":1,"claim":{"executorId":"comet-native-cli","token":"portable-885ff6ee55379af9e1aa2b0be2e45ca6ed36891a6ce85949d9931465a7da6f55"},"executionOrigin":{"workflow":{"hash":"a4e64ffbd76a550331a69bca1a149bcae73b6fabe8117152be4bfc1abf28d8eb","id":"comet-native","version":"4"}},"id":"sync-upstream-v452:1","input":{"input":{"artifactRootRef":"docs","name":"sync-upstream-v452","task":"继续同步上游更新，保留我们自己的修改。如果我们做的功能上游有增加了，我们你就询问一下，分析一下，看一下保留上游的还是我们自己的更好。（本次目标：上游已发布 tag v4.0.52；沿用历次口径，只锁已发布 tag，不纳入未发布提交）"},"outputs":{}},"inputHash":"37f1efd214ad687f792fdb7c49a5e155e076d6d1c6f8981a05eefd6d96493f20","outcome":{"actionId":"sync-upstream-v452:1","attempt":1,"claimToken":"portable-885ff6ee55379af9e1aa2b0be2e45ca6ed36891a6ce85949d9931465a7da6f55","inputHash":"37f1efd214ad687f792fdb7c49a5e155e076d6d1c6f8981a05eefd6d96493f20","outcomeId":"6c628d2e-70af-43a4-8013-bffe5d800fb6","output":{"acceptance":[{"id":"A1","source":"brief.md","text":"A1: 同步基线与重放完整：候选分支与 `v4.0.52^{}` 的 merge-base 为 `74136b06f`；253 个 fork 提交按原顺序重放，判空丢弃逐个登记，patch-id 差异逐条归因于 `replay-map.tsv`。"},{"id":"A2","source":"brief.md","text":"A2: fork 魔改保留：`IS_FORK_BUILD`、白名单/过滤器、DevPanel、connectivity 前后端与命令注册、模型徽章/快捷切换、`websiteUrl2` 全链路、`VisibleSidebarPanels`、托盘左键契约、跨应用导入、右键菜单与顶部插入均存在且回归检查通过。"},{"id":"A3","source":"brief.md","text":"A3: 上游 v4.0.51–v4.0.52 能力落地：额度进度线、WorkBuddy 双版本、Claude 套餐名与定价、deeplink `fableModel`、Codex/Copilot/代理修复、Gemini 停服说明、Command Code 余额、「未检测到」、用量筛选排序、Ghostty、Antigravity 技能复制、agy 死锁修复均在上游实现位置落地。"},{"id":"A4","source":"brief.md","text":"A4: 功能交集处理正确：本轮已确认无直接重复；rebase 中出现未覆盖的直接重叠时，未取得用户决定前不得替换。"},{"id":"A5","source":"brief.md","text":"A5: 更新器域保持 fork 现状：不复活 updater 插件/依赖/命令/托盘菜单项/面板下载按钮；`commands/settings.rs`、`lib/api/settings.ts`、`tray.rs`、`TrayPanel.tsx` 中 updater 相关符号零命中。"},{"id":"A6","source":"brief.md","text":"A6: `stream_check` 保持不可达。"},{"id":"A7","source":"brief.md","text":"A7: 本地化：上游 locale 增改落地，fork 专属键不丢、键序保持，`forkOnlyLocaleKeys.ts` 按 v4.0.52 重新生成，各 locale 作用域查重 dup=0。"},{"id":"A8","source":"brief.md","text":"A8: 数据库与设置：保持当前 `SCHEMA_VERSION`；新增 `workbuddy_edition`、`workbuddy_ai_config_dir` 落地；fork `website_url_2`、`visible_sidebar_panels` 等持久化字段不变。"},{"id":"A9","source":"brief.md","text":"A9: 托盘：fork `set_show_menu_on_left_click(false)` 与四分支保持，`tray_left_click_never_opens_the_menu` 通过；上游 pace 与 Gemini 停服文案落地。"},{"id":"A10","source":"brief.md","text":"A10: 供应商卡片：额度列宽包含 `--w-quota-pace`，fork 卡片新增内容（徽标、快捷切换、连通性入口、双官网链接）保持。"},{"id":"A11","source":"brief.md","text":"A11: CI 与物料：`Cargo.toml` 保持 tunecc repository、`codegen-units=1`、无 updater；先无锁 `cargo check --all-targets` 剪枝 lock，再 `--locked` 确认；四处版本均为 `4.0.52-1`。"},{"id":"A12","source":"brief.md","text":"A12: 全量检查通过：`pnpm install --frozen-lockfile`、`pnpm typecheck`、`pnpm format:check`、`pnpm knip`、`pnpm test:unit`、`cargo fmt --check`、`cargo check --locked --all-targets`、`cargo clippy --locked --all-targets -- -D warnings`、`cargo test --locked --all-targets`；重负载串行，vitest 限 2 forks、Rust 测试限 4 threads；共享 node_modules 缺 picomatch 导致的 `ciWorkflow.test.ts` 环境失败按既有口径排除并列为风险。"},{"id":"A13","source":"brief.md","text":"A13: 落地保真：运行 `scripts/fidelity-v452.py`，上游侧与 fork 侧缺失逐行归因，无非预期残余。"},{"id":"A14","source":"brief.md","text":"A14: 更新 `docs/HOW_TO_REBASE_UPSTREAM.md` §4 与 README fork 差别清单，与本轮终态一致。"},{"id":"A15","source":"brief.md","text":"A15: Build/Verify 不推送、不打 tag；接受并归档后，在 worktree 内执行 `git push --force-with-lease=refs/heads/main:<远端旧sha> origin HEAD:refs/heads/main`，创建并推送 annotated tag `v4.0.52-1`，不创建 PR、不使用 `--force`；交付后核对远端 main/tag 并同步主工作区。"}],"children":null,"specChanges":[]},"status":"succeeded"},"protocolVersion":1,"receipts":[{"hash":"9a2f0f124a93fb3f039fda50531735040321b706ec96b7a82c71e23e3686d053","outcomeId":"6c628d2e-70af-43a4-8013-bffe5d800fb6"}],"reconciliations":[],"ref":"native-shape-prepare","requiredCapabilities":[],"retry":"manual","runId":"sync-upstream-v452","status":"succeeded","stepId":"shape.prepare","type":"call_tool"},{"attempt":1,"claim":{"executorId":"native-host","sessionId":"b35596c0-7e36-41e5-8c43-1a8df5363803","token":"portable-ad6aec64958c12fc4628959f3c612b9fec157e7525694fdd582456f7d13a0cb0"},"executionOrigin":{"workflow":{"hash":"a4e64ffbd76a550331a69bca1a149bcae73b6fabe8117152be4bfc1abf28d8eb","id":"comet-native","version":"4"}},"id":"sync-upstream-v452:3","input":{"input":{"artifactRootRef":"docs","name":"sync-upstream-v452","task":"继续同步上游更新，保留我们自己的修改。如果我们做的功能上游有增加了，我们你就询问一下，分析一下，看一下保留上游的还是我们自己的更好。（本次目标：上游已发布 tag v4.0.52；沿用历次口径，只锁已发布 tag，不纳入未发布提交）"},"outputs":{}},"inputHash":"1554a7247cbff1d79ea12879f5b33ddb39fe2946eb21151cf2ce5ca5a109a21f","outcome":{"actionId":"sync-upstream-v452:3","attempt":1,"claimToken":"portable-ad6aec64958c12fc4628959f3c612b9fec157e7525694fdd582456f7d13a0cb0","inputHash":"1554a7247cbff1d79ea12879f5b33ddb39fe2946eb21151cf2ce5ca5a109a21f","outcomeId":"native-result-6d3a92f4c3806debf6ca76a44796e04aad8422f301d2e28ae3a442b68a6276b0","output":{"acceptanceReview":[{"evidence":["merge-base 74136b06f；replay-map.tsv 253 行 239/13/1"],"id":"A1","note":"重放映射完整","status":"implemented-with-evidence"},{"evidence":["grep 各 fork 标识与全量测试通过"],"id":"A2","note":"fork 魔改保留","status":"implemented-with-evidence"},{"evidence":["上游提交祖先链 + 代码/文案实测"],"id":"A3","note":"上游能力落地","status":"implemented-with-evidence"},{"evidence":["en.json quota.pace + balanceUsedUp 并存"],"id":"A4","note":"无直接重复","status":"implemented-with-evidence"},{"evidence":["四文件 updater 符号零命中"],"id":"A5","note":"更新器域不变","status":"implemented-with-evidence"},{"evidence":["lib.rs/commands 无 stream_check 注册"],"id":"A6","note":"不可达","status":"implemented-with-evidence"},{"evidence":["localeParity 45 passed；fork-only 400 与差集一致；dup=0"],"id":"A7","note":"计数已修正为 400","status":"implemented-with-evidence"},{"evidence":["SCHEMA_VERSION 31；workbuddy/website_url_2/visible_sidebar_panels"],"id":"A8","note":"schema 未升级","status":"implemented-with-evidence"},{"evidence":["tray.rs:3567 + tray 测试 + pace 文案"],"id":"A9","note":"左键契约保持","status":"implemented-with-evidence"},{"evidence":["ProviderCard.tsx:802 --w-quota-pace + fork 卡片内容"],"id":"A10","note":"卡片叠加正确","status":"implemented-with-evidence"},{"evidence":["四处版本 4.0.52-1；repository tunecc；codegen-units=1；无 updater"],"id":"A11","note":"物料正确","status":"implemented-with-evidence"},{"evidence":["9 项命令全通过：install/typecheck/format/knip/vitest 5452/cargo fmt/check/clippy/test 5636"],"id":"A12","note":"全量检查通过","status":"implemented-with-evidence"},{"evidence":["fidelity-v452.py 方向 A=9、B=4 全归因"],"id":"A13","note":"无非预期残余","status":"implemented-with-evidence"},{"evidence":["README §19、HOW §4.24 与终态一致"],"id":"A14","note":"文档已更新","status":"implemented-with-evidence"},{"evidence":["远端 main 未变、无 v4.0.52-1 tag"],"id":"A15","note":"Build/Verify 未推送","status":"implemented-with-evidence"}],"addressedAcceptanceIds":["A1","A2","A3","A4","A5","A6","A7","A8","A9","A10","A11","A12","A13","A14","A15"],"checks":[{"acceptanceIds":["A1"],"name":"A1 同步基线与重放映射","note":"目录 .worktrees/sync-upstream-v452；`git merge-base HEAD v4.0.52^{}` = 74136b06f997d59f3f5847bb4529596e30b52ba9，`pre-sync-v452` = 03d86bca8，`git rev-list --count v4.0.51..pre-sync-v452` = 253；replay-map.tsv 253 行：239 identical / 13 different / 1 dropped（#251 merge 7a2b3bdf3，父含 v4.0.51^{}）；14 处非 identical 均在表内逐条归因。","result":"passed"},{"acceptanceIds":["A2"],"name":"A2 fork 魔改保留","note":"目录同上；grep 实测：IS_FORK_BUILD 7 文件、forkOfficialAllowlist/filterForkPresets 11、DevPanel 3、connectivity 前后端 21、ModelQuickSwitch 2、websiteUrl2 19、VisibleSidebarPanels 6、跨应用导入 ProviderImportEntry/useProviderImportApply、右键 ProviderList moveProviderToTopQuick/onMoveTop/onMoveBottom、新增插入顶部 mutations.ts、托盘左键契约测试 1；全量测试回归通过。","result":"passed"},{"acceptanceIds":["A3"],"name":"A3 上游 v4.0.51–v4.0.52 能力落地","note":"上游提交均已在 HEAD 祖先链：be22dca0b（Claude Ultra/Max）、0c1f4d334（Command Code 空余额）、20e027f00（Ghostty）、c2825a3cb（Antigravity 技能复制）、aa7a42f5a（agy 死锁）；代码实测 src/lib/claudePlan.ts 输出 Ultra/Max、QuotaPaceBadge/quotaPace 8 文件、WorkBuddyEdition 30 文件、fableModel/FABLE_MODEL 25 文件、quota.pace/pace_ 50 文件、Gemini 个人账号停服文案、usedUp 余额文案、UsageDashboard 使用 useAppDisplayOrder。","result":"passed"},{"acceptanceIds":["A4"],"name":"A4 功能交集处理","note":"本轮无直接重复功能；en.json 中上游 `quota.pace` 与 fork 专属 `quota.balanceUsedUp` 在同一 quota 对象内并存（5269/5283 行）；rebase 未出现未覆盖的直接重叠，无需替换既有实现。","result":"passed"},{"acceptanceIds":["A5"],"name":"A5 更新器域零命中","note":"grep 'tauri_plugin_updater|plugin_updater|tauri-plugin-updater' 于 src-tauri/src/commands/settings.rs、src/lib/api/settings.ts、src-tauri/src/tray.rs、src/tray-panel/TrayPanel.tsx：零命中；commands/settings.rs 仅保留白名单桩 check_app_update_available（返回当前版本号，不联网）。","result":"passed"},{"acceptanceIds":["A6"],"name":"A6 stream_check 不可达","note":"`grep stream_check|streamCheck src-tauri/src/lib.rs src-tauri/src/commands/mod.rs`：无命令注册；命中仅 database/schema.rs 与 backup 的孤儿表、测试与说明注释；services/stream_check.rs 为未接线孤儿文件。","result":"passed"},{"acceptanceIds":["A7"],"name":"A7 locale 终态","note":"`pnpm exec vitest run tests/config/localeParity.test.ts`：45 tests passed；FORK_ONLY_LOCALE_KEYS 按 v4.0.52 en.json 重算恰为 400 条（与 en.json 叶键差集完全一致，含 quota.balanceUsedUp），FORK_REMOVED 5 条；8 个 locale JSON object_pairs_hook 查重 dup=0。已把文件头注/§4.24/spec 中的 399 修正为 400（4de219604）。","result":"passed"},{"acceptanceIds":["A8"],"name":"A8 数据库与设置字段","note":"SCHEMA_VERSION = 31（src-tauri/src/database/mod.rs:58）未升级；workbuddy_edition/workbuddy_ai_config_dir 在 src-tauri/src/workbuddy_config.rs 与 settings.rs:759 落地；fork website_url_2（schema.rs:64/490）与 visible_sidebar_panels（settings.rs:721）保持。","result":"passed"},{"acceptanceIds":["A9"],"name":"A9 托盘契约与上游文案","note":"src-tauri/src/tray.rs:3567 `set_show_menu_on_left_click(false)`；tray_left_click_never_opens_the_menu 测试在 tray/tests.rs:22，cargo test 全量通过；tray_panel.rs pace_* 与 formatTrayPaceHint 落地，TrayPanel.tsx 保留无 updater 下载按钮。","result":"passed"},{"acceptanceIds":["A10"],"name":"A10 供应商卡片","note":"ProviderCard.tsx:802 额度列宽包含 `--w-quota-pace`；同文件模型徽章 extractModelBadgeForProvider、ModelQuickSwitchDialog、websiteUrl2、连通性入口均保留。","result":"passed"},{"acceptanceIds":["A11"],"name":"A11 版本与 Cargo 物料","note":"package.json/tauri.conf.json/Cargo.toml/Cargo.lock 版本均 4.0.52-1；Cargo.toml repository=https://github.com/tunecc/cc-switch、含 `codegen-units = 1`、无 tauri-plugin-updater；`cargo check --locked --all-targets` 通过，lock 已按 fork 依赖图剪枝一致。","result":"passed"},{"acceptanceIds":["A12"],"name":"pnpm install --frozen-lockfile","note":"目录 .worktrees/sync-upstream-v452（2026-12-10 19:36 轮次，代码树此后仅 docs/注释变更）；Lockfile is up to date, resolution step is skipped；Done in 556ms。","result":"passed"},{"acceptanceIds":["A12","A7"],"name":"pnpm typecheck","note":"tsc --noEmit 无错误；在最终树（4de219604，含 locale 计数修正）复跑一次仍通过。","result":"passed"},{"acceptanceIds":["A12","A7"],"name":"pnpm format:check","note":"prettier --check src/tests：All matched files use Prettier code style!；最终树复跑通过。","result":"passed"},{"acceptanceIds":["A12"],"name":"pnpm knip","note":"knip 无死代码/死依赖报告，退出码 0。","result":"passed"},{"acceptanceIds":["A12","A2","A9","A10"],"name":"pnpm test:unit（vitest --maxWorkers=2 --minWorkers=1）","note":"Test Files 392 passed (392)，Tests 5452 passed (5452)，Duration 214.94s；未排除任何文件，既有 picomatch 环境风险本轮未触发。","result":"passed"},{"acceptanceIds":["A12"],"name":"cargo fmt --check","note":"src-tauri 下无格式差异。","result":"passed"},{"acceptanceIds":["A12","A11"],"name":"cargo check --locked --all-targets","note":"Finished dev profile in 1m 04s，无错误。","result":"passed"},{"acceptanceIds":["A12"],"name":"cargo clippy --locked --all-targets -- -D warnings","note":"Finished dev profile in 1m 04s，零警告（-D warnings 生效）。","result":"passed"},{"acceptanceIds":["A12","A9"],"name":"cargo test --locked --all-targets -- --test-threads=4","note":"test result: ok. 5636 passed; 0 failed; 14 ignored；附属 bin 247 passed; 0 failed；含 tray_left_click_never_opens_the_menu。","result":"passed"},{"acceptanceIds":["A13"],"name":"scripts/fidelity-v452.py 落地保真","note":"python3 -I scripts/fidelity-v452.py（四 ref v4.0.52/v4.0.51/pre-sync-v452/HEAD）：方向 A TOTAL 9 行全部归因（Cargo.toml codegen-units 3、四主 locale 尾逗号各 1、TrayPanel.tsx cn( 残差 2）；方向 B TOTAL 4 行（版本流转 4.0.51-1→4.0.52-1），无未归因残余。","result":"passed"},{"acceptanceIds":["A14"],"name":"A14 fork 文档更新","note":"docs/HOW_TO_REBASE_UPSTREAM.md 新增 §4.24（v4.0.51–v4.0.52 叠加要点）并修正 locale 计数 400；README.md 新增第 19 节并更新版本号说明；与终态一致。","result":"passed"},{"acceptanceIds":["A15"],"name":"A15 未推送、未打 tag","note":"`git ls-remote origin refs/heads/main` = 03d86bca8（与同步前一致）；refs/tags/v4.0.52-1 本地不存在、远端未创建；本 change 的 push/tag 留待接受并归档后按 A15 执行。","result":"passed"}],"knownLimits":["原 Builder 会话 b35596c0-7e36-41e5-8c43-1a8df5363803 在提交回报前被中断；本报告由接手会话 a4720d4e-f503-4af5-a99f-459b4c3c7a12 按 builderResults 的 recover-result 协议补录：核对工作区与候选提交未变、读取原会话实际检查输出，并在最终树复跑 typecheck/format:check/localeParity。","vitest 与 cargo 全量套件在收尾文档提交 fca6ef46a 之前执行；其后的差异仅 README/HOW_TO/spec/replay-map/保真脚本与 locale 计数的注释修正，不涉及应用代码。","全量 vitest 未排除 ciWorkflow.test.ts（该环境风险本轮未触发）；本轮无失败或跳过的验收项。"],"requireIndependentReview":false,"summary":"sync-upstream-v452：fork main 已完整 rebase 到上游已发布 tag v4.0.52（74136b06f），按原顺序重放 v4.0.51..pre-sync-v452 的 253 个 fork 提交（252 个完成重放，1 个 merge 提交被压平并按 replay-map 登记），上游 v4.0.51–v4.0.52 的 27 个提交/172 个文件全部落地，fork 全部魔改保留；修正 fork 专属 locale 键计数为 400；前端与后端全量检查、四 ref 落地保真复算均通过。"},"status":"succeeded","summary":"Recovered by a4720d4e-f503-4af5-a99f-459b4c3c7a12"},"protocolVersion":1,"receipts":[{"hash":"61f622811ba4df2b1985cd43a48f7347ea14c7473664437f619032b8c09b9440","outcomeId":"native-result-6d3a92f4c3806debf6ca76a44796e04aad8422f301d2e28ae3a442b68a6276b0"}],"reconciliations":[],"ref":"native-builder","requiredCapabilities":[],"retry":"manual","runId":"sync-upstream-v452","status":"succeeded","stepId":"build.builder","type":"handoff"},{"attempt":1,"claim":{"executorId":"native-host","sessionId":"a4720d4e-f503-4af5-a99f-459b4c3c7a12","token":"portable-5fbf442fbda38ddf773d9ac3a1401a61fc6354afb2afd0bd2d7437673ba76e81"},"executionOrigin":{"workflow":{"hash":"a4e64ffbd76a550331a69bca1a149bcae73b6fabe8117152be4bfc1abf28d8eb","id":"comet-native","version":"4"}},"id":"sync-upstream-v452:4","input":{"input":{"artifactRootRef":"docs","name":"sync-upstream-v452","task":"继续同步上游更新，保留我们自己的修改。如果我们做的功能上游有增加了，我们你就询问一下，分析一下，看一下保留上游的还是我们自己的更好。（本次目标：上游已发布 tag v4.0.52；沿用历次口径，只锁已发布 tag，不纳入未发布提交）"},"outputs":{}},"inputHash":"fe78c9dc207570357f5e7bed8507894286431a917fcbe36ce6cb746c784bb49c","outcome":{"actionId":"sync-upstream-v452:4","attempt":1,"claimToken":"portable-5fbf442fbda38ddf773d9ac3a1401a61fc6354afb2afd0bd2d7437673ba76e81","inputHash":"fe78c9dc207570357f5e7bed8507894286431a917fcbe36ce6cb746c784bb49c","outcomeId":"native-result-03a0a8fbb1cd2383cc663d5cb8d99e1106ead7e8ac34a9b215499270c98f9eb6","output":{"candidateId":"sync-upstream-v452:3","checks":[{"acceptanceIds":["A1"],"name":"A1 同步基线与重放映射","note":"目录 .worktrees/sync-upstream-v452；`git merge-base HEAD v4.0.52^{}` = 74136b06f997d59f3f5847bb4529596e30b52ba9，`pre-sync-v452` = 03d86bca8，`git rev-list --count v4.0.51..pre-sync-v452` = 253；replay-map.tsv 253 行：239 identical / 13 different / 1 dropped（#251 merge 7a2b3bdf3，父含 v4.0.51^{}）；14 处非 identical 均在表内逐条归因。","result":"passed"},{"acceptanceIds":["A2"],"name":"A2 fork 魔改保留","note":"目录同上；grep 实测：IS_FORK_BUILD 7 文件、forkOfficialAllowlist/filterForkPresets 11、DevPanel 3、connectivity 前后端 21、ModelQuickSwitch 2、websiteUrl2 19、VisibleSidebarPanels 6、跨应用导入 ProviderImportEntry/useProviderImportApply、右键 ProviderList moveProviderToTopQuick/onMoveTop/onMoveBottom、新增插入顶部 mutations.ts、托盘左键契约测试 1；全量测试回归通过。","result":"passed"},{"acceptanceIds":["A3"],"name":"A3 上游 v4.0.51–v4.0.52 能力落地","note":"上游提交均已在 HEAD 祖先链：be22dca0b（Claude Ultra/Max）、0c1f4d334（Command Code 空余额）、20e027f00（Ghostty）、c2825a3cb（Antigravity 技能复制）、aa7a42f5a（agy 死锁）；代码实测 src/lib/claudePlan.ts 输出 Ultra/Max、QuotaPaceBadge/quotaPace 8 文件、WorkBuddyEdition 30 文件、fableModel/FABLE_MODEL 25 文件、quota.pace/pace_ 50 文件、Gemini 个人账号停服文案、usedUp 余额文案、UsageDashboard 使用 useAppDisplayOrder。","result":"passed"},{"acceptanceIds":["A4"],"name":"A4 功能交集处理","note":"本轮无直接重复功能；en.json 中上游 `quota.pace` 与 fork 专属 `quota.balanceUsedUp` 在同一 quota 对象内并存（5269/5283 行）；rebase 未出现未覆盖的直接重叠，无需替换既有实现。","result":"passed"},{"acceptanceIds":["A5"],"name":"A5 更新器域零命中","note":"grep 'tauri_plugin_updater|plugin_updater|tauri-plugin-updater' 于 src-tauri/src/commands/settings.rs、src/lib/api/settings.ts、src-tauri/src/tray.rs、src/tray-panel/TrayPanel.tsx：零命中；commands/settings.rs 仅保留白名单桩 check_app_update_available（返回当前版本号，不联网）。","result":"passed"},{"acceptanceIds":["A6"],"name":"A6 stream_check 不可达","note":"`grep stream_check|streamCheck src-tauri/src/lib.rs src-tauri/src/commands/mod.rs`：无命令注册；命中仅 database/schema.rs 与 backup 的孤儿表、测试与说明注释；services/stream_check.rs 为未接线孤儿文件。","result":"passed"},{"acceptanceIds":["A7"],"name":"A7 locale 终态","note":"`pnpm exec vitest run tests/config/localeParity.test.ts`：45 tests passed；FORK_ONLY_LOCALE_KEYS 按 v4.0.52 en.json 重算恰为 400 条（与 en.json 叶键差集完全一致，含 quota.balanceUsedUp），FORK_REMOVED 5 条；8 个 locale JSON object_pairs_hook 查重 dup=0。已把文件头注/§4.24/spec 中的 399 修正为 400（4de219604）。","reason":"最终树 4de219604 复跑 localeParity + 集合重算","result":"passed"},{"acceptanceIds":["A8"],"name":"A8 数据库与设置字段","note":"SCHEMA_VERSION = 31（src-tauri/src/database/mod.rs:58）未升级；workbuddy_edition/workbuddy_ai_config_dir 在 src-tauri/src/workbuddy_config.rs 与 settings.rs:759 落地；fork website_url_2（schema.rs:64/490）与 visible_sidebar_panels（settings.rs:721）保持。","result":"passed"},{"acceptanceIds":["A9"],"name":"A9 托盘契约与上游文案","note":"src-tauri/src/tray.rs:3567 `set_show_menu_on_left_click(false)`；tray_left_click_never_opens_the_menu 测试在 tray/tests.rs:22，cargo test 全量通过；tray_panel.rs pace_* 与 formatTrayPaceHint 落地，TrayPanel.tsx 保留无 updater 下载按钮。","result":"passed"},{"acceptanceIds":["A10"],"name":"A10 供应商卡片","note":"ProviderCard.tsx:802 额度列宽包含 `--w-quota-pace`；同文件模型徽章 extractModelBadgeForProvider、ModelQuickSwitchDialog、websiteUrl2、连通性入口均保留。","result":"passed"},{"acceptanceIds":["A11"],"name":"A11 版本与 Cargo 物料","note":"package.json/tauri.conf.json/Cargo.toml/Cargo.lock 版本均 4.0.52-1；Cargo.toml repository=https://github.com/tunecc/cc-switch、含 `codegen-units = 1`、无 tauri-plugin-updater；`cargo check --locked --all-targets` 通过，lock 已按 fork 依赖图剪枝一致。","result":"passed"},{"acceptanceIds":["A12"],"name":"pnpm install --frozen-lockfile","note":"目录 .worktrees/sync-upstream-v452（2026-12-10 19:36 轮次，代码树此后仅 docs/注释变更）；Lockfile is up to date, resolution step is skipped；Done in 556ms。","result":"passed"},{"acceptanceIds":["A12","A7"],"name":"pnpm typecheck","note":"tsc --noEmit 无错误；在最终树（4de219604，含 locale 计数修正）复跑一次仍通过。","reason":"最终树 4de219604 重跑（locale 计数注释修正后）","result":"passed"},{"acceptanceIds":["A12","A7"],"name":"pnpm format:check","note":"prettier --check src/tests：All matched files use Prettier code style!；最终树复跑通过。","reason":"最终树 4de219604 重跑","result":"passed"},{"acceptanceIds":["A12"],"name":"pnpm knip","note":"knip 无死代码/死依赖报告，退出码 0。","result":"passed"},{"acceptanceIds":["A12","A2","A9","A10"],"name":"pnpm test:unit（vitest --maxWorkers=2 --minWorkers=1）","note":"Test Files 392 passed (392)，Tests 5452 passed (5452)，Duration 214.94s；未排除任何文件，既有 picomatch 环境风险本轮未触发。","result":"passed"},{"acceptanceIds":["A12"],"name":"cargo fmt --check","note":"src-tauri 下无格式差异。","result":"passed"},{"acceptanceIds":["A12","A11"],"name":"cargo check --locked --all-targets","note":"Finished dev profile in 1m 04s，无错误。","result":"passed"},{"acceptanceIds":["A12"],"name":"cargo clippy --locked --all-targets -- -D warnings","note":"Finished dev profile in 1m 04s，零警告（-D warnings 生效）。","result":"passed"},{"acceptanceIds":["A12","A9"],"name":"cargo test --locked --all-targets -- --test-threads=4","note":"test result: ok. 5636 passed; 0 failed; 14 ignored；附属 bin 247 passed; 0 failed；含 tray_left_click_never_opens_the_menu。","result":"passed"},{"acceptanceIds":["A13"],"name":"scripts/fidelity-v452.py 落地保真","note":"python3 -I scripts/fidelity-v452.py（四 ref v4.0.52/v4.0.51/pre-sync-v452/HEAD）：方向 A TOTAL 9 行全部归因（Cargo.toml codegen-units 3、四主 locale 尾逗号各 1、TrayPanel.tsx cn( 残差 2）；方向 B TOTAL 4 行（版本流转 4.0.51-1→4.0.52-1），无未归因残余。","reason":"最终树 4de219604 复跑（A=9/B=4 未变）","result":"passed"},{"acceptanceIds":["A14"],"name":"A14 fork 文档更新","note":"docs/HOW_TO_REBASE_UPSTREAM.md 新增 §4.24（v4.0.51–v4.0.52 叠加要点）并修正 locale 计数 400；README.md 新增第 19 节并更新版本号说明；与终态一致。","result":"passed"},{"acceptanceIds":["A15"],"name":"A15 未推送、未打 tag","note":"`git ls-remote origin refs/heads/main` = 03d86bca8（与同步前一致）；refs/tags/v4.0.52-1 本地不存在、远端未创建；本 change 的 push/tag 留待接受并归档后按 A15 执行。","result":"passed"}],"response":{"kind":"final-result","result":{"acceptance":[{"id":"A1","reason":"merge-base = 74136b06f（v4.0.52^{}）；replay-map.tsv 253 行：239 identical / 13 different / 1 dropped，14 条非 identical 均有 attribution；pre-sync-v452 = 03d86bca8。","result":"passed"},{"id":"A2","reason":"IS_FORK_BUILD、白名单/过滤器、DevPanel、connectivity（lib.rs:1880-1881 注册 connectivity_test_provider_models/connectivity_probe_provider）、ModelQuickSwitch、websiteUrl2、VisibleSidebarPanels、跨应用导入、右键移动与顶部插入均在；vitest 5452 + cargo 5636 用例通过。","result":"passed"},{"id":"A3","reason":"上游提交 be22dca0b/0c1f4d334/20e027f00/c2825a3cb/aa7a42f5a 均为 HEAD 祖先；claudePlan Ultra/Max、QuotaPace、WorkBuddyEdition、fableModel（deeplink/provider.rs:715/785）、Gemini 停服文案、notDetected、usedUp 均实测存在。","result":"passed"},{"id":"A4","reason":"brief/§4.24 记录本轮无直接重复；en.json 中上游 quota.pace 与 fork 专属 quota.balanceUsedUp 并存；rebase 未出现未覆盖的直接重叠，无需取得用户替换决定。","result":"passed"},{"id":"A5","reason":"commands/settings.rs、lib/api/settings.ts、tray.rs、TrayPanel.tsx 中 updater 插件/依赖/命令符号零命中；仅保留白名单桩 check_app_update_available。","result":"passed"},{"id":"A6","reason":"lib.rs 与 commands/mod.rs 无 stream_check 注册；命中仅为孤儿表 schema/backup、测试与说明注释，services/stream_check.rs 未接线。","result":"passed"},{"id":"A7","reason":"最终树复跑 localeParity：45 tests passed；FORK_ONLY_LOCALE_KEYS 400 条与 en.json − v4.0.52 en.json 差集完全一致（含 quota.balanceUsedUp），FORK_REMOVED 5 条；8 个 locale JSON dup=0；文档/头注计数已修正为 400（4de219604）。","result":"passed"},{"id":"A8","reason":"SCHEMA_VERSION = 31 未升级；workbuddy_edition/workbuddy_ai_config_dir 在 workbuddy_config.rs/settings.rs 落地；website_url_2（schema.rs:64/490）与 visible_sidebar_panels（settings.rs:721）保持。","result":"passed"},{"id":"A9","reason":"tray.rs:3567 set_show_menu_on_left_click(false)；tray_left_click_never_opens_the_menu 测试存在且 cargo test 全量通过；tray_panel.rs pace_* 与 formatTrayPaceHint 落地，面板无 updater 下载按钮。","result":"passed"},{"id":"A10","reason":"ProviderCard.tsx:802 额度列宽含 --w-quota-pace；模型徽章、ModelQuickSwitch、双官网链接、连通性入口均保留。","result":"passed"},{"id":"A11","reason":"package.json/tauri.conf.json/Cargo.toml/Cargo.lock 版本均 4.0.52-1；repository=tunecc、codegen-units=1、无 tauri-plugin-updater；cargo check --locked --all-targets 通过。","result":"passed"},{"id":"A12","reason":"9 项检查全部 passed：install/typecheck/format:check/knip/vitest（392 files, 5452 tests）/cargo fmt/check/clippy/test（5636 + 247 passed, 0 failed, 14 ignored）；最终树重跑 typecheck/format/localeParity 仍通过。","result":"passed"},{"id":"A13","reason":"最终树复跑 scripts/fidelity-v452.py：方向 A TOTAL 9 行（Cargo.toml 3、四 locale 尾逗号各 1、TrayPanel 2）全部归因；方向 B TOTAL 4 行版本流转；无非预期残余。","result":"passed"},{"id":"A14","reason":"README.md 新增第 19 节、HOW_TO_REBASE_UPSTREAM.md 新增 §4.24 并修正 locale 计数 400，与终态一致。","result":"passed"},{"id":"A15","reason":"git ls-remote origin main = 03d86bca8（同步前值）；refs/tags/v4.0.52-1 未创建；本阶段未 push、未打 tag，交付留待归档后按 A15 执行。","result":"passed"}],"attempt":1,"iteration":1,"requestReview":{"reason":"原始请求要求继续同步上游并保留 fork 修改，若上游新增同功能需先分析取舍。已确认本轮无直接重复：deeplink fableModel 与 fork Fable 表单互补，WorkBuddy 版本逻辑与 updater 域无交集，额度进度线与 fork 托盘/卡片并存；实现与用户已批准的 Shape（锁定已发布 tag v4.0.52，不含 tag 后 5 个未发布提交）一致。","result":"aligned"},"risks":["原 Builder 会话中断后由接手会话按 recover-result 补录；全量 vitest/cargo 套件在 docs-only 收尾提交前执行，最终树仅重跑 typecheck/format/localeParity/fidelity（应用代码未变）。","comet-state.yaml 在验收过程中由 Runtime 更新，属流程状态文件，不是实现改动。"],"summary":"全部 15 项验收通过：v4.0.52 同步基线与 253 条重放映射完整，fork 魔改与上游 v4.0.51–v4.0.52 能力均落地，功能交集无直接重复，updater/stream_check 边界与 schema 不变，locale 集合经 400 条精确复核，全量前端/后端检查与四 ref 保真通过，文档一致且尚未推送/打 tag。","verdict":"pass"}},"verifierExecutionRef":"a4720d4e-f503-4af5-a99f-459b4c3c7a12"},"status":"succeeded"},"protocolVersion":1,"receipts":[{"hash":"9dd08c74d9cd071f14bf5c6e2d40095c263b3dee13e140db58f45ef336cb199a","outcomeId":"native-result-03a0a8fbb1cd2383cc663d5cb8d99e1106ead7e8ac34a9b215499270c98f9eb6"}],"reconciliations":[],"ref":"native-verifier","requiredCapabilities":[],"retry":"manual","runId":"sync-upstream-v452","status":"succeeded","stepId":"verify.verifier","type":"handoff"},{"attempt":1,"claim":{"executorId":"comet-native-archive-preflight","token":"portable-ae487a30e4b9777dc1c36f061f726ab3248c872988cb3a464eb9f4a9ea41ebde"},"executionOrigin":{"workflow":{"hash":"a4e64ffbd76a550331a69bca1a149bcae73b6fabe8117152be4bfc1abf28d8eb","id":"comet-native","version":"4"}},"id":"sync-upstream-v452:6","input":{"input":{"artifactRootRef":"docs","name":"sync-upstream-v452","task":"继续同步上游更新，保留我们自己的修改。如果我们做的功能上游有增加了，我们你就询问一下，分析一下，看一下保留上游的还是我们自己的更好。（本次目标：上游已发布 tag v4.0.52；沿用历次口径，只锁已发布 tag，不纳入未发布提交）"},"outputs":{}},"inputHash":"93f871ddbdaf24989b834387cb7c7b95b651b2debc248d9b47187fbd8680ca98","outcome":{"actionId":"sync-upstream-v452:6","attempt":1,"claimToken":"portable-ae487a30e4b9777dc1c36f061f726ab3248c872988cb3a464eb9f4a9ea41ebde","inputHash":"93f871ddbdaf24989b834387cb7c7b95b651b2debc248d9b47187fbd8680ca98","outcomeId":"sync-upstream-v452:6:1:executor-result","output":{"archiveDirRef":"docs/comet/archive/2026-12-11-sync-upstream-v452","blockers":[],"candidateId":"sync-upstream-v452:3","capabilityPeers":[],"ready":true,"reportRef":"docs/comet/changes/sync-upstream-v452/verification.md","reportStateVersion":6,"requiresReverification":false,"specPreview":[],"stateVersion":7},"status":"succeeded"},"protocolVersion":1,"receipts":[{"hash":"b126c0ba81d7b078cf8004437871de865510e1d405a18a9a57691a73473986db","outcomeId":"sync-upstream-v452:6:1:executor-result"}],"reconciliations":[],"ref":"native-archive-preflight","requiredCapabilities":[],"retry":"idempotent","runId":"sync-upstream-v452","status":"succeeded","stepId":"archive.prepare","type":"call_tool"},{"attempt":1,"claim":{"executorId":"comet-native-archive-apply","token":"portable-8de38fd946e06a23c6fe96a1f5d5c0b9c5f5066c08a3121aca026c0ea9069ae0"},"executionOrigin":{"workflow":{"hash":"a4e64ffbd76a550331a69bca1a149bcae73b6fabe8117152be4bfc1abf28d8eb","id":"comet-native","version":"4"}},"id":"sync-upstream-v452:7","input":{"input":{"artifactRootRef":"docs","name":"sync-upstream-v452","task":"继续同步上游更新，保留我们自己的修改。如果我们做的功能上游有增加了，我们你就询问一下，分析一下，看一下保留上游的还是我们自己的更好。（本次目标：上游已发布 tag v4.0.52；沿用历次口径，只锁已发布 tag，不纳入未发布提交）"},"outputs":{}},"inputHash":"f71fb6ecaf630834cc95e727f162c445eaf506cb4e32824eeae953ebd253a980","outcome":{"actionId":"sync-upstream-v452:7","attempt":1,"claimToken":"portable-8de38fd946e06a23c6fe96a1f5d5c0b9c5f5066c08a3121aca026c0ea9069ae0","inputHash":"f71fb6ecaf630834cc95e727f162c445eaf506cb4e32824eeae953ebd253a980","outcomeId":"sync-upstream-v452:7:1:executor-result","output":{"archiveRef":"2026-12-11-sync-upstream-v452","specCount":0,"stateVersion":7,"transactionId":"5137d42d-1121-4489-88ce-116ec5f186c9"},"status":"succeeded"},"protocolVersion":1,"receipts":[{"hash":"bc51ed9b39d787dd4d49a8df69d4fb9c3c75f5baa58792c7ce979f1a57f594e9","outcomeId":"sync-upstream-v452:7:1:executor-result"}],"reconciliations":[],"ref":"native-archive","requiredCapabilities":[],"retry":"manual","runId":"sync-upstream-v452","status":"succeeded","stepId":"archive.execute","type":"call_tool"},{"attempt":1,"claim":{"executorId":"comet-native-archive-finalize","token":"portable-ee042937162f821b3c6a1a991fa471a2f11bc0d9d4b4580d72e1839da1c925f0"},"executionOrigin":{"workflow":{"hash":"a4e64ffbd76a550331a69bca1a149bcae73b6fabe8117152be4bfc1abf28d8eb","id":"comet-native","version":"4"}},"id":"sync-upstream-v452:8","input":{"input":{"artifactRootRef":"docs","name":"sync-upstream-v452","task":"继续同步上游更新，保留我们自己的修改。如果我们做的功能上游有增加了，我们你就询问一下，分析一下，看一下保留上游的还是我们自己的更好。（本次目标：上游已发布 tag v4.0.52；沿用历次口径，只锁已发布 tag，不纳入未发布提交）"},"outputs":{}},"inputHash":"bce44311b9ec534a8852674ec3c6891ba0f74ffbd4247bd04b6497fb11310002","outcome":{"actionId":"sync-upstream-v452:8","attempt":1,"claimToken":"portable-ee042937162f821b3c6a1a991fa471a2f11bc0d9d4b4580d72e1839da1c925f0","inputHash":"bce44311b9ec534a8852674ec3c6891ba0f74ffbd4247bd04b6497fb11310002","outcomeId":"sync-upstream-v452:8:1:executor-result","output":{"archiveRef":"2026-12-11-sync-upstream-v452","change":"sync-upstream-v452","runId":"sync-upstream-v452","specs":[],"stateVersion":8,"transactionId":"5137d42d-1121-4489-88ce-116ec5f186c9"},"status":"succeeded"},"protocolVersion":1,"receipts":[{"hash":"1344c532e3d4df73784043701b7235df83c5b75898b227f90deb73f892c737da","outcomeId":"sync-upstream-v452:8:1:executor-result"}],"reconciliations":[],"ref":"native-archive-finalize","requiredCapabilities":[],"retry":"manual","runId":"sync-upstream-v452","status":"succeeded","stepId":"archive.finalize","type":"call_tool"}],"actionContexts":{"sync-upstream-v452:1":{"results":{},"sequence":1},"sync-upstream-v452:3":{"results":{},"sequence":3},"sync-upstream-v452:4":{"results":{},"sequence":4},"sync-upstream-v452:6":{"results":{},"sequence":6},"sync-upstream-v452:7":{"results":{},"sequence":7},"sync-upstream-v452:8":{"results":{},"sequence":8}},"waits":[{"id":"sync-upstream-v452:2","stepId":"shape.confirm","sequence":2,"status":"resolved","proposal":{"input":{"artifactRootRef":"docs","name":"sync-upstream-v452","task":"继续同步上游更新，保留我们自己的修改。如果我们做的功能上游有增加了，我们你就询问一下，分析一下，看一下保留上游的还是我们自己的更好。（本次目标：上游已发布 tag v4.0.52；沿用历次口径，只锁已发布 tag，不纳入未发布提交）"},"outputs":{"shape.prepare":{"acceptance":[{"id":"A1","source":"brief.md","text":"A1: 同步基线与重放完整：候选分支与 `v4.0.52^{}` 的 merge-base 为 `74136b06f`；253 个 fork 提交按原顺序重放，判空丢弃逐个登记，patch-id 差异逐条归因于 `replay-map.tsv`。"},{"id":"A2","source":"brief.md","text":"A2: fork 魔改保留：`IS_FORK_BUILD`、白名单/过滤器、DevPanel、connectivity 前后端与命令注册、模型徽章/快捷切换、`websiteUrl2` 全链路、`VisibleSidebarPanels`、托盘左键契约、跨应用导入、右键菜单与顶部插入均存在且回归检查通过。"},{"id":"A3","source":"brief.md","text":"A3: 上游 v4.0.51–v4.0.52 能力落地：额度进度线、WorkBuddy 双版本、Claude 套餐名与定价、deeplink `fableModel`、Codex/Copilot/代理修复、Gemini 停服说明、Command Code 余额、「未检测到」、用量筛选排序、Ghostty、Antigravity 技能复制、agy 死锁修复均在上游实现位置落地。"},{"id":"A4","source":"brief.md","text":"A4: 功能交集处理正确：本轮已确认无直接重复；rebase 中出现未覆盖的直接重叠时，未取得用户决定前不得替换。"},{"id":"A5","source":"brief.md","text":"A5: 更新器域保持 fork 现状：不复活 updater 插件/依赖/命令/托盘菜单项/面板下载按钮；`commands/settings.rs`、`lib/api/settings.ts`、`tray.rs`、`TrayPanel.tsx` 中 updater 相关符号零命中。"},{"id":"A6","source":"brief.md","text":"A6: `stream_check` 保持不可达。"},{"id":"A7","source":"brief.md","text":"A7: 本地化：上游 locale 增改落地，fork 专属键不丢、键序保持，`forkOnlyLocaleKeys.ts` 按 v4.0.52 重新生成，各 locale 作用域查重 dup=0。"},{"id":"A8","source":"brief.md","text":"A8: 数据库与设置：保持当前 `SCHEMA_VERSION`；新增 `workbuddy_edition`、`workbuddy_ai_config_dir` 落地；fork `website_url_2`、`visible_sidebar_panels` 等持久化字段不变。"},{"id":"A9","source":"brief.md","text":"A9: 托盘：fork `set_show_menu_on_left_click(false)` 与四分支保持，`tray_left_click_never_opens_the_menu` 通过；上游 pace 与 Gemini 停服文案落地。"},{"id":"A10","source":"brief.md","text":"A10: 供应商卡片：额度列宽包含 `--w-quota-pace`，fork 卡片新增内容（徽标、快捷切换、连通性入口、双官网链接）保持。"},{"id":"A11","source":"brief.md","text":"A11: CI 与物料：`Cargo.toml` 保持 tunecc repository、`codegen-units=1`、无 updater；先无锁 `cargo check --all-targets` 剪枝 lock，再 `--locked` 确认；四处版本均为 `4.0.52-1`。"},{"id":"A12","source":"brief.md","text":"A12: 全量检查通过：`pnpm install --frozen-lockfile`、`pnpm typecheck`、`pnpm format:check`、`pnpm knip`、`pnpm test:unit`、`cargo fmt --check`、`cargo check --locked --all-targets`、`cargo clippy --locked --all-targets -- -D warnings`、`cargo test --locked --all-targets`；重负载串行，vitest 限 2 forks、Rust 测试限 4 threads；共享 node_modules 缺 picomatch 导致的 `ciWorkflow.test.ts` 环境失败按既有口径排除并列为风险。"},{"id":"A13","source":"brief.md","text":"A13: 落地保真：运行 `scripts/fidelity-v452.py`，上游侧与 fork 侧缺失逐行归因，无非预期残余。"},{"id":"A14","source":"brief.md","text":"A14: 更新 `docs/HOW_TO_REBASE_UPSTREAM.md` §4 与 README fork 差别清单，与本轮终态一致。"},{"id":"A15","source":"brief.md","text":"A15: Build/Verify 不推送、不打 tag；接受并归档后，在 worktree 内执行 `git push --force-with-lease=refs/heads/main:<远端旧sha> origin HEAD:refs/heads/main`，创建并推送 annotated tag `v4.0.52-1`，不创建 PR、不使用 `--force`；交付后核对远端 main/tag 并同步主工作区。"}],"children":null,"specChanges":[]}}},"proposalHash":"1c17ce7c8877c62c250cfa6ed378d0af09e621d3fe362e92ceb17ffe2dc921d4","choices":["approved","rejected"],"results":{},"decision":{"id":"528fbda248a2c71af29ab6c16b6669fe0d70dae5495c9ad18ad2c2625b141ff3","choice":"approved","proposalHash":"1c17ce7c8877c62c250cfa6ed378d0af09e621d3fe362e92ceb17ffe2dc921d4"}},{"id":"sync-upstream-v452:5","stepId":"verify.confirm","sequence":5,"status":"resolved","proposal":{"activation":{"report":{"attempt":1,"candidateId":"sync-upstream-v452:3","iteration":1,"reportRef":"docs/comet/changes/sync-upstream-v452/verification.md","stateVersion":6}},"input":{"artifactRootRef":"docs","name":"sync-upstream-v452","task":"继续同步上游更新，保留我们自己的修改。如果我们做的功能上游有增加了，我们你就询问一下，分析一下，看一下保留上游的还是我们自己的更好。（本次目标：上游已发布 tag v4.0.52；沿用历次口径，只锁已发布 tag，不纳入未发布提交）"},"outputs":{"verify.verifier":{"candidateId":"sync-upstream-v452:3","checks":[{"acceptanceIds":["A1"],"name":"A1 同步基线与重放映射","note":"目录 .worktrees/sync-upstream-v452；`git merge-base HEAD v4.0.52^{}` = 74136b06f997d59f3f5847bb4529596e30b52ba9，`pre-sync-v452` = 03d86bca8，`git rev-list --count v4.0.51..pre-sync-v452` = 253；replay-map.tsv 253 行：239 identical / 13 different / 1 dropped（#251 merge 7a2b3bdf3，父含 v4.0.51^{}）；14 处非 identical 均在表内逐条归因。","result":"passed"},{"acceptanceIds":["A2"],"name":"A2 fork 魔改保留","note":"目录同上；grep 实测：IS_FORK_BUILD 7 文件、forkOfficialAllowlist/filterForkPresets 11、DevPanel 3、connectivity 前后端 21、ModelQuickSwitch 2、websiteUrl2 19、VisibleSidebarPanels 6、跨应用导入 ProviderImportEntry/useProviderImportApply、右键 ProviderList moveProviderToTopQuick/onMoveTop/onMoveBottom、新增插入顶部 mutations.ts、托盘左键契约测试 1；全量测试回归通过。","result":"passed"},{"acceptanceIds":["A3"],"name":"A3 上游 v4.0.51–v4.0.52 能力落地","note":"上游提交均已在 HEAD 祖先链：be22dca0b（Claude Ultra/Max）、0c1f4d334（Command Code 空余额）、20e027f00（Ghostty）、c2825a3cb（Antigravity 技能复制）、aa7a42f5a（agy 死锁）；代码实测 src/lib/claudePlan.ts 输出 Ultra/Max、QuotaPaceBadge/quotaPace 8 文件、WorkBuddyEdition 30 文件、fableModel/FABLE_MODEL 25 文件、quota.pace/pace_ 50 文件、Gemini 个人账号停服文案、usedUp 余额文案、UsageDashboard 使用 useAppDisplayOrder。","result":"passed"},{"acceptanceIds":["A4"],"name":"A4 功能交集处理","note":"本轮无直接重复功能；en.json 中上游 `quota.pace` 与 fork 专属 `quota.balanceUsedUp` 在同一 quota 对象内并存（5269/5283 行）；rebase 未出现未覆盖的直接重叠，无需替换既有实现。","result":"passed"},{"acceptanceIds":["A5"],"name":"A5 更新器域零命中","note":"grep 'tauri_plugin_updater|plugin_updater|tauri-plugin-updater' 于 src-tauri/src/commands/settings.rs、src/lib/api/settings.ts、src-tauri/src/tray.rs、src/tray-panel/TrayPanel.tsx：零命中；commands/settings.rs 仅保留白名单桩 check_app_update_available（返回当前版本号，不联网）。","result":"passed"},{"acceptanceIds":["A6"],"name":"A6 stream_check 不可达","note":"`grep stream_check|streamCheck src-tauri/src/lib.rs src-tauri/src/commands/mod.rs`：无命令注册；命中仅 database/schema.rs 与 backup 的孤儿表、测试与说明注释；services/stream_check.rs 为未接线孤儿文件。","result":"passed"},{"acceptanceIds":["A7"],"name":"A7 locale 终态","note":"`pnpm exec vitest run tests/config/localeParity.test.ts`：45 tests passed；FORK_ONLY_LOCALE_KEYS 按 v4.0.52 en.json 重算恰为 400 条（与 en.json 叶键差集完全一致，含 quota.balanceUsedUp），FORK_REMOVED 5 条；8 个 locale JSON object_pairs_hook 查重 dup=0。已把文件头注/§4.24/spec 中的 399 修正为 400（4de219604）。","reason":"最终树 4de219604 复跑 localeParity + 集合重算","result":"passed"},{"acceptanceIds":["A8"],"name":"A8 数据库与设置字段","note":"SCHEMA_VERSION = 31（src-tauri/src/database/mod.rs:58）未升级；workbuddy_edition/workbuddy_ai_config_dir 在 src-tauri/src/workbuddy_config.rs 与 settings.rs:759 落地；fork website_url_2（schema.rs:64/490）与 visible_sidebar_panels（settings.rs:721）保持。","result":"passed"},{"acceptanceIds":["A9"],"name":"A9 托盘契约与上游文案","note":"src-tauri/src/tray.rs:3567 `set_show_menu_on_left_click(false)`；tray_left_click_never_opens_the_menu 测试在 tray/tests.rs:22，cargo test 全量通过；tray_panel.rs pace_* 与 formatTrayPaceHint 落地，TrayPanel.tsx 保留无 updater 下载按钮。","result":"passed"},{"acceptanceIds":["A10"],"name":"A10 供应商卡片","note":"ProviderCard.tsx:802 额度列宽包含 `--w-quota-pace`；同文件模型徽章 extractModelBadgeForProvider、ModelQuickSwitchDialog、websiteUrl2、连通性入口均保留。","result":"passed"},{"acceptanceIds":["A11"],"name":"A11 版本与 Cargo 物料","note":"package.json/tauri.conf.json/Cargo.toml/Cargo.lock 版本均 4.0.52-1；Cargo.toml repository=https://github.com/tunecc/cc-switch、含 `codegen-units = 1`、无 tauri-plugin-updater；`cargo check --locked --all-targets` 通过，lock 已按 fork 依赖图剪枝一致。","result":"passed"},{"acceptanceIds":["A12"],"name":"pnpm install --frozen-lockfile","note":"目录 .worktrees/sync-upstream-v452（2026-12-10 19:36 轮次，代码树此后仅 docs/注释变更）；Lockfile is up to date, resolution step is skipped；Done in 556ms。","result":"passed"},{"acceptanceIds":["A12","A7"],"name":"pnpm typecheck","note":"tsc --noEmit 无错误；在最终树（4de219604，含 locale 计数修正）复跑一次仍通过。","reason":"最终树 4de219604 重跑（locale 计数注释修正后）","result":"passed"},{"acceptanceIds":["A12","A7"],"name":"pnpm format:check","note":"prettier --check src/tests：All matched files use Prettier code style!；最终树复跑通过。","reason":"最终树 4de219604 重跑","result":"passed"},{"acceptanceIds":["A12"],"name":"pnpm knip","note":"knip 无死代码/死依赖报告，退出码 0。","result":"passed"},{"acceptanceIds":["A12","A2","A9","A10"],"name":"pnpm test:unit（vitest --maxWorkers=2 --minWorkers=1）","note":"Test Files 392 passed (392)，Tests 5452 passed (5452)，Duration 214.94s；未排除任何文件，既有 picomatch 环境风险本轮未触发。","result":"passed"},{"acceptanceIds":["A12"],"name":"cargo fmt --check","note":"src-tauri 下无格式差异。","result":"passed"},{"acceptanceIds":["A12","A11"],"name":"cargo check --locked --all-targets","note":"Finished dev profile in 1m 04s，无错误。","result":"passed"},{"acceptanceIds":["A12"],"name":"cargo clippy --locked --all-targets -- -D warnings","note":"Finished dev profile in 1m 04s，零警告（-D warnings 生效）。","result":"passed"},{"acceptanceIds":["A12","A9"],"name":"cargo test --locked --all-targets -- --test-threads=4","note":"test result: ok. 5636 passed; 0 failed; 14 ignored；附属 bin 247 passed; 0 failed；含 tray_left_click_never_opens_the_menu。","result":"passed"},{"acceptanceIds":["A13"],"name":"scripts/fidelity-v452.py 落地保真","note":"python3 -I scripts/fidelity-v452.py（四 ref v4.0.52/v4.0.51/pre-sync-v452/HEAD）：方向 A TOTAL 9 行全部归因（Cargo.toml codegen-units 3、四主 locale 尾逗号各 1、TrayPanel.tsx cn( 残差 2）；方向 B TOTAL 4 行（版本流转 4.0.51-1→4.0.52-1），无未归因残余。","reason":"最终树 4de219604 复跑（A=9/B=4 未变）","result":"passed"},{"acceptanceIds":["A14"],"name":"A14 fork 文档更新","note":"docs/HOW_TO_REBASE_UPSTREAM.md 新增 §4.24（v4.0.51–v4.0.52 叠加要点）并修正 locale 计数 400；README.md 新增第 19 节并更新版本号说明；与终态一致。","result":"passed"},{"acceptanceIds":["A15"],"name":"A15 未推送、未打 tag","note":"`git ls-remote origin refs/heads/main` = 03d86bca8（与同步前一致）；refs/tags/v4.0.52-1 本地不存在、远端未创建；本 change 的 push/tag 留待接受并归档后按 A15 执行。","result":"passed"}],"response":{"kind":"final-result","result":{"acceptance":[{"id":"A1","reason":"merge-base = 74136b06f（v4.0.52^{}）；replay-map.tsv 253 行：239 identical / 13 different / 1 dropped，14 条非 identical 均有 attribution；pre-sync-v452 = 03d86bca8。","result":"passed"},{"id":"A2","reason":"IS_FORK_BUILD、白名单/过滤器、DevPanel、connectivity（lib.rs:1880-1881 注册 connectivity_test_provider_models/connectivity_probe_provider）、ModelQuickSwitch、websiteUrl2、VisibleSidebarPanels、跨应用导入、右键移动与顶部插入均在；vitest 5452 + cargo 5636 用例通过。","result":"passed"},{"id":"A3","reason":"上游提交 be22dca0b/0c1f4d334/20e027f00/c2825a3cb/aa7a42f5a 均为 HEAD 祖先；claudePlan Ultra/Max、QuotaPace、WorkBuddyEdition、fableModel（deeplink/provider.rs:715/785）、Gemini 停服文案、notDetected、usedUp 均实测存在。","result":"passed"},{"id":"A4","reason":"brief/§4.24 记录本轮无直接重复；en.json 中上游 quota.pace 与 fork 专属 quota.balanceUsedUp 并存；rebase 未出现未覆盖的直接重叠，无需取得用户替换决定。","result":"passed"},{"id":"A5","reason":"commands/settings.rs、lib/api/settings.ts、tray.rs、TrayPanel.tsx 中 updater 插件/依赖/命令符号零命中；仅保留白名单桩 check_app_update_available。","result":"passed"},{"id":"A6","reason":"lib.rs 与 commands/mod.rs 无 stream_check 注册；命中仅为孤儿表 schema/backup、测试与说明注释，services/stream_check.rs 未接线。","result":"passed"},{"id":"A7","reason":"最终树复跑 localeParity：45 tests passed；FORK_ONLY_LOCALE_KEYS 400 条与 en.json − v4.0.52 en.json 差集完全一致（含 quota.balanceUsedUp），FORK_REMOVED 5 条；8 个 locale JSON dup=0；文档/头注计数已修正为 400（4de219604）。","result":"passed"},{"id":"A8","reason":"SCHEMA_VERSION = 31 未升级；workbuddy_edition/workbuddy_ai_config_dir 在 workbuddy_config.rs/settings.rs 落地；website_url_2（schema.rs:64/490）与 visible_sidebar_panels（settings.rs:721）保持。","result":"passed"},{"id":"A9","reason":"tray.rs:3567 set_show_menu_on_left_click(false)；tray_left_click_never_opens_the_menu 测试存在且 cargo test 全量通过；tray_panel.rs pace_* 与 formatTrayPaceHint 落地，面板无 updater 下载按钮。","result":"passed"},{"id":"A10","reason":"ProviderCard.tsx:802 额度列宽含 --w-quota-pace；模型徽章、ModelQuickSwitch、双官网链接、连通性入口均保留。","result":"passed"},{"id":"A11","reason":"package.json/tauri.conf.json/Cargo.toml/Cargo.lock 版本均 4.0.52-1；repository=tunecc、codegen-units=1、无 tauri-plugin-updater；cargo check --locked --all-targets 通过。","result":"passed"},{"id":"A12","reason":"9 项检查全部 passed：install/typecheck/format:check/knip/vitest（392 files, 5452 tests）/cargo fmt/check/clippy/test（5636 + 247 passed, 0 failed, 14 ignored）；最终树重跑 typecheck/format/localeParity 仍通过。","result":"passed"},{"id":"A13","reason":"最终树复跑 scripts/fidelity-v452.py：方向 A TOTAL 9 行（Cargo.toml 3、四 locale 尾逗号各 1、TrayPanel 2）全部归因；方向 B TOTAL 4 行版本流转；无非预期残余。","result":"passed"},{"id":"A14","reason":"README.md 新增第 19 节、HOW_TO_REBASE_UPSTREAM.md 新增 §4.24 并修正 locale 计数 400，与终态一致。","result":"passed"},{"id":"A15","reason":"git ls-remote origin main = 03d86bca8（同步前值）；refs/tags/v4.0.52-1 未创建；本阶段未 push、未打 tag，交付留待归档后按 A15 执行。","result":"passed"}],"attempt":1,"iteration":1,"requestReview":{"reason":"原始请求要求继续同步上游并保留 fork 修改，若上游新增同功能需先分析取舍。已确认本轮无直接重复：deeplink fableModel 与 fork Fable 表单互补，WorkBuddy 版本逻辑与 updater 域无交集，额度进度线与 fork 托盘/卡片并存；实现与用户已批准的 Shape（锁定已发布 tag v4.0.52，不含 tag 后 5 个未发布提交）一致。","result":"aligned"},"risks":["原 Builder 会话中断后由接手会话按 recover-result 补录；全量 vitest/cargo 套件在 docs-only 收尾提交前执行，最终树仅重跑 typecheck/format/localeParity/fidelity（应用代码未变）。","comet-state.yaml 在验收过程中由 Runtime 更新，属流程状态文件，不是实现改动。"],"summary":"全部 15 项验收通过：v4.0.52 同步基线与 253 条重放映射完整，fork 魔改与上游 v4.0.51–v4.0.52 能力均落地，功能交集无直接重复，updater/stream_check 边界与 schema 不变，locale 集合经 400 条精确复核，全量前端/后端检查与四 ref 保真通过，文档一致且尚未推送/打 tag。","verdict":"pass"}},"verifierExecutionRef":"a4720d4e-f503-4af5-a99f-459b4c3c7a12"}}},"proposalHash":"6f93c91190fa868a3285dd754c019b9731b0fae3181586d05e2a696460fbed78","choices":["approved","rejected","reverify"],"results":{},"decision":{"id":"3b745f225a704190231ea986f95df7b33422bf76425829bc4160db9466b9ef90","choice":"approved","proposalHash":"6f93c91190fa868a3285dd754c019b9731b0fae3181586d05e2a696460fbed78","reason":"Project authorizes automatic Archive (native.archive_confirmation: automatic)."}}],"ready":[],"joins":{},"outputs":{},"children":[],"lineage":[]},"sourceRevision":15,"sourceHash":"9c92223a6e9422ef7ad6788eaee4c43fe95a217663336691276208181ca32438","pool":{"version":3,"values":[{"choice":"approved","proposal":{"input":{"artifactRootRef":"docs","name":"sync-upstream-v452","task":"继续同步上游更新，保留我们自己的修改。如果我们做的功能上游有增加了，我们你就询问一下，分析一下，看一下保留上游的还是我们自己的更好。（本次目标：上游已发布 tag v4.0.52；沿用历次口径，只锁已发布 tag，不纳入未发布提交）"},"outputs":{"shape.prepare":{"acceptance":[{"id":"A1","source":"brief.md","text":"A1: 同步基线与重放完整：候选分支与 `v4.0.52^{}` 的 merge-base 为 `74136b06f`；253 个 fork 提交按原顺序重放，判空丢弃逐个登记，patch-id 差异逐条归因于 `replay-map.tsv`。"},{"id":"A2","source":"brief.md","text":"A2: fork 魔改保留：`IS_FORK_BUILD`、白名单/过滤器、DevPanel、connectivity 前后端与命令注册、模型徽章/快捷切换、`websiteUrl2` 全链路、`VisibleSidebarPanels`、托盘左键契约、跨应用导入、右键菜单与顶部插入均存在且回归检查通过。"},{"id":"A3","source":"brief.md","text":"A3: 上游 v4.0.51–v4.0.52 能力落地：额度进度线、WorkBuddy 双版本、Claude 套餐名与定价、deeplink `fableModel`、Codex/Copilot/代理修复、Gemini 停服说明、Command Code 余额、「未检测到」、用量筛选排序、Ghostty、Antigravity 技能复制、agy 死锁修复均在上游实现位置落地。"},{"id":"A4","source":"brief.md","text":"A4: 功能交集处理正确：本轮已确认无直接重复；rebase 中出现未覆盖的直接重叠时，未取得用户决定前不得替换。"},{"id":"A5","source":"brief.md","text":"A5: 更新器域保持 fork 现状：不复活 updater 插件/依赖/命令/托盘菜单项/面板下载按钮；`commands/settings.rs`、`lib/api/settings.ts`、`tray.rs`、`TrayPanel.tsx` 中 updater 相关符号零命中。"},{"id":"A6","source":"brief.md","text":"A6: `stream_check` 保持不可达。"},{"id":"A7","source":"brief.md","text":"A7: 本地化：上游 locale 增改落地，fork 专属键不丢、键序保持，`forkOnlyLocaleKeys.ts` 按 v4.0.52 重新生成，各 locale 作用域查重 dup=0。"},{"id":"A8","source":"brief.md","text":"A8: 数据库与设置：保持当前 `SCHEMA_VERSION`；新增 `workbuddy_edition`、`workbuddy_ai_config_dir` 落地；fork `website_url_2`、`visible_sidebar_panels` 等持久化字段不变。"},{"id":"A9","source":"brief.md","text":"A9: 托盘：fork `set_show_menu_on_left_click(false)` 与四分支保持，`tray_left_click_never_opens_the_menu` 通过；上游 pace 与 Gemini 停服文案落地。"},{"id":"A10","source":"brief.md","text":"A10: 供应商卡片：额度列宽包含 `--w-quota-pace`，fork 卡片新增内容（徽标、快捷切换、连通性入口、双官网链接）保持。"},{"id":"A11","source":"brief.md","text":"A11: CI 与物料：`Cargo.toml` 保持 tunecc repository、`codegen-units=1`、无 updater；先无锁 `cargo check --all-targets` 剪枝 lock，再 `--locked` 确认；四处版本均为 `4.0.52-1`。"},{"id":"A12","source":"brief.md","text":"A12: 全量检查通过：`pnpm install --frozen-lockfile`、`pnpm typecheck`、`pnpm format:check`、`pnpm knip`、`pnpm test:unit`、`cargo fmt --check`、`cargo check --locked --all-targets`、`cargo clippy --locked --all-targets -- -D warnings`、`cargo test --locked --all-targets`；重负载串行，vitest 限 2 forks、Rust 测试限 4 threads；共享 node_modules 缺 picomatch 导致的 `ciWorkflow.test.ts` 环境失败按既有口径排除并列为风险。"},{"id":"A13","source":"brief.md","text":"A13: 落地保真：运行 `scripts/fidelity-v452.py`，上游侧与 fork 侧缺失逐行归因，无非预期残余。"},{"id":"A14","source":"brief.md","text":"A14: 更新 `docs/HOW_TO_REBASE_UPSTREAM.md` §4 与 README fork 差别清单，与本轮终态一致。"},{"id":"A15","source":"brief.md","text":"A15: Build/Verify 不推送、不打 tag；接受并归档后，在 worktree 内执行 `git push --force-with-lease=refs/heads/main:<远端旧sha> origin HEAD:refs/heads/main`，创建并推送 annotated tag `v4.0.52-1`，不创建 PR、不使用 `--force`；交付后核对远端 main/tag 并同步主工作区。"}],"children":null,"specChanges":[]}}}},{"acceptance":[{"id":"A1","source":"brief.md","text":"A1: 同步基线与重放完整：候选分支与 `v4.0.52^{}` 的 merge-base 为 `74136b06f`；253 个 fork 提交按原顺序重放，判空丢弃逐个登记，patch-id 差异逐条归因于 `replay-map.tsv`。"},{"id":"A2","source":"brief.md","text":"A2: fork 魔改保留：`IS_FORK_BUILD`、白名单/过滤器、DevPanel、connectivity 前后端与命令注册、模型徽章/快捷切换、`websiteUrl2` 全链路、`VisibleSidebarPanels`、托盘左键契约、跨应用导入、右键菜单与顶部插入均存在且回归检查通过。"},{"id":"A3","source":"brief.md","text":"A3: 上游 v4.0.51–v4.0.52 能力落地：额度进度线、WorkBuddy 双版本、Claude 套餐名与定价、deeplink `fableModel`、Codex/Copilot/代理修复、Gemini 停服说明、Command Code 余额、「未检测到」、用量筛选排序、Ghostty、Antigravity 技能复制、agy 死锁修复均在上游实现位置落地。"},{"id":"A4","source":"brief.md","text":"A4: 功能交集处理正确：本轮已确认无直接重复；rebase 中出现未覆盖的直接重叠时，未取得用户决定前不得替换。"},{"id":"A5","source":"brief.md","text":"A5: 更新器域保持 fork 现状：不复活 updater 插件/依赖/命令/托盘菜单项/面板下载按钮；`commands/settings.rs`、`lib/api/settings.ts`、`tray.rs`、`TrayPanel.tsx` 中 updater 相关符号零命中。"},{"id":"A6","source":"brief.md","text":"A6: `stream_check` 保持不可达。"},{"id":"A7","source":"brief.md","text":"A7: 本地化：上游 locale 增改落地，fork 专属键不丢、键序保持，`forkOnlyLocaleKeys.ts` 按 v4.0.52 重新生成，各 locale 作用域查重 dup=0。"},{"id":"A8","source":"brief.md","text":"A8: 数据库与设置：保持当前 `SCHEMA_VERSION`；新增 `workbuddy_edition`、`workbuddy_ai_config_dir` 落地；fork `website_url_2`、`visible_sidebar_panels` 等持久化字段不变。"},{"id":"A9","source":"brief.md","text":"A9: 托盘：fork `set_show_menu_on_left_click(false)` 与四分支保持，`tray_left_click_never_opens_the_menu` 通过；上游 pace 与 Gemini 停服文案落地。"},{"id":"A10","source":"brief.md","text":"A10: 供应商卡片：额度列宽包含 `--w-quota-pace`，fork 卡片新增内容（徽标、快捷切换、连通性入口、双官网链接）保持。"},{"id":"A11","source":"brief.md","text":"A11: CI 与物料：`Cargo.toml` 保持 tunecc repository、`codegen-units=1`、无 updater；先无锁 `cargo check --all-targets` 剪枝 lock，再 `--locked` 确认；四处版本均为 `4.0.52-1`。"},{"id":"A12","source":"brief.md","text":"A12: 全量检查通过：`pnpm install --frozen-lockfile`、`pnpm typecheck`、`pnpm format:check`、`pnpm knip`、`pnpm test:unit`、`cargo fmt --check`、`cargo check --locked --all-targets`、`cargo clippy --locked --all-targets -- -D warnings`、`cargo test --locked --all-targets`；重负载串行，vitest 限 2 forks、Rust 测试限 4 threads；共享 node_modules 缺 picomatch 导致的 `ciWorkflow.test.ts` 环境失败按既有口径排除并列为风险。"},{"id":"A13","source":"brief.md","text":"A13: 落地保真：运行 `scripts/fidelity-v452.py`，上游侧与 fork 侧缺失逐行归因，无非预期残余。"},{"id":"A14","source":"brief.md","text":"A14: 更新 `docs/HOW_TO_REBASE_UPSTREAM.md` §4 与 README fork 差别清单，与本轮终态一致。"},{"id":"A15","source":"brief.md","text":"A15: Build/Verify 不推送、不打 tag；接受并归档后，在 worktree 内执行 `git push --force-with-lease=refs/heads/main:<远端旧sha> origin HEAD:refs/heads/main`，创建并推送 annotated tag `v4.0.52-1`，不创建 PR、不使用 `--force`；交付后核对远端 main/tag 并同步主工作区。"}],"children":null,"specChanges":[]},{"acceptanceReview":[{"evidence":["merge-base 74136b06f；replay-map.tsv 253 行 239/13/1"],"id":"A1","note":"重放映射完整","status":"implemented-with-evidence"},{"evidence":["grep 各 fork 标识与全量测试通过"],"id":"A2","note":"fork 魔改保留","status":"implemented-with-evidence"},{"evidence":["上游提交祖先链 + 代码/文案实测"],"id":"A3","note":"上游能力落地","status":"implemented-with-evidence"},{"evidence":["en.json quota.pace + balanceUsedUp 并存"],"id":"A4","note":"无直接重复","status":"implemented-with-evidence"},{"evidence":["四文件 updater 符号零命中"],"id":"A5","note":"更新器域不变","status":"implemented-with-evidence"},{"evidence":["lib.rs/commands 无 stream_check 注册"],"id":"A6","note":"不可达","status":"implemented-with-evidence"},{"evidence":["localeParity 45 passed；fork-only 400 与差集一致；dup=0"],"id":"A7","note":"计数已修正为 400","status":"implemented-with-evidence"},{"evidence":["SCHEMA_VERSION 31；workbuddy/website_url_2/visible_sidebar_panels"],"id":"A8","note":"schema 未升级","status":"implemented-with-evidence"},{"evidence":["tray.rs:3567 + tray 测试 + pace 文案"],"id":"A9","note":"左键契约保持","status":"implemented-with-evidence"},{"evidence":["ProviderCard.tsx:802 --w-quota-pace + fork 卡片内容"],"id":"A10","note":"卡片叠加正确","status":"implemented-with-evidence"},{"evidence":["四处版本 4.0.52-1；repository tunecc；codegen-units=1；无 updater"],"id":"A11","note":"物料正确","status":"implemented-with-evidence"},{"evidence":["9 项命令全通过：install/typecheck/format/knip/vitest 5452/cargo fmt/check/clippy/test 5636"],"id":"A12","note":"全量检查通过","status":"implemented-with-evidence"},{"evidence":["fidelity-v452.py 方向 A=9、B=4 全归因"],"id":"A13","note":"无非预期残余","status":"implemented-with-evidence"},{"evidence":["README §19、HOW §4.24 与终态一致"],"id":"A14","note":"文档已更新","status":"implemented-with-evidence"},{"evidence":["远端 main 未变、无 v4.0.52-1 tag"],"id":"A15","note":"Build/Verify 未推送","status":"implemented-with-evidence"}],"addressedAcceptanceIds":["A1","A2","A3","A4","A5","A6","A7","A8","A9","A10","A11","A12","A13","A14","A15"],"checks":[{"acceptanceIds":["A1"],"name":"A1 同步基线与重放映射","note":"目录 .worktrees/sync-upstream-v452；`git merge-base HEAD v4.0.52^{}` = 74136b06f997d59f3f5847bb4529596e30b52ba9，`pre-sync-v452` = 03d86bca8，`git rev-list --count v4.0.51..pre-sync-v452` = 253；replay-map.tsv 253 行：239 identical / 13 different / 1 dropped（#251 merge 7a2b3bdf3，父含 v4.0.51^{}）；14 处非 identical 均在表内逐条归因。","result":"passed"},{"acceptanceIds":["A2"],"name":"A2 fork 魔改保留","note":"目录同上；grep 实测：IS_FORK_BUILD 7 文件、forkOfficialAllowlist/filterForkPresets 11、DevPanel 3、connectivity 前后端 21、ModelQuickSwitch 2、websiteUrl2 19、VisibleSidebarPanels 6、跨应用导入 ProviderImportEntry/useProviderImportApply、右键 ProviderList moveProviderToTopQuick/onMoveTop/onMoveBottom、新增插入顶部 mutations.ts、托盘左键契约测试 1；全量测试回归通过。","result":"passed"},{"acceptanceIds":["A3"],"name":"A3 上游 v4.0.51–v4.0.52 能力落地","note":"上游提交均已在 HEAD 祖先链：be22dca0b（Claude Ultra/Max）、0c1f4d334（Command Code 空余额）、20e027f00（Ghostty）、c2825a3cb（Antigravity 技能复制）、aa7a42f5a（agy 死锁）；代码实测 src/lib/claudePlan.ts 输出 Ultra/Max、QuotaPaceBadge/quotaPace 8 文件、WorkBuddyEdition 30 文件、fableModel/FABLE_MODEL 25 文件、quota.pace/pace_ 50 文件、Gemini 个人账号停服文案、usedUp 余额文案、UsageDashboard 使用 useAppDisplayOrder。","result":"passed"},{"acceptanceIds":["A4"],"name":"A4 功能交集处理","note":"本轮无直接重复功能；en.json 中上游 `quota.pace` 与 fork 专属 `quota.balanceUsedUp` 在同一 quota 对象内并存（5269/5283 行）；rebase 未出现未覆盖的直接重叠，无需替换既有实现。","result":"passed"},{"acceptanceIds":["A5"],"name":"A5 更新器域零命中","note":"grep 'tauri_plugin_updater|plugin_updater|tauri-plugin-updater' 于 src-tauri/src/commands/settings.rs、src/lib/api/settings.ts、src-tauri/src/tray.rs、src/tray-panel/TrayPanel.tsx：零命中；commands/settings.rs 仅保留白名单桩 check_app_update_available（返回当前版本号，不联网）。","result":"passed"},{"acceptanceIds":["A6"],"name":"A6 stream_check 不可达","note":"`grep stream_check|streamCheck src-tauri/src/lib.rs src-tauri/src/commands/mod.rs`：无命令注册；命中仅 database/schema.rs 与 backup 的孤儿表、测试与说明注释；services/stream_check.rs 为未接线孤儿文件。","result":"passed"},{"acceptanceIds":["A7"],"name":"A7 locale 终态","note":"`pnpm exec vitest run tests/config/localeParity.test.ts`：45 tests passed；FORK_ONLY_LOCALE_KEYS 按 v4.0.52 en.json 重算恰为 400 条（与 en.json 叶键差集完全一致，含 quota.balanceUsedUp），FORK_REMOVED 5 条；8 个 locale JSON object_pairs_hook 查重 dup=0。已把文件头注/§4.24/spec 中的 399 修正为 400（4de219604）。","result":"passed"},{"acceptanceIds":["A8"],"name":"A8 数据库与设置字段","note":"SCHEMA_VERSION = 31（src-tauri/src/database/mod.rs:58）未升级；workbuddy_edition/workbuddy_ai_config_dir 在 src-tauri/src/workbuddy_config.rs 与 settings.rs:759 落地；fork website_url_2（schema.rs:64/490）与 visible_sidebar_panels（settings.rs:721）保持。","result":"passed"},{"acceptanceIds":["A9"],"name":"A9 托盘契约与上游文案","note":"src-tauri/src/tray.rs:3567 `set_show_menu_on_left_click(false)`；tray_left_click_never_opens_the_menu 测试在 tray/tests.rs:22，cargo test 全量通过；tray_panel.rs pace_* 与 formatTrayPaceHint 落地，TrayPanel.tsx 保留无 updater 下载按钮。","result":"passed"},{"acceptanceIds":["A10"],"name":"A10 供应商卡片","note":"ProviderCard.tsx:802 额度列宽包含 `--w-quota-pace`；同文件模型徽章 extractModelBadgeForProvider、ModelQuickSwitchDialog、websiteUrl2、连通性入口均保留。","result":"passed"},{"acceptanceIds":["A11"],"name":"A11 版本与 Cargo 物料","note":"package.json/tauri.conf.json/Cargo.toml/Cargo.lock 版本均 4.0.52-1；Cargo.toml repository=https://github.com/tunecc/cc-switch、含 `codegen-units = 1`、无 tauri-plugin-updater；`cargo check --locked --all-targets` 通过，lock 已按 fork 依赖图剪枝一致。","result":"passed"},{"acceptanceIds":["A12"],"name":"pnpm install --frozen-lockfile","note":"目录 .worktrees/sync-upstream-v452（2026-12-10 19:36 轮次，代码树此后仅 docs/注释变更）；Lockfile is up to date, resolution step is skipped；Done in 556ms。","result":"passed"},{"acceptanceIds":["A12","A7"],"name":"pnpm typecheck","note":"tsc --noEmit 无错误；在最终树（4de219604，含 locale 计数修正）复跑一次仍通过。","result":"passed"},{"acceptanceIds":["A12","A7"],"name":"pnpm format:check","note":"prettier --check src/tests：All matched files use Prettier code style!；最终树复跑通过。","result":"passed"},{"acceptanceIds":["A12"],"name":"pnpm knip","note":"knip 无死代码/死依赖报告，退出码 0。","result":"passed"},{"acceptanceIds":["A12","A2","A9","A10"],"name":"pnpm test:unit（vitest --maxWorkers=2 --minWorkers=1）","note":"Test Files 392 passed (392)，Tests 5452 passed (5452)，Duration 214.94s；未排除任何文件，既有 picomatch 环境风险本轮未触发。","result":"passed"},{"acceptanceIds":["A12"],"name":"cargo fmt --check","note":"src-tauri 下无格式差异。","result":"passed"},{"acceptanceIds":["A12","A11"],"name":"cargo check --locked --all-targets","note":"Finished dev profile in 1m 04s，无错误。","result":"passed"},{"acceptanceIds":["A12"],"name":"cargo clippy --locked --all-targets -- -D warnings","note":"Finished dev profile in 1m 04s，零警告（-D warnings 生效）。","result":"passed"},{"acceptanceIds":["A12","A9"],"name":"cargo test --locked --all-targets -- --test-threads=4","note":"test result: ok. 5636 passed; 0 failed; 14 ignored；附属 bin 247 passed; 0 failed；含 tray_left_click_never_opens_the_menu。","result":"passed"},{"acceptanceIds":["A13"],"name":"scripts/fidelity-v452.py 落地保真","note":"python3 -I scripts/fidelity-v452.py（四 ref v4.0.52/v4.0.51/pre-sync-v452/HEAD）：方向 A TOTAL 9 行全部归因（Cargo.toml codegen-units 3、四主 locale 尾逗号各 1、TrayPanel.tsx cn( 残差 2）；方向 B TOTAL 4 行（版本流转 4.0.51-1→4.0.52-1），无未归因残余。","result":"passed"},{"acceptanceIds":["A14"],"name":"A14 fork 文档更新","note":"docs/HOW_TO_REBASE_UPSTREAM.md 新增 §4.24（v4.0.51–v4.0.52 叠加要点）并修正 locale 计数 400；README.md 新增第 19 节并更新版本号说明；与终态一致。","result":"passed"},{"acceptanceIds":["A15"],"name":"A15 未推送、未打 tag","note":"`git ls-remote origin refs/heads/main` = 03d86bca8（与同步前一致）；refs/tags/v4.0.52-1 本地不存在、远端未创建；本 change 的 push/tag 留待接受并归档后按 A15 执行。","result":"passed"}],"knownLimits":["原 Builder 会话 b35596c0-7e36-41e5-8c43-1a8df5363803 在提交回报前被中断；本报告由接手会话 a4720d4e-f503-4af5-a99f-459b4c3c7a12 按 builderResults 的 recover-result 协议补录：核对工作区与候选提交未变、读取原会话实际检查输出，并在最终树复跑 typecheck/format:check/localeParity。","vitest 与 cargo 全量套件在收尾文档提交 fca6ef46a 之前执行；其后的差异仅 README/HOW_TO/spec/replay-map/保真脚本与 locale 计数的注释修正，不涉及应用代码。","全量 vitest 未排除 ciWorkflow.test.ts（该环境风险本轮未触发）；本轮无失败或跳过的验收项。"],"requireIndependentReview":false,"summary":"sync-upstream-v452：fork main 已完整 rebase 到上游已发布 tag v4.0.52（74136b06f），按原顺序重放 v4.0.51..pre-sync-v452 的 253 个 fork 提交（252 个完成重放，1 个 merge 提交被压平并按 replay-map 登记），上游 v4.0.51–v4.0.52 的 27 个提交/172 个文件全部落地，fork 全部魔改保留；修正 fork 专属 locale 键计数为 400；前端与后端全量检查、四 ref 落地保真复算均通过。"},{"choice":"approved","proposal":{"activation":{"report":{"attempt":1,"candidateId":"sync-upstream-v452:3","iteration":1,"reportRef":"docs/comet/changes/sync-upstream-v452/verification.md","stateVersion":6}},"input":{"artifactRootRef":"docs","name":"sync-upstream-v452","task":"继续同步上游更新，保留我们自己的修改。如果我们做的功能上游有增加了，我们你就询问一下，分析一下，看一下保留上游的还是我们自己的更好。（本次目标：上游已发布 tag v4.0.52；沿用历次口径，只锁已发布 tag，不纳入未发布提交）"},"outputs":{"verify.verifier":{"candidateId":"sync-upstream-v452:3","checks":[{"acceptanceIds":["A1"],"name":"A1 同步基线与重放映射","note":"目录 .worktrees/sync-upstream-v452；`git merge-base HEAD v4.0.52^{}` = 74136b06f997d59f3f5847bb4529596e30b52ba9，`pre-sync-v452` = 03d86bca8，`git rev-list --count v4.0.51..pre-sync-v452` = 253；replay-map.tsv 253 行：239 identical / 13 different / 1 dropped（#251 merge 7a2b3bdf3，父含 v4.0.51^{}）；14 处非 identical 均在表内逐条归因。","result":"passed"},{"acceptanceIds":["A2"],"name":"A2 fork 魔改保留","note":"目录同上；grep 实测：IS_FORK_BUILD 7 文件、forkOfficialAllowlist/filterForkPresets 11、DevPanel 3、connectivity 前后端 21、ModelQuickSwitch 2、websiteUrl2 19、VisibleSidebarPanels 6、跨应用导入 ProviderImportEntry/useProviderImportApply、右键 ProviderList moveProviderToTopQuick/onMoveTop/onMoveBottom、新增插入顶部 mutations.ts、托盘左键契约测试 1；全量测试回归通过。","result":"passed"},{"acceptanceIds":["A3"],"name":"A3 上游 v4.0.51–v4.0.52 能力落地","note":"上游提交均已在 HEAD 祖先链：be22dca0b（Claude Ultra/Max）、0c1f4d334（Command Code 空余额）、20e027f00（Ghostty）、c2825a3cb（Antigravity 技能复制）、aa7a42f5a（agy 死锁）；代码实测 src/lib/claudePlan.ts 输出 Ultra/Max、QuotaPaceBadge/quotaPace 8 文件、WorkBuddyEdition 30 文件、fableModel/FABLE_MODEL 25 文件、quota.pace/pace_ 50 文件、Gemini 个人账号停服文案、usedUp 余额文案、UsageDashboard 使用 useAppDisplayOrder。","result":"passed"},{"acceptanceIds":["A4"],"name":"A4 功能交集处理","note":"本轮无直接重复功能；en.json 中上游 `quota.pace` 与 fork 专属 `quota.balanceUsedUp` 在同一 quota 对象内并存（5269/5283 行）；rebase 未出现未覆盖的直接重叠，无需替换既有实现。","result":"passed"},{"acceptanceIds":["A5"],"name":"A5 更新器域零命中","note":"grep 'tauri_plugin_updater|plugin_updater|tauri-plugin-updater' 于 src-tauri/src/commands/settings.rs、src/lib/api/settings.ts、src-tauri/src/tray.rs、src/tray-panel/TrayPanel.tsx：零命中；commands/settings.rs 仅保留白名单桩 check_app_update_available（返回当前版本号，不联网）。","result":"passed"},{"acceptanceIds":["A6"],"name":"A6 stream_check 不可达","note":"`grep stream_check|streamCheck src-tauri/src/lib.rs src-tauri/src/commands/mod.rs`：无命令注册；命中仅 database/schema.rs 与 backup 的孤儿表、测试与说明注释；services/stream_check.rs 为未接线孤儿文件。","result":"passed"},{"acceptanceIds":["A7"],"name":"A7 locale 终态","note":"`pnpm exec vitest run tests/config/localeParity.test.ts`：45 tests passed；FORK_ONLY_LOCALE_KEYS 按 v4.0.52 en.json 重算恰为 400 条（与 en.json 叶键差集完全一致，含 quota.balanceUsedUp），FORK_REMOVED 5 条；8 个 locale JSON object_pairs_hook 查重 dup=0。已把文件头注/§4.24/spec 中的 399 修正为 400（4de219604）。","reason":"最终树 4de219604 复跑 localeParity + 集合重算","result":"passed"},{"acceptanceIds":["A8"],"name":"A8 数据库与设置字段","note":"SCHEMA_VERSION = 31（src-tauri/src/database/mod.rs:58）未升级；workbuddy_edition/workbuddy_ai_config_dir 在 src-tauri/src/workbuddy_config.rs 与 settings.rs:759 落地；fork website_url_2（schema.rs:64/490）与 visible_sidebar_panels（settings.rs:721）保持。","result":"passed"},{"acceptanceIds":["A9"],"name":"A9 托盘契约与上游文案","note":"src-tauri/src/tray.rs:3567 `set_show_menu_on_left_click(false)`；tray_left_click_never_opens_the_menu 测试在 tray/tests.rs:22，cargo test 全量通过；tray_panel.rs pace_* 与 formatTrayPaceHint 落地，TrayPanel.tsx 保留无 updater 下载按钮。","result":"passed"},{"acceptanceIds":["A10"],"name":"A10 供应商卡片","note":"ProviderCard.tsx:802 额度列宽包含 `--w-quota-pace`；同文件模型徽章 extractModelBadgeForProvider、ModelQuickSwitchDialog、websiteUrl2、连通性入口均保留。","result":"passed"},{"acceptanceIds":["A11"],"name":"A11 版本与 Cargo 物料","note":"package.json/tauri.conf.json/Cargo.toml/Cargo.lock 版本均 4.0.52-1；Cargo.toml repository=https://github.com/tunecc/cc-switch、含 `codegen-units = 1`、无 tauri-plugin-updater；`cargo check --locked --all-targets` 通过，lock 已按 fork 依赖图剪枝一致。","result":"passed"},{"acceptanceIds":["A12"],"name":"pnpm install --frozen-lockfile","note":"目录 .worktrees/sync-upstream-v452（2026-12-10 19:36 轮次，代码树此后仅 docs/注释变更）；Lockfile is up to date, resolution step is skipped；Done in 556ms。","result":"passed"},{"acceptanceIds":["A12","A7"],"name":"pnpm typecheck","note":"tsc --noEmit 无错误；在最终树（4de219604，含 locale 计数修正）复跑一次仍通过。","reason":"最终树 4de219604 重跑（locale 计数注释修正后）","result":"passed"},{"acceptanceIds":["A12","A7"],"name":"pnpm format:check","note":"prettier --check src/tests：All matched files use Prettier code style!；最终树复跑通过。","reason":"最终树 4de219604 重跑","result":"passed"},{"acceptanceIds":["A12"],"name":"pnpm knip","note":"knip 无死代码/死依赖报告，退出码 0。","result":"passed"},{"acceptanceIds":["A12","A2","A9","A10"],"name":"pnpm test:unit（vitest --maxWorkers=2 --minWorkers=1）","note":"Test Files 392 passed (392)，Tests 5452 passed (5452)，Duration 214.94s；未排除任何文件，既有 picomatch 环境风险本轮未触发。","result":"passed"},{"acceptanceIds":["A12"],"name":"cargo fmt --check","note":"src-tauri 下无格式差异。","result":"passed"},{"acceptanceIds":["A12","A11"],"name":"cargo check --locked --all-targets","note":"Finished dev profile in 1m 04s，无错误。","result":"passed"},{"acceptanceIds":["A12"],"name":"cargo clippy --locked --all-targets -- -D warnings","note":"Finished dev profile in 1m 04s，零警告（-D warnings 生效）。","result":"passed"},{"acceptanceIds":["A12","A9"],"name":"cargo test --locked --all-targets -- --test-threads=4","note":"test result: ok. 5636 passed; 0 failed; 14 ignored；附属 bin 247 passed; 0 failed；含 tray_left_click_never_opens_the_menu。","result":"passed"},{"acceptanceIds":["A13"],"name":"scripts/fidelity-v452.py 落地保真","note":"python3 -I scripts/fidelity-v452.py（四 ref v4.0.52/v4.0.51/pre-sync-v452/HEAD）：方向 A TOTAL 9 行全部归因（Cargo.toml codegen-units 3、四主 locale 尾逗号各 1、TrayPanel.tsx cn( 残差 2）；方向 B TOTAL 4 行（版本流转 4.0.51-1→4.0.52-1），无未归因残余。","reason":"最终树 4de219604 复跑（A=9/B=4 未变）","result":"passed"},{"acceptanceIds":["A14"],"name":"A14 fork 文档更新","note":"docs/HOW_TO_REBASE_UPSTREAM.md 新增 §4.24（v4.0.51–v4.0.52 叠加要点）并修正 locale 计数 400；README.md 新增第 19 节并更新版本号说明；与终态一致。","result":"passed"},{"acceptanceIds":["A15"],"name":"A15 未推送、未打 tag","note":"`git ls-remote origin refs/heads/main` = 03d86bca8（与同步前一致）；refs/tags/v4.0.52-1 本地不存在、远端未创建；本 change 的 push/tag 留待接受并归档后按 A15 执行。","result":"passed"}],"response":{"kind":"final-result","result":{"acceptance":[{"id":"A1","reason":"merge-base = 74136b06f（v4.0.52^{}）；replay-map.tsv 253 行：239 identical / 13 different / 1 dropped，14 条非 identical 均有 attribution；pre-sync-v452 = 03d86bca8。","result":"passed"},{"id":"A2","reason":"IS_FORK_BUILD、白名单/过滤器、DevPanel、connectivity（lib.rs:1880-1881 注册 connectivity_test_provider_models/connectivity_probe_provider）、ModelQuickSwitch、websiteUrl2、VisibleSidebarPanels、跨应用导入、右键移动与顶部插入均在；vitest 5452 + cargo 5636 用例通过。","result":"passed"},{"id":"A3","reason":"上游提交 be22dca0b/0c1f4d334/20e027f00/c2825a3cb/aa7a42f5a 均为 HEAD 祖先；claudePlan Ultra/Max、QuotaPace、WorkBuddyEdition、fableModel（deeplink/provider.rs:715/785）、Gemini 停服文案、notDetected、usedUp 均实测存在。","result":"passed"},{"id":"A4","reason":"brief/§4.24 记录本轮无直接重复；en.json 中上游 quota.pace 与 fork 专属 quota.balanceUsedUp 并存；rebase 未出现未覆盖的直接重叠，无需取得用户替换决定。","result":"passed"},{"id":"A5","reason":"commands/settings.rs、lib/api/settings.ts、tray.rs、TrayPanel.tsx 中 updater 插件/依赖/命令符号零命中；仅保留白名单桩 check_app_update_available。","result":"passed"},{"id":"A6","reason":"lib.rs 与 commands/mod.rs 无 stream_check 注册；命中仅为孤儿表 schema/backup、测试与说明注释，services/stream_check.rs 未接线。","result":"passed"},{"id":"A7","reason":"最终树复跑 localeParity：45 tests passed；FORK_ONLY_LOCALE_KEYS 400 条与 en.json − v4.0.52 en.json 差集完全一致（含 quota.balanceUsedUp），FORK_REMOVED 5 条；8 个 locale JSON dup=0；文档/头注计数已修正为 400（4de219604）。","result":"passed"},{"id":"A8","reason":"SCHEMA_VERSION = 31 未升级；workbuddy_edition/workbuddy_ai_config_dir 在 workbuddy_config.rs/settings.rs 落地；website_url_2（schema.rs:64/490）与 visible_sidebar_panels（settings.rs:721）保持。","result":"passed"},{"id":"A9","reason":"tray.rs:3567 set_show_menu_on_left_click(false)；tray_left_click_never_opens_the_menu 测试存在且 cargo test 全量通过；tray_panel.rs pace_* 与 formatTrayPaceHint 落地，面板无 updater 下载按钮。","result":"passed"},{"id":"A10","reason":"ProviderCard.tsx:802 额度列宽含 --w-quota-pace；模型徽章、ModelQuickSwitch、双官网链接、连通性入口均保留。","result":"passed"},{"id":"A11","reason":"package.json/tauri.conf.json/Cargo.toml/Cargo.lock 版本均 4.0.52-1；repository=tunecc、codegen-units=1、无 tauri-plugin-updater；cargo check --locked --all-targets 通过。","result":"passed"},{"id":"A12","reason":"9 项检查全部 passed：install/typecheck/format:check/knip/vitest（392 files, 5452 tests）/cargo fmt/check/clippy/test（5636 + 247 passed, 0 failed, 14 ignored）；最终树重跑 typecheck/format/localeParity 仍通过。","result":"passed"},{"id":"A13","reason":"最终树复跑 scripts/fidelity-v452.py：方向 A TOTAL 9 行（Cargo.toml 3、四 locale 尾逗号各 1、TrayPanel 2）全部归因；方向 B TOTAL 4 行版本流转；无非预期残余。","result":"passed"},{"id":"A14","reason":"README.md 新增第 19 节、HOW_TO_REBASE_UPSTREAM.md 新增 §4.24 并修正 locale 计数 400，与终态一致。","result":"passed"},{"id":"A15","reason":"git ls-remote origin main = 03d86bca8（同步前值）；refs/tags/v4.0.52-1 未创建；本阶段未 push、未打 tag，交付留待归档后按 A15 执行。","result":"passed"}],"attempt":1,"iteration":1,"requestReview":{"reason":"原始请求要求继续同步上游并保留 fork 修改，若上游新增同功能需先分析取舍。已确认本轮无直接重复：deeplink fableModel 与 fork Fable 表单互补，WorkBuddy 版本逻辑与 updater 域无交集，额度进度线与 fork 托盘/卡片并存；实现与用户已批准的 Shape（锁定已发布 tag v4.0.52，不含 tag 后 5 个未发布提交）一致。","result":"aligned"},"risks":["原 Builder 会话中断后由接手会话按 recover-result 补录；全量 vitest/cargo 套件在 docs-only 收尾提交前执行，最终树仅重跑 typecheck/format/localeParity/fidelity（应用代码未变）。","comet-state.yaml 在验收过程中由 Runtime 更新，属流程状态文件，不是实现改动。"],"summary":"全部 15 项验收通过：v4.0.52 同步基线与 253 条重放映射完整，fork 魔改与上游 v4.0.51–v4.0.52 能力均落地，功能交集无直接重复，updater/stream_check 边界与 schema 不变，locale 集合经 400 条精确复核，全量前端/后端检查与四 ref 保真通过，文档一致且尚未推送/打 tag。","verdict":"pass"}},"verifierExecutionRef":"a4720d4e-f503-4af5-a99f-459b4c3c7a12"}}}},{"candidateId":"sync-upstream-v452:3","checks":[{"acceptanceIds":["A1"],"name":"A1 同步基线与重放映射","note":"目录 .worktrees/sync-upstream-v452；`git merge-base HEAD v4.0.52^{}` = 74136b06f997d59f3f5847bb4529596e30b52ba9，`pre-sync-v452` = 03d86bca8，`git rev-list --count v4.0.51..pre-sync-v452` = 253；replay-map.tsv 253 行：239 identical / 13 different / 1 dropped（#251 merge 7a2b3bdf3，父含 v4.0.51^{}）；14 处非 identical 均在表内逐条归因。","result":"passed"},{"acceptanceIds":["A2"],"name":"A2 fork 魔改保留","note":"目录同上；grep 实测：IS_FORK_BUILD 7 文件、forkOfficialAllowlist/filterForkPresets 11、DevPanel 3、connectivity 前后端 21、ModelQuickSwitch 2、websiteUrl2 19、VisibleSidebarPanels 6、跨应用导入 ProviderImportEntry/useProviderImportApply、右键 ProviderList moveProviderToTopQuick/onMoveTop/onMoveBottom、新增插入顶部 mutations.ts、托盘左键契约测试 1；全量测试回归通过。","result":"passed"},{"acceptanceIds":["A3"],"name":"A3 上游 v4.0.51–v4.0.52 能力落地","note":"上游提交均已在 HEAD 祖先链：be22dca0b（Claude Ultra/Max）、0c1f4d334（Command Code 空余额）、20e027f00（Ghostty）、c2825a3cb（Antigravity 技能复制）、aa7a42f5a（agy 死锁）；代码实测 src/lib/claudePlan.ts 输出 Ultra/Max、QuotaPaceBadge/quotaPace 8 文件、WorkBuddyEdition 30 文件、fableModel/FABLE_MODEL 25 文件、quota.pace/pace_ 50 文件、Gemini 个人账号停服文案、usedUp 余额文案、UsageDashboard 使用 useAppDisplayOrder。","result":"passed"},{"acceptanceIds":["A4"],"name":"A4 功能交集处理","note":"本轮无直接重复功能；en.json 中上游 `quota.pace` 与 fork 专属 `quota.balanceUsedUp` 在同一 quota 对象内并存（5269/5283 行）；rebase 未出现未覆盖的直接重叠，无需替换既有实现。","result":"passed"},{"acceptanceIds":["A5"],"name":"A5 更新器域零命中","note":"grep 'tauri_plugin_updater|plugin_updater|tauri-plugin-updater' 于 src-tauri/src/commands/settings.rs、src/lib/api/settings.ts、src-tauri/src/tray.rs、src/tray-panel/TrayPanel.tsx：零命中；commands/settings.rs 仅保留白名单桩 check_app_update_available（返回当前版本号，不联网）。","result":"passed"},{"acceptanceIds":["A6"],"name":"A6 stream_check 不可达","note":"`grep stream_check|streamCheck src-tauri/src/lib.rs src-tauri/src/commands/mod.rs`：无命令注册；命中仅 database/schema.rs 与 backup 的孤儿表、测试与说明注释；services/stream_check.rs 为未接线孤儿文件。","result":"passed"},{"acceptanceIds":["A7"],"name":"A7 locale 终态","note":"`pnpm exec vitest run tests/config/localeParity.test.ts`：45 tests passed；FORK_ONLY_LOCALE_KEYS 按 v4.0.52 en.json 重算恰为 400 条（与 en.json 叶键差集完全一致，含 quota.balanceUsedUp），FORK_REMOVED 5 条；8 个 locale JSON object_pairs_hook 查重 dup=0。已把文件头注/§4.24/spec 中的 399 修正为 400（4de219604）。","reason":"最终树 4de219604 复跑 localeParity + 集合重算","result":"passed"},{"acceptanceIds":["A8"],"name":"A8 数据库与设置字段","note":"SCHEMA_VERSION = 31（src-tauri/src/database/mod.rs:58）未升级；workbuddy_edition/workbuddy_ai_config_dir 在 src-tauri/src/workbuddy_config.rs 与 settings.rs:759 落地；fork website_url_2（schema.rs:64/490）与 visible_sidebar_panels（settings.rs:721）保持。","result":"passed"},{"acceptanceIds":["A9"],"name":"A9 托盘契约与上游文案","note":"src-tauri/src/tray.rs:3567 `set_show_menu_on_left_click(false)`；tray_left_click_never_opens_the_menu 测试在 tray/tests.rs:22，cargo test 全量通过；tray_panel.rs pace_* 与 formatTrayPaceHint 落地，TrayPanel.tsx 保留无 updater 下载按钮。","result":"passed"},{"acceptanceIds":["A10"],"name":"A10 供应商卡片","note":"ProviderCard.tsx:802 额度列宽包含 `--w-quota-pace`；同文件模型徽章 extractModelBadgeForProvider、ModelQuickSwitchDialog、websiteUrl2、连通性入口均保留。","result":"passed"},{"acceptanceIds":["A11"],"name":"A11 版本与 Cargo 物料","note":"package.json/tauri.conf.json/Cargo.toml/Cargo.lock 版本均 4.0.52-1；Cargo.toml repository=https://github.com/tunecc/cc-switch、含 `codegen-units = 1`、无 tauri-plugin-updater；`cargo check --locked --all-targets` 通过，lock 已按 fork 依赖图剪枝一致。","result":"passed"},{"acceptanceIds":["A12"],"name":"pnpm install --frozen-lockfile","note":"目录 .worktrees/sync-upstream-v452（2026-12-10 19:36 轮次，代码树此后仅 docs/注释变更）；Lockfile is up to date, resolution step is skipped；Done in 556ms。","result":"passed"},{"acceptanceIds":["A12","A7"],"name":"pnpm typecheck","note":"tsc --noEmit 无错误；在最终树（4de219604，含 locale 计数修正）复跑一次仍通过。","reason":"最终树 4de219604 重跑（locale 计数注释修正后）","result":"passed"},{"acceptanceIds":["A12","A7"],"name":"pnpm format:check","note":"prettier --check src/tests：All matched files use Prettier code style!；最终树复跑通过。","reason":"最终树 4de219604 重跑","result":"passed"},{"acceptanceIds":["A12"],"name":"pnpm knip","note":"knip 无死代码/死依赖报告，退出码 0。","result":"passed"},{"acceptanceIds":["A12","A2","A9","A10"],"name":"pnpm test:unit（vitest --maxWorkers=2 --minWorkers=1）","note":"Test Files 392 passed (392)，Tests 5452 passed (5452)，Duration 214.94s；未排除任何文件，既有 picomatch 环境风险本轮未触发。","result":"passed"},{"acceptanceIds":["A12"],"name":"cargo fmt --check","note":"src-tauri 下无格式差异。","result":"passed"},{"acceptanceIds":["A12","A11"],"name":"cargo check --locked --all-targets","note":"Finished dev profile in 1m 04s，无错误。","result":"passed"},{"acceptanceIds":["A12"],"name":"cargo clippy --locked --all-targets -- -D warnings","note":"Finished dev profile in 1m 04s，零警告（-D warnings 生效）。","result":"passed"},{"acceptanceIds":["A12","A9"],"name":"cargo test --locked --all-targets -- --test-threads=4","note":"test result: ok. 5636 passed; 0 failed; 14 ignored；附属 bin 247 passed; 0 failed；含 tray_left_click_never_opens_the_menu。","result":"passed"},{"acceptanceIds":["A13"],"name":"scripts/fidelity-v452.py 落地保真","note":"python3 -I scripts/fidelity-v452.py（四 ref v4.0.52/v4.0.51/pre-sync-v452/HEAD）：方向 A TOTAL 9 行全部归因（Cargo.toml codegen-units 3、四主 locale 尾逗号各 1、TrayPanel.tsx cn( 残差 2）；方向 B TOTAL 4 行（版本流转 4.0.51-1→4.0.52-1），无未归因残余。","reason":"最终树 4de219604 复跑（A=9/B=4 未变）","result":"passed"},{"acceptanceIds":["A14"],"name":"A14 fork 文档更新","note":"docs/HOW_TO_REBASE_UPSTREAM.md 新增 §4.24（v4.0.51–v4.0.52 叠加要点）并修正 locale 计数 400；README.md 新增第 19 节并更新版本号说明；与终态一致。","result":"passed"},{"acceptanceIds":["A15"],"name":"A15 未推送、未打 tag","note":"`git ls-remote origin refs/heads/main` = 03d86bca8（与同步前一致）；refs/tags/v4.0.52-1 本地不存在、远端未创建；本 change 的 push/tag 留待接受并归档后按 A15 执行。","result":"passed"}],"response":{"kind":"final-result","result":{"acceptance":[{"id":"A1","reason":"merge-base = 74136b06f（v4.0.52^{}）；replay-map.tsv 253 行：239 identical / 13 different / 1 dropped，14 条非 identical 均有 attribution；pre-sync-v452 = 03d86bca8。","result":"passed"},{"id":"A2","reason":"IS_FORK_BUILD、白名单/过滤器、DevPanel、connectivity（lib.rs:1880-1881 注册 connectivity_test_provider_models/connectivity_probe_provider）、ModelQuickSwitch、websiteUrl2、VisibleSidebarPanels、跨应用导入、右键移动与顶部插入均在；vitest 5452 + cargo 5636 用例通过。","result":"passed"},{"id":"A3","reason":"上游提交 be22dca0b/0c1f4d334/20e027f00/c2825a3cb/aa7a42f5a 均为 HEAD 祖先；claudePlan Ultra/Max、QuotaPace、WorkBuddyEdition、fableModel（deeplink/provider.rs:715/785）、Gemini 停服文案、notDetected、usedUp 均实测存在。","result":"passed"},{"id":"A4","reason":"brief/§4.24 记录本轮无直接重复；en.json 中上游 quota.pace 与 fork 专属 quota.balanceUsedUp 并存；rebase 未出现未覆盖的直接重叠，无需取得用户替换决定。","result":"passed"},{"id":"A5","reason":"commands/settings.rs、lib/api/settings.ts、tray.rs、TrayPanel.tsx 中 updater 插件/依赖/命令符号零命中；仅保留白名单桩 check_app_update_available。","result":"passed"},{"id":"A6","reason":"lib.rs 与 commands/mod.rs 无 stream_check 注册；命中仅为孤儿表 schema/backup、测试与说明注释，services/stream_check.rs 未接线。","result":"passed"},{"id":"A7","reason":"最终树复跑 localeParity：45 tests passed；FORK_ONLY_LOCALE_KEYS 400 条与 en.json − v4.0.52 en.json 差集完全一致（含 quota.balanceUsedUp），FORK_REMOVED 5 条；8 个 locale JSON dup=0；文档/头注计数已修正为 400（4de219604）。","result":"passed"},{"id":"A8","reason":"SCHEMA_VERSION = 31 未升级；workbuddy_edition/workbuddy_ai_config_dir 在 workbuddy_config.rs/settings.rs 落地；website_url_2（schema.rs:64/490）与 visible_sidebar_panels（settings.rs:721）保持。","result":"passed"},{"id":"A9","reason":"tray.rs:3567 set_show_menu_on_left_click(false)；tray_left_click_never_opens_the_menu 测试存在且 cargo test 全量通过；tray_panel.rs pace_* 与 formatTrayPaceHint 落地，面板无 updater 下载按钮。","result":"passed"},{"id":"A10","reason":"ProviderCard.tsx:802 额度列宽含 --w-quota-pace；模型徽章、ModelQuickSwitch、双官网链接、连通性入口均保留。","result":"passed"},{"id":"A11","reason":"package.json/tauri.conf.json/Cargo.toml/Cargo.lock 版本均 4.0.52-1；repository=tunecc、codegen-units=1、无 tauri-plugin-updater；cargo check --locked --all-targets 通过。","result":"passed"},{"id":"A12","reason":"9 项检查全部 passed：install/typecheck/format:check/knip/vitest（392 files, 5452 tests）/cargo fmt/check/clippy/test（5636 + 247 passed, 0 failed, 14 ignored）；最终树重跑 typecheck/format/localeParity 仍通过。","result":"passed"},{"id":"A13","reason":"最终树复跑 scripts/fidelity-v452.py：方向 A TOTAL 9 行（Cargo.toml 3、四 locale 尾逗号各 1、TrayPanel 2）全部归因；方向 B TOTAL 4 行版本流转；无非预期残余。","result":"passed"},{"id":"A14","reason":"README.md 新增第 19 节、HOW_TO_REBASE_UPSTREAM.md 新增 §4.24 并修正 locale 计数 400，与终态一致。","result":"passed"},{"id":"A15","reason":"git ls-remote origin main = 03d86bca8（同步前值）；refs/tags/v4.0.52-1 未创建；本阶段未 push、未打 tag，交付留待归档后按 A15 执行。","result":"passed"}],"attempt":1,"iteration":1,"requestReview":{"reason":"原始请求要求继续同步上游并保留 fork 修改，若上游新增同功能需先分析取舍。已确认本轮无直接重复：deeplink fableModel 与 fork Fable 表单互补，WorkBuddy 版本逻辑与 updater 域无交集，额度进度线与 fork 托盘/卡片并存；实现与用户已批准的 Shape（锁定已发布 tag v4.0.52，不含 tag 后 5 个未发布提交）一致。","result":"aligned"},"risks":["原 Builder 会话中断后由接手会话按 recover-result 补录；全量 vitest/cargo 套件在 docs-only 收尾提交前执行，最终树仅重跑 typecheck/format/localeParity/fidelity（应用代码未变）。","comet-state.yaml 在验收过程中由 Runtime 更新，属流程状态文件，不是实现改动。"],"summary":"全部 15 项验收通过：v4.0.52 同步基线与 253 条重放映射完整，fork 魔改与上游 v4.0.51–v4.0.52 能力均落地，功能交集无直接重复，updater/stream_check 边界与 schema 不变，locale 集合经 400 条精确复核，全量前端/后端检查与四 ref 保真通过，文档一致且尚未推送/打 tag。","verdict":"pass"}},"verifierExecutionRef":"a4720d4e-f503-4af5-a99f-459b4c3c7a12"},{"archiveDirRef":"docs/comet/archive/2026-12-11-sync-upstream-v452","blockers":[],"candidateId":"sync-upstream-v452:3","capabilityPeers":[],"ready":true,"reportRef":"docs/comet/changes/sync-upstream-v452/verification.md","reportStateVersion":6,"requiresReverification":false,"specPreview":[],"stateVersion":7},{"archiveRef":"2026-12-11-sync-upstream-v452","specCount":0,"stateVersion":7,"transactionId":"5137d42d-1121-4489-88ce-116ec5f186c9"},{"sequence":2,"value":{"choice":"approved","proposal":{"input":{"artifactRootRef":"docs","name":"sync-upstream-v452","task":"继续同步上游更新，保留我们自己的修改。如果我们做的功能上游有增加了，我们你就询问一下，分析一下，看一下保留上游的还是我们自己的更好。（本次目标：上游已发布 tag v4.0.52；沿用历次口径，只锁已发布 tag，不纳入未发布提交）"},"outputs":{"shape.prepare":{"acceptance":[{"id":"A1","source":"brief.md","text":"A1: 同步基线与重放完整：候选分支与 `v4.0.52^{}` 的 merge-base 为 `74136b06f`；253 个 fork 提交按原顺序重放，判空丢弃逐个登记，patch-id 差异逐条归因于 `replay-map.tsv`。"},{"id":"A2","source":"brief.md","text":"A2: fork 魔改保留：`IS_FORK_BUILD`、白名单/过滤器、DevPanel、connectivity 前后端与命令注册、模型徽章/快捷切换、`websiteUrl2` 全链路、`VisibleSidebarPanels`、托盘左键契约、跨应用导入、右键菜单与顶部插入均存在且回归检查通过。"},{"id":"A3","source":"brief.md","text":"A3: 上游 v4.0.51–v4.0.52 能力落地：额度进度线、WorkBuddy 双版本、Claude 套餐名与定价、deeplink `fableModel`、Codex/Copilot/代理修复、Gemini 停服说明、Command Code 余额、「未检测到」、用量筛选排序、Ghostty、Antigravity 技能复制、agy 死锁修复均在上游实现位置落地。"},{"id":"A4","source":"brief.md","text":"A4: 功能交集处理正确：本轮已确认无直接重复；rebase 中出现未覆盖的直接重叠时，未取得用户决定前不得替换。"},{"id":"A5","source":"brief.md","text":"A5: 更新器域保持 fork 现状：不复活 updater 插件/依赖/命令/托盘菜单项/面板下载按钮；`commands/settings.rs`、`lib/api/settings.ts`、`tray.rs`、`TrayPanel.tsx` 中 updater 相关符号零命中。"},{"id":"A6","source":"brief.md","text":"A6: `stream_check` 保持不可达。"},{"id":"A7","source":"brief.md","text":"A7: 本地化：上游 locale 增改落地，fork 专属键不丢、键序保持，`forkOnlyLocaleKeys.ts` 按 v4.0.52 重新生成，各 locale 作用域查重 dup=0。"},{"id":"A8","source":"brief.md","text":"A8: 数据库与设置：保持当前 `SCHEMA_VERSION`；新增 `workbuddy_edition`、`workbuddy_ai_config_dir` 落地；fork `website_url_2`、`visible_sidebar_panels` 等持久化字段不变。"},{"id":"A9","source":"brief.md","text":"A9: 托盘：fork `set_show_menu_on_left_click(false)` 与四分支保持，`tray_left_click_never_opens_the_menu` 通过；上游 pace 与 Gemini 停服文案落地。"},{"id":"A10","source":"brief.md","text":"A10: 供应商卡片：额度列宽包含 `--w-quota-pace`，fork 卡片新增内容（徽标、快捷切换、连通性入口、双官网链接）保持。"},{"id":"A11","source":"brief.md","text":"A11: CI 与物料：`Cargo.toml` 保持 tunecc repository、`codegen-units=1`、无 updater；先无锁 `cargo check --all-targets` 剪枝 lock，再 `--locked` 确认；四处版本均为 `4.0.52-1`。"},{"id":"A12","source":"brief.md","text":"A12: 全量检查通过：`pnpm install --frozen-lockfile`、`pnpm typecheck`、`pnpm format:check`、`pnpm knip`、`pnpm test:unit`、`cargo fmt --check`、`cargo check --locked --all-targets`、`cargo clippy --locked --all-targets -- -D warnings`、`cargo test --locked --all-targets`；重负载串行，vitest 限 2 forks、Rust 测试限 4 threads；共享 node_modules 缺 picomatch 导致的 `ciWorkflow.test.ts` 环境失败按既有口径排除并列为风险。"},{"id":"A13","source":"brief.md","text":"A13: 落地保真：运行 `scripts/fidelity-v452.py`，上游侧与 fork 侧缺失逐行归因，无非预期残余。"},{"id":"A14","source":"brief.md","text":"A14: 更新 `docs/HOW_TO_REBASE_UPSTREAM.md` §4 与 README fork 差别清单，与本轮终态一致。"},{"id":"A15","source":"brief.md","text":"A15: Build/Verify 不推送、不打 tag；接受并归档后，在 worktree 内执行 `git push --force-with-lease=refs/heads/main:<远端旧sha> origin HEAD:refs/heads/main`，创建并推送 annotated tag `v4.0.52-1`，不创建 PR、不使用 `--force`；交付后核对远端 main/tag 并同步主工作区。"}],"children":null,"specChanges":[]}}}}},{"sequence":1,"value":{"acceptance":[{"id":"A1","source":"brief.md","text":"A1: 同步基线与重放完整：候选分支与 `v4.0.52^{}` 的 merge-base 为 `74136b06f`；253 个 fork 提交按原顺序重放，判空丢弃逐个登记，patch-id 差异逐条归因于 `replay-map.tsv`。"},{"id":"A2","source":"brief.md","text":"A2: fork 魔改保留：`IS_FORK_BUILD`、白名单/过滤器、DevPanel、connectivity 前后端与命令注册、模型徽章/快捷切换、`websiteUrl2` 全链路、`VisibleSidebarPanels`、托盘左键契约、跨应用导入、右键菜单与顶部插入均存在且回归检查通过。"},{"id":"A3","source":"brief.md","text":"A3: 上游 v4.0.51–v4.0.52 能力落地：额度进度线、WorkBuddy 双版本、Claude 套餐名与定价、deeplink `fableModel`、Codex/Copilot/代理修复、Gemini 停服说明、Command Code 余额、「未检测到」、用量筛选排序、Ghostty、Antigravity 技能复制、agy 死锁修复均在上游实现位置落地。"},{"id":"A4","source":"brief.md","text":"A4: 功能交集处理正确：本轮已确认无直接重复；rebase 中出现未覆盖的直接重叠时，未取得用户决定前不得替换。"},{"id":"A5","source":"brief.md","text":"A5: 更新器域保持 fork 现状：不复活 updater 插件/依赖/命令/托盘菜单项/面板下载按钮；`commands/settings.rs`、`lib/api/settings.ts`、`tray.rs`、`TrayPanel.tsx` 中 updater 相关符号零命中。"},{"id":"A6","source":"brief.md","text":"A6: `stream_check` 保持不可达。"},{"id":"A7","source":"brief.md","text":"A7: 本地化：上游 locale 增改落地，fork 专属键不丢、键序保持，`forkOnlyLocaleKeys.ts` 按 v4.0.52 重新生成，各 locale 作用域查重 dup=0。"},{"id":"A8","source":"brief.md","text":"A8: 数据库与设置：保持当前 `SCHEMA_VERSION`；新增 `workbuddy_edition`、`workbuddy_ai_config_dir` 落地；fork `website_url_2`、`visible_sidebar_panels` 等持久化字段不变。"},{"id":"A9","source":"brief.md","text":"A9: 托盘：fork `set_show_menu_on_left_click(false)` 与四分支保持，`tray_left_click_never_opens_the_menu` 通过；上游 pace 与 Gemini 停服文案落地。"},{"id":"A10","source":"brief.md","text":"A10: 供应商卡片：额度列宽包含 `--w-quota-pace`，fork 卡片新增内容（徽标、快捷切换、连通性入口、双官网链接）保持。"},{"id":"A11","source":"brief.md","text":"A11: CI 与物料：`Cargo.toml` 保持 tunecc repository、`codegen-units=1`、无 updater；先无锁 `cargo check --all-targets` 剪枝 lock，再 `--locked` 确认；四处版本均为 `4.0.52-1`。"},{"id":"A12","source":"brief.md","text":"A12: 全量检查通过：`pnpm install --frozen-lockfile`、`pnpm typecheck`、`pnpm format:check`、`pnpm knip`、`pnpm test:unit`、`cargo fmt --check`、`cargo check --locked --all-targets`、`cargo clippy --locked --all-targets -- -D warnings`、`cargo test --locked --all-targets`；重负载串行，vitest 限 2 forks、Rust 测试限 4 threads；共享 node_modules 缺 picomatch 导致的 `ciWorkflow.test.ts` 环境失败按既有口径排除并列为风险。"},{"id":"A13","source":"brief.md","text":"A13: 落地保真：运行 `scripts/fidelity-v452.py`，上游侧与 fork 侧缺失逐行归因，无非预期残余。"},{"id":"A14","source":"brief.md","text":"A14: 更新 `docs/HOW_TO_REBASE_UPSTREAM.md` §4 与 README fork 差别清单，与本轮终态一致。"},{"id":"A15","source":"brief.md","text":"A15: Build/Verify 不推送、不打 tag；接受并归档后，在 worktree 内执行 `git push --force-with-lease=refs/heads/main:<远端旧sha> origin HEAD:refs/heads/main`，创建并推送 annotated tag `v4.0.52-1`，不创建 PR、不使用 `--force`；交付后核对远端 main/tag 并同步主工作区。"}],"children":null,"specChanges":[]}},{"sequence":3,"value":{"acceptanceReview":[{"evidence":["merge-base 74136b06f；replay-map.tsv 253 行 239/13/1"],"id":"A1","note":"重放映射完整","status":"implemented-with-evidence"},{"evidence":["grep 各 fork 标识与全量测试通过"],"id":"A2","note":"fork 魔改保留","status":"implemented-with-evidence"},{"evidence":["上游提交祖先链 + 代码/文案实测"],"id":"A3","note":"上游能力落地","status":"implemented-with-evidence"},{"evidence":["en.json quota.pace + balanceUsedUp 并存"],"id":"A4","note":"无直接重复","status":"implemented-with-evidence"},{"evidence":["四文件 updater 符号零命中"],"id":"A5","note":"更新器域不变","status":"implemented-with-evidence"},{"evidence":["lib.rs/commands 无 stream_check 注册"],"id":"A6","note":"不可达","status":"implemented-with-evidence"},{"evidence":["localeParity 45 passed；fork-only 400 与差集一致；dup=0"],"id":"A7","note":"计数已修正为 400","status":"implemented-with-evidence"},{"evidence":["SCHEMA_VERSION 31；workbuddy/website_url_2/visible_sidebar_panels"],"id":"A8","note":"schema 未升级","status":"implemented-with-evidence"},{"evidence":["tray.rs:3567 + tray 测试 + pace 文案"],"id":"A9","note":"左键契约保持","status":"implemented-with-evidence"},{"evidence":["ProviderCard.tsx:802 --w-quota-pace + fork 卡片内容"],"id":"A10","note":"卡片叠加正确","status":"implemented-with-evidence"},{"evidence":["四处版本 4.0.52-1；repository tunecc；codegen-units=1；无 updater"],"id":"A11","note":"物料正确","status":"implemented-with-evidence"},{"evidence":["9 项命令全通过：install/typecheck/format/knip/vitest 5452/cargo fmt/check/clippy/test 5636"],"id":"A12","note":"全量检查通过","status":"implemented-with-evidence"},{"evidence":["fidelity-v452.py 方向 A=9、B=4 全归因"],"id":"A13","note":"无非预期残余","status":"implemented-with-evidence"},{"evidence":["README §19、HOW §4.24 与终态一致"],"id":"A14","note":"文档已更新","status":"implemented-with-evidence"},{"evidence":["远端 main 未变、无 v4.0.52-1 tag"],"id":"A15","note":"Build/Verify 未推送","status":"implemented-with-evidence"}],"addressedAcceptanceIds":["A1","A2","A3","A4","A5","A6","A7","A8","A9","A10","A11","A12","A13","A14","A15"],"checks":[{"acceptanceIds":["A1"],"name":"A1 同步基线与重放映射","note":"目录 .worktrees/sync-upstream-v452；`git merge-base HEAD v4.0.52^{}` = 74136b06f997d59f3f5847bb4529596e30b52ba9，`pre-sync-v452` = 03d86bca8，`git rev-list --count v4.0.51..pre-sync-v452` = 253；replay-map.tsv 253 行：239 identical / 13 different / 1 dropped（#251 merge 7a2b3bdf3，父含 v4.0.51^{}）；14 处非 identical 均在表内逐条归因。","result":"passed"},{"acceptanceIds":["A2"],"name":"A2 fork 魔改保留","note":"目录同上；grep 实测：IS_FORK_BUILD 7 文件、forkOfficialAllowlist/filterForkPresets 11、DevPanel 3、connectivity 前后端 21、ModelQuickSwitch 2、websiteUrl2 19、VisibleSidebarPanels 6、跨应用导入 ProviderImportEntry/useProviderImportApply、右键 ProviderList moveProviderToTopQuick/onMoveTop/onMoveBottom、新增插入顶部 mutations.ts、托盘左键契约测试 1；全量测试回归通过。","result":"passed"},{"acceptanceIds":["A3"],"name":"A3 上游 v4.0.51–v4.0.52 能力落地","note":"上游提交均已在 HEAD 祖先链：be22dca0b（Claude Ultra/Max）、0c1f4d334（Command Code 空余额）、20e027f00（Ghostty）、c2825a3cb（Antigravity 技能复制）、aa7a42f5a（agy 死锁）；代码实测 src/lib/claudePlan.ts 输出 Ultra/Max、QuotaPaceBadge/quotaPace 8 文件、WorkBuddyEdition 30 文件、fableModel/FABLE_MODEL 25 文件、quota.pace/pace_ 50 文件、Gemini 个人账号停服文案、usedUp 余额文案、UsageDashboard 使用 useAppDisplayOrder。","result":"passed"},{"acceptanceIds":["A4"],"name":"A4 功能交集处理","note":"本轮无直接重复功能；en.json 中上游 `quota.pace` 与 fork 专属 `quota.balanceUsedUp` 在同一 quota 对象内并存（5269/5283 行）；rebase 未出现未覆盖的直接重叠，无需替换既有实现。","result":"passed"},{"acceptanceIds":["A5"],"name":"A5 更新器域零命中","note":"grep 'tauri_plugin_updater|plugin_updater|tauri-plugin-updater' 于 src-tauri/src/commands/settings.rs、src/lib/api/settings.ts、src-tauri/src/tray.rs、src/tray-panel/TrayPanel.tsx：零命中；commands/settings.rs 仅保留白名单桩 check_app_update_available（返回当前版本号，不联网）。","result":"passed"},{"acceptanceIds":["A6"],"name":"A6 stream_check 不可达","note":"`grep stream_check|streamCheck src-tauri/src/lib.rs src-tauri/src/commands/mod.rs`：无命令注册；命中仅 database/schema.rs 与 backup 的孤儿表、测试与说明注释；services/stream_check.rs 为未接线孤儿文件。","result":"passed"},{"acceptanceIds":["A7"],"name":"A7 locale 终态","note":"`pnpm exec vitest run tests/config/localeParity.test.ts`：45 tests passed；FORK_ONLY_LOCALE_KEYS 按 v4.0.52 en.json 重算恰为 400 条（与 en.json 叶键差集完全一致，含 quota.balanceUsedUp），FORK_REMOVED 5 条；8 个 locale JSON object_pairs_hook 查重 dup=0。已把文件头注/§4.24/spec 中的 399 修正为 400（4de219604）。","result":"passed"},{"acceptanceIds":["A8"],"name":"A8 数据库与设置字段","note":"SCHEMA_VERSION = 31（src-tauri/src/database/mod.rs:58）未升级；workbuddy_edition/workbuddy_ai_config_dir 在 src-tauri/src/workbuddy_config.rs 与 settings.rs:759 落地；fork website_url_2（schema.rs:64/490）与 visible_sidebar_panels（settings.rs:721）保持。","result":"passed"},{"acceptanceIds":["A9"],"name":"A9 托盘契约与上游文案","note":"src-tauri/src/tray.rs:3567 `set_show_menu_on_left_click(false)`；tray_left_click_never_opens_the_menu 测试在 tray/tests.rs:22，cargo test 全量通过；tray_panel.rs pace_* 与 formatTrayPaceHint 落地，TrayPanel.tsx 保留无 updater 下载按钮。","result":"passed"},{"acceptanceIds":["A10"],"name":"A10 供应商卡片","note":"ProviderCard.tsx:802 额度列宽包含 `--w-quota-pace`；同文件模型徽章 extractModelBadgeForProvider、ModelQuickSwitchDialog、websiteUrl2、连通性入口均保留。","result":"passed"},{"acceptanceIds":["A11"],"name":"A11 版本与 Cargo 物料","note":"package.json/tauri.conf.json/Cargo.toml/Cargo.lock 版本均 4.0.52-1；Cargo.toml repository=https://github.com/tunecc/cc-switch、含 `codegen-units = 1`、无 tauri-plugin-updater；`cargo check --locked --all-targets` 通过，lock 已按 fork 依赖图剪枝一致。","result":"passed"},{"acceptanceIds":["A12"],"name":"pnpm install --frozen-lockfile","note":"目录 .worktrees/sync-upstream-v452（2026-12-10 19:36 轮次，代码树此后仅 docs/注释变更）；Lockfile is up to date, resolution step is skipped；Done in 556ms。","result":"passed"},{"acceptanceIds":["A12","A7"],"name":"pnpm typecheck","note":"tsc --noEmit 无错误；在最终树（4de219604，含 locale 计数修正）复跑一次仍通过。","result":"passed"},{"acceptanceIds":["A12","A7"],"name":"pnpm format:check","note":"prettier --check src/tests：All matched files use Prettier code style!；最终树复跑通过。","result":"passed"},{"acceptanceIds":["A12"],"name":"pnpm knip","note":"knip 无死代码/死依赖报告，退出码 0。","result":"passed"},{"acceptanceIds":["A12","A2","A9","A10"],"name":"pnpm test:unit（vitest --maxWorkers=2 --minWorkers=1）","note":"Test Files 392 passed (392)，Tests 5452 passed (5452)，Duration 214.94s；未排除任何文件，既有 picomatch 环境风险本轮未触发。","result":"passed"},{"acceptanceIds":["A12"],"name":"cargo fmt --check","note":"src-tauri 下无格式差异。","result":"passed"},{"acceptanceIds":["A12","A11"],"name":"cargo check --locked --all-targets","note":"Finished dev profile in 1m 04s，无错误。","result":"passed"},{"acceptanceIds":["A12"],"name":"cargo clippy --locked --all-targets -- -D warnings","note":"Finished dev profile in 1m 04s，零警告（-D warnings 生效）。","result":"passed"},{"acceptanceIds":["A12","A9"],"name":"cargo test --locked --all-targets -- --test-threads=4","note":"test result: ok. 5636 passed; 0 failed; 14 ignored；附属 bin 247 passed; 0 failed；含 tray_left_click_never_opens_the_menu。","result":"passed"},{"acceptanceIds":["A13"],"name":"scripts/fidelity-v452.py 落地保真","note":"python3 -I scripts/fidelity-v452.py（四 ref v4.0.52/v4.0.51/pre-sync-v452/HEAD）：方向 A TOTAL 9 行全部归因（Cargo.toml codegen-units 3、四主 locale 尾逗号各 1、TrayPanel.tsx cn( 残差 2）；方向 B TOTAL 4 行（版本流转 4.0.51-1→4.0.52-1），无未归因残余。","result":"passed"},{"acceptanceIds":["A14"],"name":"A14 fork 文档更新","note":"docs/HOW_TO_REBASE_UPSTREAM.md 新增 §4.24（v4.0.51–v4.0.52 叠加要点）并修正 locale 计数 400；README.md 新增第 19 节并更新版本号说明；与终态一致。","result":"passed"},{"acceptanceIds":["A15"],"name":"A15 未推送、未打 tag","note":"`git ls-remote origin refs/heads/main` = 03d86bca8（与同步前一致）；refs/tags/v4.0.52-1 本地不存在、远端未创建；本 change 的 push/tag 留待接受并归档后按 A15 执行。","result":"passed"}],"knownLimits":["原 Builder 会话 b35596c0-7e36-41e5-8c43-1a8df5363803 在提交回报前被中断；本报告由接手会话 a4720d4e-f503-4af5-a99f-459b4c3c7a12 按 builderResults 的 recover-result 协议补录：核对工作区与候选提交未变、读取原会话实际检查输出，并在最终树复跑 typecheck/format:check/localeParity。","vitest 与 cargo 全量套件在收尾文档提交 fca6ef46a 之前执行；其后的差异仅 README/HOW_TO/spec/replay-map/保真脚本与 locale 计数的注释修正，不涉及应用代码。","全量 vitest 未排除 ciWorkflow.test.ts（该环境风险本轮未触发）；本轮无失败或跳过的验收项。"],"requireIndependentReview":false,"summary":"sync-upstream-v452：fork main 已完整 rebase 到上游已发布 tag v4.0.52（74136b06f），按原顺序重放 v4.0.51..pre-sync-v452 的 253 个 fork 提交（252 个完成重放，1 个 merge 提交被压平并按 replay-map 登记），上游 v4.0.51–v4.0.52 的 27 个提交/172 个文件全部落地，fork 全部魔改保留；修正 fork 专属 locale 键计数为 400；前端与后端全量检查、四 ref 落地保真复算均通过。"}},{"sequence":5,"value":{"choice":"approved","proposal":{"activation":{"report":{"attempt":1,"candidateId":"sync-upstream-v452:3","iteration":1,"reportRef":"docs/comet/changes/sync-upstream-v452/verification.md","stateVersion":6}},"input":{"artifactRootRef":"docs","name":"sync-upstream-v452","task":"继续同步上游更新，保留我们自己的修改。如果我们做的功能上游有增加了，我们你就询问一下，分析一下，看一下保留上游的还是我们自己的更好。（本次目标：上游已发布 tag v4.0.52；沿用历次口径，只锁已发布 tag，不纳入未发布提交）"},"outputs":{"verify.verifier":{"candidateId":"sync-upstream-v452:3","checks":[{"acceptanceIds":["A1"],"name":"A1 同步基线与重放映射","note":"目录 .worktrees/sync-upstream-v452；`git merge-base HEAD v4.0.52^{}` = 74136b06f997d59f3f5847bb4529596e30b52ba9，`pre-sync-v452` = 03d86bca8，`git rev-list --count v4.0.51..pre-sync-v452` = 253；replay-map.tsv 253 行：239 identical / 13 different / 1 dropped（#251 merge 7a2b3bdf3，父含 v4.0.51^{}）；14 处非 identical 均在表内逐条归因。","result":"passed"},{"acceptanceIds":["A2"],"name":"A2 fork 魔改保留","note":"目录同上；grep 实测：IS_FORK_BUILD 7 文件、forkOfficialAllowlist/filterForkPresets 11、DevPanel 3、connectivity 前后端 21、ModelQuickSwitch 2、websiteUrl2 19、VisibleSidebarPanels 6、跨应用导入 ProviderImportEntry/useProviderImportApply、右键 ProviderList moveProviderToTopQuick/onMoveTop/onMoveBottom、新增插入顶部 mutations.ts、托盘左键契约测试 1；全量测试回归通过。","result":"passed"},{"acceptanceIds":["A3"],"name":"A3 上游 v4.0.51–v4.0.52 能力落地","note":"上游提交均已在 HEAD 祖先链：be22dca0b（Claude Ultra/Max）、0c1f4d334（Command Code 空余额）、20e027f00（Ghostty）、c2825a3cb（Antigravity 技能复制）、aa7a42f5a（agy 死锁）；代码实测 src/lib/claudePlan.ts 输出 Ultra/Max、QuotaPaceBadge/quotaPace 8 文件、WorkBuddyEdition 30 文件、fableModel/FABLE_MODEL 25 文件、quota.pace/pace_ 50 文件、Gemini 个人账号停服文案、usedUp 余额文案、UsageDashboard 使用 useAppDisplayOrder。","result":"passed"},{"acceptanceIds":["A4"],"name":"A4 功能交集处理","note":"本轮无直接重复功能；en.json 中上游 `quota.pace` 与 fork 专属 `quota.balanceUsedUp` 在同一 quota 对象内并存（5269/5283 行）；rebase 未出现未覆盖的直接重叠，无需替换既有实现。","result":"passed"},{"acceptanceIds":["A5"],"name":"A5 更新器域零命中","note":"grep 'tauri_plugin_updater|plugin_updater|tauri-plugin-updater' 于 src-tauri/src/commands/settings.rs、src/lib/api/settings.ts、src-tauri/src/tray.rs、src/tray-panel/TrayPanel.tsx：零命中；commands/settings.rs 仅保留白名单桩 check_app_update_available（返回当前版本号，不联网）。","result":"passed"},{"acceptanceIds":["A6"],"name":"A6 stream_check 不可达","note":"`grep stream_check|streamCheck src-tauri/src/lib.rs src-tauri/src/commands/mod.rs`：无命令注册；命中仅 database/schema.rs 与 backup 的孤儿表、测试与说明注释；services/stream_check.rs 为未接线孤儿文件。","result":"passed"},{"acceptanceIds":["A7"],"name":"A7 locale 终态","note":"`pnpm exec vitest run tests/config/localeParity.test.ts`：45 tests passed；FORK_ONLY_LOCALE_KEYS 按 v4.0.52 en.json 重算恰为 400 条（与 en.json 叶键差集完全一致，含 quota.balanceUsedUp），FORK_REMOVED 5 条；8 个 locale JSON object_pairs_hook 查重 dup=0。已把文件头注/§4.24/spec 中的 399 修正为 400（4de219604）。","reason":"最终树 4de219604 复跑 localeParity + 集合重算","result":"passed"},{"acceptanceIds":["A8"],"name":"A8 数据库与设置字段","note":"SCHEMA_VERSION = 31（src-tauri/src/database/mod.rs:58）未升级；workbuddy_edition/workbuddy_ai_config_dir 在 src-tauri/src/workbuddy_config.rs 与 settings.rs:759 落地；fork website_url_2（schema.rs:64/490）与 visible_sidebar_panels（settings.rs:721）保持。","result":"passed"},{"acceptanceIds":["A9"],"name":"A9 托盘契约与上游文案","note":"src-tauri/src/tray.rs:3567 `set_show_menu_on_left_click(false)`；tray_left_click_never_opens_the_menu 测试在 tray/tests.rs:22，cargo test 全量通过；tray_panel.rs pace_* 与 formatTrayPaceHint 落地，TrayPanel.tsx 保留无 updater 下载按钮。","result":"passed"},{"acceptanceIds":["A10"],"name":"A10 供应商卡片","note":"ProviderCard.tsx:802 额度列宽包含 `--w-quota-pace`；同文件模型徽章 extractModelBadgeForProvider、ModelQuickSwitchDialog、websiteUrl2、连通性入口均保留。","result":"passed"},{"acceptanceIds":["A11"],"name":"A11 版本与 Cargo 物料","note":"package.json/tauri.conf.json/Cargo.toml/Cargo.lock 版本均 4.0.52-1；Cargo.toml repository=https://github.com/tunecc/cc-switch、含 `codegen-units = 1`、无 tauri-plugin-updater；`cargo check --locked --all-targets` 通过，lock 已按 fork 依赖图剪枝一致。","result":"passed"},{"acceptanceIds":["A12"],"name":"pnpm install --frozen-lockfile","note":"目录 .worktrees/sync-upstream-v452（2026-12-10 19:36 轮次，代码树此后仅 docs/注释变更）；Lockfile is up to date, resolution step is skipped；Done in 556ms。","result":"passed"},{"acceptanceIds":["A12","A7"],"name":"pnpm typecheck","note":"tsc --noEmit 无错误；在最终树（4de219604，含 locale 计数修正）复跑一次仍通过。","reason":"最终树 4de219604 重跑（locale 计数注释修正后）","result":"passed"},{"acceptanceIds":["A12","A7"],"name":"pnpm format:check","note":"prettier --check src/tests：All matched files use Prettier code style!；最终树复跑通过。","reason":"最终树 4de219604 重跑","result":"passed"},{"acceptanceIds":["A12"],"name":"pnpm knip","note":"knip 无死代码/死依赖报告，退出码 0。","result":"passed"},{"acceptanceIds":["A12","A2","A9","A10"],"name":"pnpm test:unit（vitest --maxWorkers=2 --minWorkers=1）","note":"Test Files 392 passed (392)，Tests 5452 passed (5452)，Duration 214.94s；未排除任何文件，既有 picomatch 环境风险本轮未触发。","result":"passed"},{"acceptanceIds":["A12"],"name":"cargo fmt --check","note":"src-tauri 下无格式差异。","result":"passed"},{"acceptanceIds":["A12","A11"],"name":"cargo check --locked --all-targets","note":"Finished dev profile in 1m 04s，无错误。","result":"passed"},{"acceptanceIds":["A12"],"name":"cargo clippy --locked --all-targets -- -D warnings","note":"Finished dev profile in 1m 04s，零警告（-D warnings 生效）。","result":"passed"},{"acceptanceIds":["A12","A9"],"name":"cargo test --locked --all-targets -- --test-threads=4","note":"test result: ok. 5636 passed; 0 failed; 14 ignored；附属 bin 247 passed; 0 failed；含 tray_left_click_never_opens_the_menu。","result":"passed"},{"acceptanceIds":["A13"],"name":"scripts/fidelity-v452.py 落地保真","note":"python3 -I scripts/fidelity-v452.py（四 ref v4.0.52/v4.0.51/pre-sync-v452/HEAD）：方向 A TOTAL 9 行全部归因（Cargo.toml codegen-units 3、四主 locale 尾逗号各 1、TrayPanel.tsx cn( 残差 2）；方向 B TOTAL 4 行（版本流转 4.0.51-1→4.0.52-1），无未归因残余。","reason":"最终树 4de219604 复跑（A=9/B=4 未变）","result":"passed"},{"acceptanceIds":["A14"],"name":"A14 fork 文档更新","note":"docs/HOW_TO_REBASE_UPSTREAM.md 新增 §4.24（v4.0.51–v4.0.52 叠加要点）并修正 locale 计数 400；README.md 新增第 19 节并更新版本号说明；与终态一致。","result":"passed"},{"acceptanceIds":["A15"],"name":"A15 未推送、未打 tag","note":"`git ls-remote origin refs/heads/main` = 03d86bca8（与同步前一致）；refs/tags/v4.0.52-1 本地不存在、远端未创建；本 change 的 push/tag 留待接受并归档后按 A15 执行。","result":"passed"}],"response":{"kind":"final-result","result":{"acceptance":[{"id":"A1","reason":"merge-base = 74136b06f（v4.0.52^{}）；replay-map.tsv 253 行：239 identical / 13 different / 1 dropped，14 条非 identical 均有 attribution；pre-sync-v452 = 03d86bca8。","result":"passed"},{"id":"A2","reason":"IS_FORK_BUILD、白名单/过滤器、DevPanel、connectivity（lib.rs:1880-1881 注册 connectivity_test_provider_models/connectivity_probe_provider）、ModelQuickSwitch、websiteUrl2、VisibleSidebarPanels、跨应用导入、右键移动与顶部插入均在；vitest 5452 + cargo 5636 用例通过。","result":"passed"},{"id":"A3","reason":"上游提交 be22dca0b/0c1f4d334/20e027f00/c2825a3cb/aa7a42f5a 均为 HEAD 祖先；claudePlan Ultra/Max、QuotaPace、WorkBuddyEdition、fableModel（deeplink/provider.rs:715/785）、Gemini 停服文案、notDetected、usedUp 均实测存在。","result":"passed"},{"id":"A4","reason":"brief/§4.24 记录本轮无直接重复；en.json 中上游 quota.pace 与 fork 专属 quota.balanceUsedUp 并存；rebase 未出现未覆盖的直接重叠，无需取得用户替换决定。","result":"passed"},{"id":"A5","reason":"commands/settings.rs、lib/api/settings.ts、tray.rs、TrayPanel.tsx 中 updater 插件/依赖/命令符号零命中；仅保留白名单桩 check_app_update_available。","result":"passed"},{"id":"A6","reason":"lib.rs 与 commands/mod.rs 无 stream_check 注册；命中仅为孤儿表 schema/backup、测试与说明注释，services/stream_check.rs 未接线。","result":"passed"},{"id":"A7","reason":"最终树复跑 localeParity：45 tests passed；FORK_ONLY_LOCALE_KEYS 400 条与 en.json − v4.0.52 en.json 差集完全一致（含 quota.balanceUsedUp），FORK_REMOVED 5 条；8 个 locale JSON dup=0；文档/头注计数已修正为 400（4de219604）。","result":"passed"},{"id":"A8","reason":"SCHEMA_VERSION = 31 未升级；workbuddy_edition/workbuddy_ai_config_dir 在 workbuddy_config.rs/settings.rs 落地；website_url_2（schema.rs:64/490）与 visible_sidebar_panels（settings.rs:721）保持。","result":"passed"},{"id":"A9","reason":"tray.rs:3567 set_show_menu_on_left_click(false)；tray_left_click_never_opens_the_menu 测试存在且 cargo test 全量通过；tray_panel.rs pace_* 与 formatTrayPaceHint 落地，面板无 updater 下载按钮。","result":"passed"},{"id":"A10","reason":"ProviderCard.tsx:802 额度列宽含 --w-quota-pace；模型徽章、ModelQuickSwitch、双官网链接、连通性入口均保留。","result":"passed"},{"id":"A11","reason":"package.json/tauri.conf.json/Cargo.toml/Cargo.lock 版本均 4.0.52-1；repository=tunecc、codegen-units=1、无 tauri-plugin-updater；cargo check --locked --all-targets 通过。","result":"passed"},{"id":"A12","reason":"9 项检查全部 passed：install/typecheck/format:check/knip/vitest（392 files, 5452 tests）/cargo fmt/check/clippy/test（5636 + 247 passed, 0 failed, 14 ignored）；最终树重跑 typecheck/format/localeParity 仍通过。","result":"passed"},{"id":"A13","reason":"最终树复跑 scripts/fidelity-v452.py：方向 A TOTAL 9 行（Cargo.toml 3、四 locale 尾逗号各 1、TrayPanel 2）全部归因；方向 B TOTAL 4 行版本流转；无非预期残余。","result":"passed"},{"id":"A14","reason":"README.md 新增第 19 节、HOW_TO_REBASE_UPSTREAM.md 新增 §4.24 并修正 locale 计数 400，与终态一致。","result":"passed"},{"id":"A15","reason":"git ls-remote origin main = 03d86bca8（同步前值）；refs/tags/v4.0.52-1 未创建；本阶段未 push、未打 tag，交付留待归档后按 A15 执行。","result":"passed"}],"attempt":1,"iteration":1,"requestReview":{"reason":"原始请求要求继续同步上游并保留 fork 修改，若上游新增同功能需先分析取舍。已确认本轮无直接重复：deeplink fableModel 与 fork Fable 表单互补，WorkBuddy 版本逻辑与 updater 域无交集，额度进度线与 fork 托盘/卡片并存；实现与用户已批准的 Shape（锁定已发布 tag v4.0.52，不含 tag 后 5 个未发布提交）一致。","result":"aligned"},"risks":["原 Builder 会话中断后由接手会话按 recover-result 补录；全量 vitest/cargo 套件在 docs-only 收尾提交前执行，最终树仅重跑 typecheck/format/localeParity/fidelity（应用代码未变）。","comet-state.yaml 在验收过程中由 Runtime 更新，属流程状态文件，不是实现改动。"],"summary":"全部 15 项验收通过：v4.0.52 同步基线与 253 条重放映射完整，fork 魔改与上游 v4.0.51–v4.0.52 能力均落地，功能交集无直接重复，updater/stream_check 边界与 schema 不变，locale 集合经 400 条精确复核，全量前端/后端检查与四 ref 保真通过，文档一致且尚未推送/打 tag。","verdict":"pass"}},"verifierExecutionRef":"a4720d4e-f503-4af5-a99f-459b4c3c7a12"}}}}},{"sequence":4,"value":{"candidateId":"sync-upstream-v452:3","checks":[{"acceptanceIds":["A1"],"name":"A1 同步基线与重放映射","note":"目录 .worktrees/sync-upstream-v452；`git merge-base HEAD v4.0.52^{}` = 74136b06f997d59f3f5847bb4529596e30b52ba9，`pre-sync-v452` = 03d86bca8，`git rev-list --count v4.0.51..pre-sync-v452` = 253；replay-map.tsv 253 行：239 identical / 13 different / 1 dropped（#251 merge 7a2b3bdf3，父含 v4.0.51^{}）；14 处非 identical 均在表内逐条归因。","result":"passed"},{"acceptanceIds":["A2"],"name":"A2 fork 魔改保留","note":"目录同上；grep 实测：IS_FORK_BUILD 7 文件、forkOfficialAllowlist/filterForkPresets 11、DevPanel 3、connectivity 前后端 21、ModelQuickSwitch 2、websiteUrl2 19、VisibleSidebarPanels 6、跨应用导入 ProviderImportEntry/useProviderImportApply、右键 ProviderList moveProviderToTopQuick/onMoveTop/onMoveBottom、新增插入顶部 mutations.ts、托盘左键契约测试 1；全量测试回归通过。","result":"passed"},{"acceptanceIds":["A3"],"name":"A3 上游 v4.0.51–v4.0.52 能力落地","note":"上游提交均已在 HEAD 祖先链：be22dca0b（Claude Ultra/Max）、0c1f4d334（Command Code 空余额）、20e027f00（Ghostty）、c2825a3cb（Antigravity 技能复制）、aa7a42f5a（agy 死锁）；代码实测 src/lib/claudePlan.ts 输出 Ultra/Max、QuotaPaceBadge/quotaPace 8 文件、WorkBuddyEdition 30 文件、fableModel/FABLE_MODEL 25 文件、quota.pace/pace_ 50 文件、Gemini 个人账号停服文案、usedUp 余额文案、UsageDashboard 使用 useAppDisplayOrder。","result":"passed"},{"acceptanceIds":["A4"],"name":"A4 功能交集处理","note":"本轮无直接重复功能；en.json 中上游 `quota.pace` 与 fork 专属 `quota.balanceUsedUp` 在同一 quota 对象内并存（5269/5283 行）；rebase 未出现未覆盖的直接重叠，无需替换既有实现。","result":"passed"},{"acceptanceIds":["A5"],"name":"A5 更新器域零命中","note":"grep 'tauri_plugin_updater|plugin_updater|tauri-plugin-updater' 于 src-tauri/src/commands/settings.rs、src/lib/api/settings.ts、src-tauri/src/tray.rs、src/tray-panel/TrayPanel.tsx：零命中；commands/settings.rs 仅保留白名单桩 check_app_update_available（返回当前版本号，不联网）。","result":"passed"},{"acceptanceIds":["A6"],"name":"A6 stream_check 不可达","note":"`grep stream_check|streamCheck src-tauri/src/lib.rs src-tauri/src/commands/mod.rs`：无命令注册；命中仅 database/schema.rs 与 backup 的孤儿表、测试与说明注释；services/stream_check.rs 为未接线孤儿文件。","result":"passed"},{"acceptanceIds":["A7"],"name":"A7 locale 终态","note":"`pnpm exec vitest run tests/config/localeParity.test.ts`：45 tests passed；FORK_ONLY_LOCALE_KEYS 按 v4.0.52 en.json 重算恰为 400 条（与 en.json 叶键差集完全一致，含 quota.balanceUsedUp），FORK_REMOVED 5 条；8 个 locale JSON object_pairs_hook 查重 dup=0。已把文件头注/§4.24/spec 中的 399 修正为 400（4de219604）。","reason":"最终树 4de219604 复跑 localeParity + 集合重算","result":"passed"},{"acceptanceIds":["A8"],"name":"A8 数据库与设置字段","note":"SCHEMA_VERSION = 31（src-tauri/src/database/mod.rs:58）未升级；workbuddy_edition/workbuddy_ai_config_dir 在 src-tauri/src/workbuddy_config.rs 与 settings.rs:759 落地；fork website_url_2（schema.rs:64/490）与 visible_sidebar_panels（settings.rs:721）保持。","result":"passed"},{"acceptanceIds":["A9"],"name":"A9 托盘契约与上游文案","note":"src-tauri/src/tray.rs:3567 `set_show_menu_on_left_click(false)`；tray_left_click_never_opens_the_menu 测试在 tray/tests.rs:22，cargo test 全量通过；tray_panel.rs pace_* 与 formatTrayPaceHint 落地，TrayPanel.tsx 保留无 updater 下载按钮。","result":"passed"},{"acceptanceIds":["A10"],"name":"A10 供应商卡片","note":"ProviderCard.tsx:802 额度列宽包含 `--w-quota-pace`；同文件模型徽章 extractModelBadgeForProvider、ModelQuickSwitchDialog、websiteUrl2、连通性入口均保留。","result":"passed"},{"acceptanceIds":["A11"],"name":"A11 版本与 Cargo 物料","note":"package.json/tauri.conf.json/Cargo.toml/Cargo.lock 版本均 4.0.52-1；Cargo.toml repository=https://github.com/tunecc/cc-switch、含 `codegen-units = 1`、无 tauri-plugin-updater；`cargo check --locked --all-targets` 通过，lock 已按 fork 依赖图剪枝一致。","result":"passed"},{"acceptanceIds":["A12"],"name":"pnpm install --frozen-lockfile","note":"目录 .worktrees/sync-upstream-v452（2026-12-10 19:36 轮次，代码树此后仅 docs/注释变更）；Lockfile is up to date, resolution step is skipped；Done in 556ms。","result":"passed"},{"acceptanceIds":["A12","A7"],"name":"pnpm typecheck","note":"tsc --noEmit 无错误；在最终树（4de219604，含 locale 计数修正）复跑一次仍通过。","reason":"最终树 4de219604 重跑（locale 计数注释修正后）","result":"passed"},{"acceptanceIds":["A12","A7"],"name":"pnpm format:check","note":"prettier --check src/tests：All matched files use Prettier code style!；最终树复跑通过。","reason":"最终树 4de219604 重跑","result":"passed"},{"acceptanceIds":["A12"],"name":"pnpm knip","note":"knip 无死代码/死依赖报告，退出码 0。","result":"passed"},{"acceptanceIds":["A12","A2","A9","A10"],"name":"pnpm test:unit（vitest --maxWorkers=2 --minWorkers=1）","note":"Test Files 392 passed (392)，Tests 5452 passed (5452)，Duration 214.94s；未排除任何文件，既有 picomatch 环境风险本轮未触发。","result":"passed"},{"acceptanceIds":["A12"],"name":"cargo fmt --check","note":"src-tauri 下无格式差异。","result":"passed"},{"acceptanceIds":["A12","A11"],"name":"cargo check --locked --all-targets","note":"Finished dev profile in 1m 04s，无错误。","result":"passed"},{"acceptanceIds":["A12"],"name":"cargo clippy --locked --all-targets -- -D warnings","note":"Finished dev profile in 1m 04s，零警告（-D warnings 生效）。","result":"passed"},{"acceptanceIds":["A12","A9"],"name":"cargo test --locked --all-targets -- --test-threads=4","note":"test result: ok. 5636 passed; 0 failed; 14 ignored；附属 bin 247 passed; 0 failed；含 tray_left_click_never_opens_the_menu。","result":"passed"},{"acceptanceIds":["A13"],"name":"scripts/fidelity-v452.py 落地保真","note":"python3 -I scripts/fidelity-v452.py（四 ref v4.0.52/v4.0.51/pre-sync-v452/HEAD）：方向 A TOTAL 9 行全部归因（Cargo.toml codegen-units 3、四主 locale 尾逗号各 1、TrayPanel.tsx cn( 残差 2）；方向 B TOTAL 4 行（版本流转 4.0.51-1→4.0.52-1），无未归因残余。","reason":"最终树 4de219604 复跑（A=9/B=4 未变）","result":"passed"},{"acceptanceIds":["A14"],"name":"A14 fork 文档更新","note":"docs/HOW_TO_REBASE_UPSTREAM.md 新增 §4.24（v4.0.51–v4.0.52 叠加要点）并修正 locale 计数 400；README.md 新增第 19 节并更新版本号说明；与终态一致。","result":"passed"},{"acceptanceIds":["A15"],"name":"A15 未推送、未打 tag","note":"`git ls-remote origin refs/heads/main` = 03d86bca8（与同步前一致）；refs/tags/v4.0.52-1 本地不存在、远端未创建；本 change 的 push/tag 留待接受并归档后按 A15 执行。","result":"passed"}],"response":{"kind":"final-result","result":{"acceptance":[{"id":"A1","reason":"merge-base = 74136b06f（v4.0.52^{}）；replay-map.tsv 253 行：239 identical / 13 different / 1 dropped，14 条非 identical 均有 attribution；pre-sync-v452 = 03d86bca8。","result":"passed"},{"id":"A2","reason":"IS_FORK_BUILD、白名单/过滤器、DevPanel、connectivity（lib.rs:1880-1881 注册 connectivity_test_provider_models/connectivity_probe_provider）、ModelQuickSwitch、websiteUrl2、VisibleSidebarPanels、跨应用导入、右键移动与顶部插入均在；vitest 5452 + cargo 5636 用例通过。","result":"passed"},{"id":"A3","reason":"上游提交 be22dca0b/0c1f4d334/20e027f00/c2825a3cb/aa7a42f5a 均为 HEAD 祖先；claudePlan Ultra/Max、QuotaPace、WorkBuddyEdition、fableModel（deeplink/provider.rs:715/785）、Gemini 停服文案、notDetected、usedUp 均实测存在。","result":"passed"},{"id":"A4","reason":"brief/§4.24 记录本轮无直接重复；en.json 中上游 quota.pace 与 fork 专属 quota.balanceUsedUp 并存；rebase 未出现未覆盖的直接重叠，无需取得用户替换决定。","result":"passed"},{"id":"A5","reason":"commands/settings.rs、lib/api/settings.ts、tray.rs、TrayPanel.tsx 中 updater 插件/依赖/命令符号零命中；仅保留白名单桩 check_app_update_available。","result":"passed"},{"id":"A6","reason":"lib.rs 与 commands/mod.rs 无 stream_check 注册；命中仅为孤儿表 schema/backup、测试与说明注释，services/stream_check.rs 未接线。","result":"passed"},{"id":"A7","reason":"最终树复跑 localeParity：45 tests passed；FORK_ONLY_LOCALE_KEYS 400 条与 en.json − v4.0.52 en.json 差集完全一致（含 quota.balanceUsedUp），FORK_REMOVED 5 条；8 个 locale JSON dup=0；文档/头注计数已修正为 400（4de219604）。","result":"passed"},{"id":"A8","reason":"SCHEMA_VERSION = 31 未升级；workbuddy_edition/workbuddy_ai_config_dir 在 workbuddy_config.rs/settings.rs 落地；website_url_2（schema.rs:64/490）与 visible_sidebar_panels（settings.rs:721）保持。","result":"passed"},{"id":"A9","reason":"tray.rs:3567 set_show_menu_on_left_click(false)；tray_left_click_never_opens_the_menu 测试存在且 cargo test 全量通过；tray_panel.rs pace_* 与 formatTrayPaceHint 落地，面板无 updater 下载按钮。","result":"passed"},{"id":"A10","reason":"ProviderCard.tsx:802 额度列宽含 --w-quota-pace；模型徽章、ModelQuickSwitch、双官网链接、连通性入口均保留。","result":"passed"},{"id":"A11","reason":"package.json/tauri.conf.json/Cargo.toml/Cargo.lock 版本均 4.0.52-1；repository=tunecc、codegen-units=1、无 tauri-plugin-updater；cargo check --locked --all-targets 通过。","result":"passed"},{"id":"A12","reason":"9 项检查全部 passed：install/typecheck/format:check/knip/vitest（392 files, 5452 tests）/cargo fmt/check/clippy/test（5636 + 247 passed, 0 failed, 14 ignored）；最终树重跑 typecheck/format/localeParity 仍通过。","result":"passed"},{"id":"A13","reason":"最终树复跑 scripts/fidelity-v452.py：方向 A TOTAL 9 行（Cargo.toml 3、四 locale 尾逗号各 1、TrayPanel 2）全部归因；方向 B TOTAL 4 行版本流转；无非预期残余。","result":"passed"},{"id":"A14","reason":"README.md 新增第 19 节、HOW_TO_REBASE_UPSTREAM.md 新增 §4.24 并修正 locale 计数 400，与终态一致。","result":"passed"},{"id":"A15","reason":"git ls-remote origin main = 03d86bca8（同步前值）；refs/tags/v4.0.52-1 未创建；本阶段未 push、未打 tag，交付留待归档后按 A15 执行。","result":"passed"}],"attempt":1,"iteration":1,"requestReview":{"reason":"原始请求要求继续同步上游并保留 fork 修改，若上游新增同功能需先分析取舍。已确认本轮无直接重复：deeplink fableModel 与 fork Fable 表单互补，WorkBuddy 版本逻辑与 updater 域无交集，额度进度线与 fork 托盘/卡片并存；实现与用户已批准的 Shape（锁定已发布 tag v4.0.52，不含 tag 后 5 个未发布提交）一致。","result":"aligned"},"risks":["原 Builder 会话中断后由接手会话按 recover-result 补录；全量 vitest/cargo 套件在 docs-only 收尾提交前执行，最终树仅重跑 typecheck/format/localeParity/fidelity（应用代码未变）。","comet-state.yaml 在验收过程中由 Runtime 更新，属流程状态文件，不是实现改动。"],"summary":"全部 15 项验收通过：v4.0.52 同步基线与 253 条重放映射完整，fork 魔改与上游 v4.0.51–v4.0.52 能力均落地，功能交集无直接重复，updater/stream_check 边界与 schema 不变，locale 集合经 400 条精确复核，全量前端/后端检查与四 ref 保真通过，文档一致且尚未推送/打 tag。","verdict":"pass"}},"verifierExecutionRef":"a4720d4e-f503-4af5-a99f-459b4c3c7a12"}},{"sequence":6,"value":{"archiveDirRef":"docs/comet/archive/2026-12-11-sync-upstream-v452","blockers":[],"candidateId":"sync-upstream-v452:3","capabilityPeers":[],"ready":true,"reportRef":"docs/comet/changes/sync-upstream-v452/verification.md","reportStateVersion":6,"requiresReverification":false,"specPreview":[],"stateVersion":7}},{"sequence":7,"value":{"archiveRef":"2026-12-11-sync-upstream-v452","specCount":0,"stateVersion":7,"transactionId":"5137d42d-1121-4489-88ce-116ec5f186c9"}},{"sequence":8,"value":{"archiveRef":"2026-12-11-sync-upstream-v452","change":"sync-upstream-v452","runId":"sync-upstream-v452","specs":[],"stateVersion":8,"transactionId":"5137d42d-1121-4489-88ce-116ec5f186c9"}}],"nodes":[{"key":"shape.prepare","value":1,"left":null,"right":null,"height":1},{"key":"shape.confirm","value":0,"left":null,"right":0,"height":2},{"key":"build.builder","value":2,"left":null,"right":null,"height":1},{"key":"shape.confirm","value":0,"left":2,"right":0,"height":2},{"key":"shape.prepare","value":1,"left":null,"right":null,"height":1},{"key":"verify.verifier","value":4,"left":null,"right":null,"height":1},{"key":"verify.confirm","value":3,"left":4,"right":5,"height":2},{"key":"shape.confirm","value":0,"left":2,"right":6,"height":3},{"key":"archive.prepare","value":5,"left":null,"right":null,"height":1},{"key":"build.builder","value":2,"left":8,"right":null,"height":2},{"key":"shape.confirm","value":0,"left":9,"right":6,"height":3},{"key":"archive.execute","value":6,"left":null,"right":null,"height":1},{"key":"build.builder","value":2,"left":null,"right":null,"height":1},{"key":"archive.prepare","value":5,"left":11,"right":12,"height":2},{"key":"shape.confirm","value":0,"left":13,"right":6,"height":3},{"key":"shape.prepare","value":8,"left":null,"right":null,"height":1},{"key":"shape.confirm","value":7,"left":null,"right":15,"height":2},{"key":"build.builder","value":9,"left":null,"right":null,"height":1},{"key":"shape.confirm","value":7,"left":17,"right":15,"height":2},{"key":"shape.prepare","value":8,"left":null,"right":null,"height":1},{"key":"verify.verifier","value":11,"left":null,"right":null,"height":1},{"key":"verify.confirm","value":10,"left":19,"right":20,"height":2},{"key":"shape.confirm","value":7,"left":17,"right":21,"height":3},{"key":"archive.prepare","value":12,"left":null,"right":null,"height":1},{"key":"build.builder","value":9,"left":23,"right":null,"height":2},{"key":"shape.confirm","value":7,"left":24,"right":21,"height":3},{"key":"archive.execute","value":13,"left":null,"right":null,"height":1},{"key":"build.builder","value":9,"left":null,"right":null,"height":1},{"key":"archive.prepare","value":12,"left":26,"right":27,"height":2},{"key":"shape.confirm","value":7,"left":28,"right":21,"height":3},{"key":"archive.finalize","value":14,"left":null,"right":null,"height":1},{"key":"archive.execute","value":13,"left":null,"right":30,"height":2},{"key":"archive.prepare","value":12,"left":31,"right":27,"height":3},{"key":"shape.confirm","value":7,"left":32,"right":21,"height":4},{"key":"shape.prepare","value":8,"left":null,"right":null,"height":1},{"key":"build.builder","value":9,"left":null,"right":null,"height":1},{"key":"verify.verifier","value":11,"left":null,"right":null,"height":1},{"key":"shape.prepare","value":8,"left":null,"right":36,"height":2},{"key":"shape.confirm","value":7,"left":35,"right":37,"height":3}],"maps":[null,1,3,7,10,14,16,18,22,25,29,33,34,38],"bindings":[{"path":["actions","0","input","outputs"],"map":0},{"path":["actions","1","input","outputs"],"map":1},{"path":["actions","2","input","outputs"],"map":2},{"path":["actions","3","input","outputs"],"map":3},{"path":["actions","4","input","outputs"],"map":4},{"path":["actions","5","input","outputs"],"map":5},{"path":["actionContexts","sync-upstream-v452:1","results"],"map":0},{"path":["actionContexts","sync-upstream-v452:3","results"],"map":6},{"path":["actionContexts","sync-upstream-v452:4","results"],"map":7},{"path":["actionContexts","sync-upstream-v452:6","results"],"map":8},{"path":["actionContexts","sync-upstream-v452:7","results"],"map":9},{"path":["actionContexts","sync-upstream-v452:8","results"],"map":10},{"path":["outputs"],"map":11},{"path":["waits","0","results"],"map":12},{"path":["waits","1","results"],"map":13}]},"storageHash":"77ab3a4c7b04653dffc1cb018a3debdb992dcbb24e0f863d68ca6507a2983742"}
