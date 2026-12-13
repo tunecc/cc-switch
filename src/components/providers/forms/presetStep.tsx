@@ -15,6 +15,11 @@ export interface PresetStepState {
   registerSelector: () => () => void;
   /** 点击官方登录预设时直接跳转到授权中心对应分区 */
   openAuthCenter?: (target: AuthCenterTarget) => void;
+  /**
+   * 打开后由预设选择器自动点选的预设 id（页头「添加供应商」左键传 `custom`）：选择器
+   * 挂上后照点选处理，等于用户在选择页点了一下；之后回到选择页不再自动选
+   */
+  autoPick?: string;
 }
 
 export const PresetStepContext = createContext<PresetStepState | null>(null);

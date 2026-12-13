@@ -89,7 +89,7 @@
     },
     "add": {
       "title": "添加供应商",
-      "body": "点这里新增供应商。常见服务商都准备好了预设，选中后只需填入 API Key；也支持自定义请求地址与模型。"
+      "body": "左键点这里直接添加自定义供应商；右键点击可以从全部预设中选择，常见服务商选中后只需填入 API Key。"
     },
     "modes": {
       "title": "连接模式：直连、路由与聚合",
@@ -297,6 +297,7 @@
     "configJson": "配置 JSON",
     "configJsonHint": "请填写完整的 Claude Code 配置",
     "addProvider": "添加供应商",
+    "addProviderTip": "左键：自定义供应商 · 右键：选择预设",
     "sortUpdated": "排序已更新",
     "usageSaved": "用量查询配置已保存",
     "usageSaveFailed": "用量查询配置保存失败",

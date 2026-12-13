@@ -7,6 +7,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type MouseEvent as ReactMouseEvent,
 } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "@/lib/toast";
@@ -126,6 +127,7 @@ import { WhatsNewNotice } from "@/components/WhatsNewDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { HoverTip } from "@/components/ui/hover-tip";
+import type { AddProviderEntry } from "@/components/providers/AddProviderDialog";
 import { HelpTip } from "@/components/ui/help-tip";
 import { PageTabs } from "@/components/ui/page-tabs";
 import {
@@ -266,6 +268,8 @@ function App() {
   );
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [hasOpenedAdd, setHasOpenedAdd] = useState(false);
+  // 这次打开添加面板的进入方式：custom 直接进自定义表单，presets 停在预设选择页
+  const [addEntry, setAddEntry] = useState<AddProviderEntry>("custom");
   const [authScrollTarget, setAuthScrollTarget] =
     useState<AuthCenterTarget | null>(null);
   useEffect(() => {
@@ -450,9 +454,20 @@ function App() {
   // 换了应用、新面板还没报上来时为 undefined：表单按应用实际生效的模式
   const currentModeView =
     providerModeView?.app === activeApp ? providerModeView.view : undefined;
-  const openAddProvider = (modeView: AppMode | undefined) => {
+  const openAddProvider = (
+    modeView: AppMode | undefined,
+    entry: AddProviderEntry = "custom",
+  ) => {
     setFormModeView(modeView);
+    setAddEntry(entry);
     setIsAddOpen(true);
+  };
+  // 「添加供应商」右键：进预设选择页，不弹系统右键菜单
+  const openAddProviderPresets = (
+    event: ReactMouseEvent<HTMLButtonElement>,
+  ) => {
+    event.preventDefault();
+    openAddProvider(currentModeView, "presets");
   };
   const currentAppUsesProxy = modeAppId !== null;
   const isCurrentAppTakeoverActive = modeAppId
@@ -1694,15 +1709,18 @@ function App() {
             </Button>
           )}
           {currentView === "providers" && (
-            <Button
-              variant="solid"
-              size="regular"
-              data-tour="add-provider"
-              onClick={() => openAddProvider(currentModeView)}
-            >
-              <Plus className="h-4 w-4" />
-              {t("provider.addProvider")}
-            </Button>
+            <HoverTip content={t("provider.addProviderTip")}>
+              <Button
+                variant="solid"
+                size="regular"
+                data-tour="add-provider"
+                onClick={() => openAddProvider(currentModeView)}
+                onContextMenu={openAddProviderPresets}
+              >
+                <Plus className="h-4 w-4" />
+                {t("provider.addProvider")}
+              </Button>
+            </HoverTip>
           )}
           {currentView === "hermesMemory" && (
             <Suspense fallback={null}>
@@ -1771,6 +1789,7 @@ function App() {
         ? setTerminalProvider
         : undefined,
     onCreate: () => openAddProvider(currentModeView),
+    onCreateContextMenu: openAddProviderPresets,
     searchOpen: providerSearchOpen,
     onSearchOpenChange: setProviderSearchOpen,
   };
@@ -2124,6 +2143,7 @@ function App() {
             appId={activeApp}
             onSubmit={addProvider}
             modeView={formModeView}
+            entry={addEntry}
             onOpenAuthCenter={handleOpenAuthCenter}
           />
         )}

@@ -24,24 +24,18 @@
 - 新增 `dev:fork` 脚本：通过 `CCS_DEV_PANEL=1` + `CC_SWITCH_TEST_HOME=~/.cc-switch-fork-dev` 隔离出一个独立的开发预览环境，**不干扰本机正在使用的正式版 CC Switch**。
 - DevPanel 开发面板与 Fork 角标仅在 `dev:fork` 模式下显示（`DEV_PANEL_ENABLED`），正式 build 恒为关闭。
 
-### 2. 预设供应商精简
+### 2. 添加供应商：左键直达自定义，右键选预设
 
-仅保留各 app 的官方预设与本机推理预设，其余第三方预设全部移除；没有官方预设的 app（CodeBuddy CLI / ZCode / Mcode）只支持自定义添加，官方登录卡单独渲染、不参与目录过滤。
+所有应用一致（页头按钮、列表为空时的按钮都按鼠标键分流；托盘菜单的「添加供应商」等同左键）：
 
-| App                                              | 保留的预设                                              |
-| ------------------------------------------------ | ------------------------------------------------------- |
-| Claude / Claude Desktop                          | 各自官方 + OpenAI API、Ollama、LM Studio、llama.cpp、vLLM |
-| Codex                                            | OpenAI Official + OpenAI API、Ollama、LM Studio、llama.cpp、vLLM |
-| Gemini / Antigravity                             | Google Official                                         |
-| Grok Build                                       | Grok Official                                           |
-| Kimi                                             | Kimi、Kimi Global、Kimi For Coding、Kimi For Coding Global |
-| OpenCode                                         | Ollama、llama.cpp、vLLM                                 |
-| OpenClaw                                         | LM Studio、llama.cpp、vLLM                              |
-| Hermes                                           | Ollama、LM Studio、llama.cpp、vLLM                      |
-| Pi / omp / dsh / copilot / workbuddy             | Ollama、LM Studio、vLLM                                 |
-| CodeBuddy CLI / ZCode / Mcode                    | 无预设，仅自定义                                        |
+| 操作                              | 结果                                                                        |
+| --------------------------------- | --------------------------------------------------------------------------- |
+| 左键单击                          | 跳过预设选择页，直接进入自定义供应商表单（等同在选择页点了一下「自定义配置」） |
+| 右键单击                          | 与上游一致：停在预设选择页，列出该应用的全部上游预设；不弹出系统右键菜单     |
+| 表单里的「更换」/「返回选择预设」 | 回到同一份完整的预设选择页                                                  |
 
-由 `forkOfficialAllowlist` + `forkPresetFilter` 实现，仅在 fork 构建下生效。CodeBuddy CLI 只保留官方登录卡，上游目录里的 DeepSeek / Xiaomi MiMo / LongCat 三个第三方厂商预设在 fork 构建下不显示；ZCode 为上游 v4.0.44 新增应用，其预设全部是第三方厂商，fork 按既有政策使用空白名单，只支持自定义添加。
+- 预设列表与上游完全一致：fork 原先的预设白名单（`forkOfficialAllowlist` / `forkPresetFilter`，只留官方与本机推理预设）已删除，第三方预设全部恢复可选；预设 id 仍按上游原始数组的下标编号，`hidden` 预设照旧不显示。
+- 按钮带悬停提示「左键：自定义供应商 · 右键：选择预设」（仅 en / zh，其余语种回退英文）；新手引导第「添加供应商」一步的说明同步改写（8 个语种）。
 
 ### 3. Claude 表单调整
 
@@ -146,7 +140,7 @@
 
 本轮同步把上游 `v4.0.43..v4.0.45` 的 91 个提交完整落地，fork 的 234 个提交按原顺序重放；以下是与 fork 现状直接相关的终态：
 
-- **ZCode 新应用**：上游 v4.0.44 新增第 18 个受管应用（`~/.zcode/v2/provider_config.json`、MCP、Prompts、会话、用量、深链接、GLM Coding Plan 额度）。fork 在所有穷尽匹配处补齐 AppId/AppType；预设按上文空白名单只留自定义，不显示上游第三方预设。
+- **ZCode 新应用**：上游 v4.0.44 新增第 18 个受管应用（`~/.zcode/v2/provider_config.json`、MCP、Prompts、会话、用量、深链接、GLM Coding Plan 额度）。fork 在所有穷尽匹配处补齐 AppId/AppType；预设与上游一致，全部可选（见第 2 节）。
 - **Antigravity（agy）改造**：上游改为添加账号走 `agy` 终端登录、额度只读 `agy /usage`、桌面登录令牌同步、第三方卡写 Enterprise Gateway 并支持模型列表；fork 不恢复上游已删除的 OAuth / 直连额度链路。agy 仍不进入 fork 的模型徽章与快捷切换。
 - **托盘边界**：上游 agy 托盘卡片、Copilot 额度、面板高度等修复落地；fork 的托盘左键切换、`panel_visible` 与四分支契约保持不变。
 - **Claude Desktop 完整 URL**：见第 3 节，按上游接纳。
@@ -158,7 +152,7 @@
 
 本轮同步把上游 `v4.0.45..v4.0.47` 的 71 个提交完整落地，fork 的 240 个提交按原顺序重放；以下是与 fork 现状直接相关的终态：
 
-- **Antigravity 路由与模型选项**：agy 接入路由、故障转移和聚合模式，模型行支持显示名、上下文/输出上限、思考等级、图片输入与自定义请求头；fork 保留既有预设过滤，且 agy 仍不进入模型徽章/快捷切换。
+- **Antigravity 路由与模型选项**：agy 接入路由、故障转移和聚合模式，模型行支持显示名、上下文/输出上限、思考等级、图片输入与自定义请求头；agy 仍不进入 fork 的模型徽章/快捷切换。
 - **Codex 每模型 Fast/Lite**：按上游替换卡片级 Fast 开关；与 fork 的模型快捷切换和 Claude 1M 控制互不覆盖。
 - **云同步加密**：WebDAV/S3 支持本机 AES-256-GCM 加密与密钥不匹配保护；不改变 fork 本地数据库迁移。
 - **用量、Skills 与托盘**：热力图原地详情/范围选择、CodeBuddy IDE 用量、Skills 三页签、托盘紧凑额度与应用顺序均按上游落地；fork 托盘左键四分支与 `panel_visible` 保持不变。
@@ -169,7 +163,7 @@
 
 本轮同步把上游 `v4.0.47..v4.0.49` 的 83 个提交完整落地，fork 的 242 个提交按原顺序重放；以下是与 fork 现状直接相关的终态：
 
-- **Qoder CLI（第 19 个应用）**：国际版与国内版同一应用管理；供应商写入所选版本的 `settings.json`，官方账号卡走授权中心。fork 按新应用政策 `forkOfficialAllowlist.qoder = []`，只支持自定义添加。
+- **Qoder CLI（第 19 个应用）**：国际版与国内版同一应用管理；供应商写入所选版本的 `settings.json`，官方账号卡走授权中心。预设与上游一致，全部可选（见第 2 节）。
 - **引导教程与欢迎流程**：`OnboardingTour` 分步教程替换欢迎框，老用户更新后看一次；fork 的侧栏面板显隐不影响教程锚点。
 - **托盘列出全部应用**：托盘应用行跟随应用页可见性与顺序，累加式应用子菜单可直接添加；fork 左键切换契约（`set_show_menu_on_left_click(false)`、四分支）叠加保留。
 - **Codex 思考开关字段选择器**：fork 的 `thinkingParam` 数据字段补上了上游 UI（thinking / enable_thinking / reasoning_split / 不发送）；fork 预设默认值不变。
@@ -183,9 +177,9 @@
 
 本轮同步把上游 `v4.0.49..v4.0.50` 的 23 个提交完整落地，fork 的 245 个提交按原顺序重放；以下是与 fork 现状直接相关的终态：
 
-- **Antigravity 思考等级**：直连第三方供应商也支持 Gemini 4 的 low/medium/high，xhigh 仅 genai 协议 Hydrogen/Neon；路由与聚合模式支持命令行 `/effort` 切档。34 个预设自动填好 Gemini 4 模型表，深链接可携带模型表与思考等级。fork 的模型徽章/快捷切换仍不覆盖 agy，预设白名单保持 `agy: ["Google Official"]`。
+- **Antigravity 思考等级**：直连第三方供应商也支持 Gemini 4 的 low/medium/high，xhigh 仅 genai 协议 Hydrogen/Neon；路由与聚合模式支持命令行 `/effort` 切档。34 个预设自动填好 Gemini 4 模型表，深链接可携带模型表与思考等级。fork 的模型徽章/快捷切换仍不覆盖 agy。
 - **Antigravity 系统网关提醒**：系统 `admin_settings.json` 启用网关时显示只读提醒；CC Switch 不修改该文件。
-- **WorkBuddy 预设与检测**：新增 73 条 Chat Completions 预设（总计 143 条），并识别 WorkBuddy 5.12.1 改名后的 Windows 进程；已安装但未启动的 ZCode/WorkBuddy 通过 `.app` 包/卸载注册表识别。fork 预设白名单仍按 `name` 过滤，WorkBuddy 只显示 Ollama / LM Studio / vLLM。
+- **WorkBuddy 预设与检测**：新增 73 条 Chat Completions 预设（总计 143 条），并识别 WorkBuddy 5.12.1 改名后的 Windows 进程；已安装但未启动的 ZCode/WorkBuddy 通过 `.app` 包/卸载注册表识别。WorkBuddy 的预设与上游一致，全部可选（见第 2 节）。
 - **应用页检测重试**：工具检测失败后自动重试，状态显示「未检测到」并提供「重试」；与 fork 的供应商连通性测试是两条独立链路。
 - **模型与预设**：New API 按 Gemini 协议返回的模型列表可解析；中转预设主力 GPT 模型改为 `gpt-6.2-sol`，88API 迁至 `88api.net`。
 - **Claude / 会话 / DSH / OpenCode / WebDAV**：Claude 桌面版自带 CLI 插件回退、Claude Code 分叉会话目录恢复、DSH 压缩用量、OpenCode 保存失败回滚、WebDAV 上传重试、Gemini/Antigravity 请求地址尾斜杠可输入均按上游。
@@ -196,7 +190,7 @@
 本轮同步把上游 `v4.0.51..v4.0.52` 的 27 个提交完整落地，fork 的 253 个提交按原顺序重放；以下是与 fork 现状直接相关的终态：
 
 - **额度时间进度线**：授权中心、展开额度条、供应商卡片额度列（`--w-quota-pace`）与托盘面板显示时间进度对比；fork 卡片的模型徽章、快捷切换、连通性入口与双官网链接保持，托盘面板仍无更新下载按钮。
-- **WorkBuddy 国际版 / 国内版**：切换版本时重写 MCP/Skills/提示词并刷新托盘，含 WorkBuddy 5.13 授权目录与 Windows 检测修复；fork 预设白名单不变。
+- **WorkBuddy 国际版 / 国内版**：切换版本时重写 MCP/Skills/提示词并刷新托盘，含 WorkBuddy 5.13 授权目录与 Windows 检测修复。
 - **Claude**：Max 20x 显示 Ultra、Max 5x 显示 Max；models.dev 带点号定价行兜底匹配，新增 Claude Mythos 5.2 定价。
 - **深链接 `fableModel`**：Claude / Claude Desktop 链接可选 Fable 模型，与 fork 供应商表单的 Fable 档互补。
 - **Codex / Copilot / 代理与其他修复**：官方模型可作聚合子代理、Copilot MAI Code、OpenCode Muse、Bedrock、Gemini CLI 个人账号停服说明、Command Code 空余额、Ghostty 会话恢复、Antigravity 技能复制与聚合卡删除死锁等均按上游。
@@ -213,7 +207,7 @@
 - **MCP 与会话**：导入前发现未托管的本地 MCP（`McpDiscoveryImportDialog`）、OpenCode v2 读写 `mcp.servers`；大纲「只看章节」、首屏各应用计数显示加载态。
 - **列表、表单与无障碍**：全屏面板遮挡时屏蔽隐藏列表的 Cmd/Ctrl+F 与 Escape；`IconButton` / `SelectTrigger` 读屏名称契约。fork 的跨应用导入入口通过 `ProviderPresetSelector` 的 `extraActions` 叠加在上游 `presetSelector` 常量之上，新建表单与官方账号新增步骤都可见。
 - **应用与安装包**：`.cc-switch` 目录 0700；Scoop 用 `scoop update` 升级；应用更名 CodeBuddy CLI（「CodeBuddy IDE」用量来源名不变）；`bundle.publisher` / `homepage` / `copyright` / `category` / `shortDescription` / `longDescription` 随上游取值，`createUpdaterArtifacts` 保持 `false`，无 updater 插件。
-- **预设与定价**：WorkBuddy 新增 AICodeMirror 与 AWS Bedrock（API Key）预设，走既有 `filterForkPresets("workbuddy", …)`，fork 构建仍只显示 Ollama / LM Studio / vLLM，`forkOfficialAllowlist` 零改动；GPT-6.3 Astra、Codex Fast、超 272K 长上下文计价等按上游。
+- **预设与定价**：WorkBuddy 新增 AICodeMirror 与 AWS Bedrock（API Key）预设；GPT-6.3 Astra、Codex Fast、超 272K 长上下文计价等按上游。
 - **本地化**：8 个 locale 以 `v4.0.53` 为基线各 +36 / −1 叶键、6 处取值改写；`codex.followCodexLoginDescription` 删除后零引用；`forkOnlyLocaleKeys.ts` 按 v4.0.53 的 en.json 重算仍为 400 个（ja / zh-TW 399 个），8 个文件按对象作用域查重 dup=0，`de/ko/ru/tr` 与上游逐字节一致。
 - **CI 与发布**：fork 保持 `codegen-units = 1`（不采纳上游 16）、独立 WSL2 job（`continue-on-error`）、nextest 与裁剪发布范围；`ci.yml` 随上游在 `wsl` 与 `macos_full` 登记 `src-tauri/src/config.rs`。本轮无数据库 schema 升级（保持 31），无新增运行时依赖。
 
