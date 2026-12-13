@@ -188,7 +188,18 @@ export function ProviderPresetSelector({
     step?.setStep("form");
   };
 
-  if (step?.step === "pick" && step.host) {
+  // 左键直达自定义（`step.autoPick`）：选择器挂上后照点选「自定义配置」处理一次，和在选择页
+  // 点一下走同一条路（表单的初值和点过「自定义配置」后的状态不一定相同）；处理前不画
+  // 选择页，之后回到选择页照常显示
+  const [autoPicked, setAutoPicked] = useState(false);
+  const autoPick = step?.step === "pick" ? step.autoPick : undefined;
+  useEffect(() => {
+    if (!autoPick || autoPicked) return;
+    setAutoPicked(true);
+    pick(autoPick);
+  });
+
+  if (step?.step === "pick" && step.host && (!autoPick || autoPicked)) {
     return createPortal(
       <PresetPicker
         appId={step.appId}

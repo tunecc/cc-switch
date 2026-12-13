@@ -106,7 +106,6 @@ import {
   setCodexModelName as setCodexModelNameInConfig,
 } from "@/utils/codexConfigUtils";
 import { getCodexCustomTemplate } from "@/config/codexTemplates";
-import { filterForkPresets } from "@/config/forkPresetFilter";
 import CodexConfigEditor from "./CodexConfigEditor";
 import { CommonConfigEditor } from "./CommonConfigEditor";
 import GeminiConfigEditor from "./GeminiConfigEditor";
@@ -1113,30 +1112,20 @@ function ProviderFormFull({
   );
 
   const presetEntries = useMemo(() => {
-    // 先按原数组下标编号，再过滤 hidden 与 fork 白名单：AddProviderDialog /
-    // useProviderCategory 按 id 里的下标回查原始预设数组，先过滤会让其后的预设全部错位
+    // 先按原数组下标编号，再过滤 hidden：AddProviderDialog / useProviderCategory
+    // 按 id 里的下标回查原始预设数组，先过滤会让其后的预设全部错位
     const entriesFor = <T extends PresetEntry["preset"]>(
-      appIdKey: string,
       presets: T[],
       idPrefix: string,
-      dropHidden: boolean,
-    ): PresetEntry[] => {
-      const allowed = new Set(
-        filterForkPresets(appIdKey, presets).map((preset) => preset.name),
-      );
-      return presets
+    ): PresetEntry[] =>
+      presets
         .map((preset, index) => ({
           id: `${idPrefix}-${index}`,
           preset,
         }))
-        .filter(
-          (entry) =>
-            (!dropHidden || !entry.preset.hidden) &&
-            allowed.has(entry.preset.name),
-        );
-    };
+        .filter((entry) => !entry.preset.hidden);
     if (appId === "codex") {
-      return entriesFor("codex", codexProviderPresets, "codex", true);
+      return entriesFor(codexProviderPresets, "codex");
     } else if (usesGeminiStyleForm(appId)) {
       return geminiProviderPresets
         .map<PresetEntry>((preset, index) => ({
@@ -1150,25 +1139,15 @@ function ProviderFormFull({
             !(entry.preset as GeminiProviderPreset).apiFormat,
         );
     } else if (appId === "opencode") {
-      return entriesFor("opencode", opencodeProviderPresets, "opencode", true);
+      return entriesFor(opencodeProviderPresets, "opencode");
     } else if (appId === "openclaw") {
-      return entriesFor("openclaw", openclawProviderPresets, "openclaw", true);
+      return entriesFor(openclawProviderPresets, "openclaw");
     } else if (appId === "hermes") {
-      return entriesFor("hermes", hermesProviderPresets, "hermes", true);
+      return entriesFor(hermesProviderPresets, "hermes");
     } else if (appId === "zcode") {
-      const allowed = new Set(
-        filterForkPresets("zcode", zcodeProviderPresets).map(
-          (preset) => preset.name,
-        ),
-      );
-      return zcodeProviderPresets
-        .map<PresetEntry>((preset, index) => ({
-          id: `zcode-${index}`,
-          preset,
-        }))
-        .filter((entry) => allowed.has(entry.preset.name));
+      return entriesFor(zcodeProviderPresets, "zcode");
     }
-    return entriesFor("claude", providerPresets, "claude", true);
+    return entriesFor(providerPresets, "claude");
   }, [appId]);
 
   const selectedPresetEntry = useMemo(
