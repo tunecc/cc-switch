@@ -207,6 +207,20 @@ A maintenance release. Antigravity users stuck on an Enterprise Gateway card can
 - **Nested Input-declared Tools** (#7563; e0ffd71b1): Only direct `input[]` items are scanned for `tool_search_output` and `additional_tools` carriers, so a structured tool output that merely contains such a shape no longer injects tools.
 - **Same-named Skills from One Repository** (5a6a69eab, refs #10524): Repository rows whose host, owner, repo and name collide with another row show the relative path inside the repository. The collision set is computed over all rows, so paths do not flicker while searching.
 - **Tern-managed OMP on Windows** (#10037, closes #10035; a28374475): OMP installs managed by Tern (its directories, `manager.json` entries and bundled copies) are excluded from installation discovery and PATH default selection, so the Apps page no longer lists a second OMP that keeps failing.
+## [4.0.53-2] - 2026-12-13
+
+### Added
+
+- **Add Provider by Mouse Button**: Left-clicking the header "Add Provider" opens the custom provider form directly, the same as picking "Custom" on the preset page; right-clicking stays on the full upstream preset page and no longer opens the system context menu. The empty-list button behaves the same way and the tray menu's "Add Provider" acts as a left-click, in all 19 apps. The button shows a hover tip, and the onboarding tour copy explains both clicks in all eight languages.
+
+### Changed
+
+- **Preset List**: The fork's preset allowlist is removed. Every app now lists the complete upstream preset catalog, including the third-party presets the allowlist used to hide. Preset ids keep the upstream array index, and presets marked `hidden` stay hidden.
+
+### Fixed
+
+- **Grok Build Model Quick Switch**: The fork's model quick switch treated Grok Build like Codex and read or wrote the top-level `model` key, which Grok Build does not use. The badge could not read the current model, and applying a switch wrote a top-level `model` that clashed with the `[model."<alias>"]` tables and left the whole file invalid. It now reads and switches `[models] default` in Grok Build's native format and keeps every other table and key. The official-login Grok Build card no longer offers the quick switch.
+
 ## [4.0.53-1] - 2026-12-13
 
 ### Changed
