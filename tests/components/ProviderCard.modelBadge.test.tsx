@@ -110,12 +110,48 @@ const openclawProvider: Provider = {
   settingsConfig: { env: { OPENCLAW_MODEL: "some-model" } },
 };
 
+// 真实形态的 Grok Build 供应商配置：[models] default 指向 [model."<别名>"] 表
+const grokBuildConfig = [
+  "[models]",
+  'default = "grok-4.7"',
+  "",
+  '[model."grok-4.7"]',
+  'model = "grok-4.7"',
+  'name = "Relay"',
+  'base_url = "https://relay.example/v1"',
+  'api_key = "sk-relay"',
+  'api_backend = "responses"',
+  "context_window = 500000",
+  "",
+].join("\n");
+
+const grokBuildProvider: Provider = {
+  id: "grokbuild-1",
+  name: "Grok Relay",
+  settingsConfig: { config: grokBuildConfig },
+  category: "third_party",
+};
+
+// Grok 官方登录卡：走 Grok CLI 自带登录与内置模型，config 为空
+const grokOfficialProvider: Provider = {
+  id: "grok-official",
+  name: "Grok Official",
+  settingsConfig: { config: "" },
+  category: "official",
+};
+
 const quickSwitchLabel = (name: string) => `${name} 的模型快捷切换`;
 
 function getBadge() {
   return screen.getByRole("button", {
     name: /的模型快捷切换$/,
   });
+}
+
+function expectNoQuickSwitchEntry() {
+  expect(screen.queryByRole("button", { name: /的模型快捷切换$/ })).toBeNull();
+  expect(screen.queryByText("未设置模型")).toBeNull();
+  expect(screen.queryByTestId("model-quick-switch-dialog")).toBeNull();
 }
 
 describe("ProviderCard model badge as quick-switch entry", () => {
@@ -230,6 +266,66 @@ describe("ProviderCard model badge as quick-switch entry", () => {
 
     await user.click(badge);
     expect(screen.getByTestId("model-quick-switch-dialog")).toBeInTheDocument();
+  });
+
+  it("shows the grokbuild model from the selected table and opens the dialog", async () => {
+    const user = userEvent.setup();
+    renderCard(grokBuildProvider, { appId: "grokbuild" });
+
+    const badge = getBadge();
+    expect(badge).toHaveTextContent("grok-4.7");
+    expect(badge).toHaveAttribute("title", "grok-4.7");
+
+    await user.click(badge);
+    expect(screen.getByTestId("model-quick-switch-dialog")).toBeInTheDocument();
+  });
+
+  it("names the grokbuild profile in the badge title when it differs", () => {
+    renderCard(
+      {
+        ...grokBuildProvider,
+        id: "grokbuild-aliased",
+        settingsConfig: {
+          config:
+            '[models]\ndefault = "fast"\n\n[model."fast"]\nmodel = "grok-4.7"\n',
+        },
+      },
+      { appId: "grokbuild" },
+    );
+
+    expect(getBadge()).toHaveTextContent("grok-4.7");
+    expect(getBadge()).toHaveAttribute("title", "fast → grok-4.7");
+  });
+
+  it("renders a placeholder for grokbuild providers without a selectable model", async () => {
+    const user = userEvent.setup();
+    renderCard(
+      {
+        ...grokBuildProvider,
+        id: "grokbuild-blank",
+        settingsConfig: { config: "" },
+      },
+      { appId: "grokbuild" },
+    );
+
+    const badge = getBadge();
+    expect(badge).toHaveTextContent("未设置模型");
+
+    await user.click(badge);
+    expect(screen.getByTestId("model-quick-switch-dialog")).toBeInTheDocument();
+  });
+
+  it("renders no badge, placeholder or dialog for the official grokbuild card", () => {
+    // 即使官方卡的 config 里带模型表，也不提供快捷切换入口
+    const withTable = renderCard(
+      { ...grokBuildProvider, id: "grok-official-table", category: "official" },
+      { appId: "grokbuild" },
+    );
+    expectNoQuickSwitchEntry();
+    withTable.unmount();
+
+    renderCard(grokOfficialProvider, { appId: "grokbuild" });
+    expectNoQuickSwitchEntry();
   });
 });
 
