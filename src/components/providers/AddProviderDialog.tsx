@@ -7,6 +7,7 @@ import { FullScreenPanel } from "@/components/common/FullScreenPanel";
 import { APP_DISPLAY_NAME } from "@/components/shell/AppGlyph";
 import {
   PresetStepContext,
+  type PresetAutoPick,
   type PresetStepState,
 } from "@/components/providers/forms/presetStep";
 import type { Provider, CustomEndpoint, UniversalProvider } from "@/types";
@@ -44,6 +45,9 @@ import { appHas } from "@/config/appSpecs";
  */
 export type AddProviderEntry = "custom" | "presets";
 
+/** 左键直达的登记，按表单会话区分（见 AddProviderDialog 里的 autoPickRef） */
+type AutoPickRecord = PresetAutoPick & { session: number };
+
 interface AddProviderDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -78,13 +82,17 @@ export function AddProviderDialog({
   // 统一供应商只能同步到这三个应用（`UniversalProviderApps`）
   const showUniversalTab =
     appId === "claude" || appId === "codex" || appId === "gemini";
-  // 两步：先选预设，再填写（每次打开都从第 1 步开始）
+  // 左键直达自定义（`entry="custom"`）：打开时直接进第 2 步，「自定义配置」由表单里的预设选择器
+  // 挂上后照点选处理一次（见 ProviderPresetSelector），和在选择页手动点完全同路
+  const autoPick = entry === "custom";
+  // 两步：先选预设，再填写（每次打开都从第 1 步开始；左键直达时打开就是第 2 步）
   const [step, setStep] = useState<"pick" | "form">("pick");
   const [pickerHost, setPickerHost] = useState<HTMLDivElement | null>(null);
   const [manageUniversalOpen, setManageUniversalOpen] = useState(false);
+  // 步骤只在打开时由这里定，选择器点选「自定义配置」时也设 form，两边一致，不依赖 effect 的执行顺序
   useEffect(() => {
-    if (open) setStep("pick");
-  }, [open, appId]);
+    if (open) setStep(autoPick ? "form" : "pick");
+  }, [open, appId, autoPick]);
   const selectorCount = useRef(0);
   const registerSelector = useCallback(() => {
     selectorCount.current += 1;
@@ -240,8 +248,23 @@ export function AddProviderDialog({
     [onOpenAuthCenter, closeDialog],
   );
 
-  // 左键直达自定义（`entry="custom"`）：不跳过第 1 步，而是让表单里的预设选择器挂上后
-  // 自动点一下「自定义配置」（见 ProviderPresetSelector），和在选择页手动点完全同路
+  // 左键直达的登记：每个表单会话一张（会话换了就换新的），记「自定义配置」是否已应用、是否到过
+  // 表单。挂在对话框上而不放在选择器里：选择器在同一个会话里可能重挂，重挂不能再应用一遍
+  const autoPickRef = useRef<AutoPickRecord | null>(null);
+  if (!autoPick) {
+    autoPickRef.current = null;
+  } else if (autoPickRef.current?.session !== formSessionToken) {
+    autoPickRef.current = {
+      session: formSessionToken,
+      applied: false,
+      reachedForm: false,
+    };
+  }
+  const autoPickState = autoPick
+    ? (autoPickRef.current as PresetAutoPick)
+    : undefined;
+
+  if (autoPickState && step === "form") autoPickState.reachedForm = true;
   const stepState = useMemo<PresetStepState>(
     () => ({
       appId,
@@ -250,9 +273,16 @@ export function AddProviderDialog({
       host: pickerHost,
       registerSelector,
       openAuthCenter: handleOpenAuthCenter,
-      autoPick: entry === "custom" ? "custom" : undefined,
+      autoPick: autoPickState,
     }),
-    [appId, step, pickerHost, registerSelector, handleOpenAuthCenter, entry],
+    [
+      appId,
+      step,
+      pickerHost,
+      registerSelector,
+      handleOpenAuthCenter,
+      autoPickState,
+    ],
   );
   const handlePanelClose = useCallback(() => {
     if (authSettingsTarget) {
