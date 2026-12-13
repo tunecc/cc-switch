@@ -1,4 +1,10 @@
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import {
+  act,
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+} from "@testing-library/react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { useState, type ReactElement } from "react";
@@ -296,6 +302,36 @@ describe("ProviderList Component", () => {
 
     fireEvent.click(addButton);
     expect(handleCreate).toHaveBeenCalledTimes(1);
+  });
+
+  it("空状态的「添加供应商」：左键进自定义表单，右键交给外部进预设选择页", async () => {
+    const handleCreate = vi.fn();
+    const handleCreateContextMenu = vi.fn();
+
+    renderWithQueryClient(
+      <ProviderList
+        {...baseProps}
+        providers={{}}
+        appId="claude"
+        onCreate={handleCreate}
+        onCreateContextMenu={handleCreateContextMenu}
+      />,
+    );
+    const addButton = screen.getByRole("button", {
+      name: "provider.addProvider",
+    });
+
+    // 右键只交给外部处理，不当成左键
+    fireEvent.contextMenu(addButton);
+    expect(handleCreateContextMenu).toHaveBeenCalledTimes(1);
+    expect(handleCreate).not.toHaveBeenCalled();
+    // 提示和页头的按钮是同一句
+    document.documentElement.dataset.keyboard = "";
+    act(() => addButton.focus());
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(
+      "provider.addProviderTip",
+    );
+    delete document.documentElement.dataset.keyboard;
   });
 
   const serveOneUnreadableProvider = () =>

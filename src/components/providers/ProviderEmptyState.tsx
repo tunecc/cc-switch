@@ -1,6 +1,8 @@
+import type { MouseEvent as ReactMouseEvent } from "react";
 import { Download, Plus, Server } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { HelpTip } from "@/components/ui/help-tip";
+import { HoverTip } from "@/components/ui/hover-tip";
 import { Button } from "@/components/ui/button";
 import type { AppId } from "@/lib/api/types";
 import { appHas } from "@/config/appSpecs";
@@ -8,6 +10,8 @@ import { appHas } from "@/config/appSpecs";
 interface ProviderEmptyStateProps {
   appId: AppId;
   onCreate?: () => void;
+  /** 与页头「添加供应商」一致：左键直接进自定义表单，右键进预设选择页 */
+  onCreateContextMenu?: (event: ReactMouseEvent<HTMLButtonElement>) => void;
   onImport?: () => void;
 }
 
@@ -18,6 +22,7 @@ interface ProviderEmptyStateProps {
 export function ProviderEmptyState({
   appId,
   onCreate,
+  onCreateContextMenu,
   onImport,
 }: ProviderEmptyStateProps) {
   const { t } = useTranslation();
@@ -73,10 +78,17 @@ export function ProviderEmptyState({
               </Button>
             )}
             {onCreate && (
-              <Button variant="neutral" size="regular" onClick={onCreate}>
-                <Plus className="h-4 w-4" />
-                {t("provider.addProvider")}
-              </Button>
+              <HoverTip content={t("provider.addProviderTip")}>
+                <Button
+                  variant="neutral"
+                  size="regular"
+                  onClick={onCreate}
+                  onContextMenu={onCreateContextMenu}
+                >
+                  <Plus className="h-4 w-4" />
+                  {t("provider.addProvider")}
+                </Button>
+              </HoverTip>
             )}
             {!emptyCopyNs && onImport && (
               <HelpTip title={t("provider.noProviders")}>
