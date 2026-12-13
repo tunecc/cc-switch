@@ -26,7 +26,7 @@
 
 ### 2. 预设供应商精简
 
-仅保留各 app 的官方预设与本机推理预设，其余第三方预设全部移除；没有官方预设的 app（CodeBuddy / ZCode / Mcode）只支持自定义添加，官方登录卡单独渲染、不参与目录过滤。
+仅保留各 app 的官方预设与本机推理预设，其余第三方预设全部移除；没有官方预设的 app（CodeBuddy CLI / ZCode / Mcode）只支持自定义添加，官方登录卡单独渲染、不参与目录过滤。
 
 | App                                              | 保留的预设                                              |
 | ------------------------------------------------ | ------------------------------------------------------- |
@@ -39,9 +39,9 @@
 | OpenClaw                                         | LM Studio、llama.cpp、vLLM                              |
 | Hermes                                           | Ollama、LM Studio、llama.cpp、vLLM                      |
 | Pi / omp / dsh / copilot / workbuddy             | Ollama、LM Studio、vLLM                                 |
-| CodeBuddy / ZCode / Mcode                        | 无预设，仅自定义                                        |
+| CodeBuddy CLI / ZCode / Mcode                    | 无预设，仅自定义                                        |
 
-由 `forkOfficialAllowlist` + `forkPresetFilter` 实现，仅在 fork 构建下生效。CodeBuddy 只保留官方登录卡，上游目录里的 DeepSeek / Xiaomi MiMo / LongCat 三个第三方厂商预设在 fork 构建下不显示；ZCode 为上游 v4.0.44 新增应用，其预设全部是第三方厂商，fork 按既有政策使用空白名单，只支持自定义添加。
+由 `forkOfficialAllowlist` + `forkPresetFilter` 实现，仅在 fork 构建下生效。CodeBuddy CLI 只保留官方登录卡，上游目录里的 DeepSeek / Xiaomi MiMo / LongCat 三个第三方厂商预设在 fork 构建下不显示；ZCode 为上游 v4.0.44 新增应用，其预设全部是第三方厂商，fork 按既有政策使用空白名单，只支持自定义添加。
 
 ### 3. Claude 表单调整
 
@@ -202,11 +202,25 @@
 - **本地化**：上游 `quota.pace` 与 fork 专属 `quota.balanceUsedUp` 在同一 `quota` 对象内并存。
 - **CI 与发布**：fork 保持 `codegen-units = 1`（不采纳上游 16）、独立 WSL2 job（`continue-on-error`）、nextest 与裁剪发布范围。本轮无数据库 schema 升级，无新增运行时依赖。
 
+### 20. 上游 v4.0.52–v4.0.53 终态与 fork 边界
+
+本轮同步把上游 `v4.0.52..v4.0.53` 的 44 个提交完整落地，fork 的 256 个提交按原顺序重放；以下是与 fork 现状直接相关的终态：
+
+- **官方账号独立卡片**：授权中心的每个官方账号在 Claude Code、Codex、Grok Build、Antigravity、Copilot CLI、WorkBuddy、CodeBuddy 下各成一张卡；账号不在本机的卡在列表与托盘中隐藏而不删除；已绑定的官方卡不能从列表或编辑表单删除、改绑；选择官方预设跳转授权中心。fork 的右键菜单继续复用上游 `ProviderMenuItems`，置顶/置底与顶部插入保持。
+- **上游流式覆盖**：`ProviderMeta.upstream_stream_mode`（`stream` / `nonStream`）只改发往上游的请求形态，返回时还原客户端要的形态；Claude Code、Claude Desktop、Codex、Grok Build 的供应商表单可选。fork 的 `stream_check` 仍不可达，`streamCheck.*` 文案键继续缺席。
+- **Grok Build / Codex**：官方卡编辑页的 `config.toml` 编辑器（按语法校验）、Chat/Anthropic 上游合成 Responses SSE 时补 `sequence_number` 与错误码；Codex 保留用户自选的 `model_provider` id、跟踪 0.177、系统托管的 `node_repl` / `computer-use` 不进 MCP 同步。已知差异（本轮未处理，留待单独决定）：fork 快捷切换对 grokbuild 读写顶层 `model`，上游写 `[models] default`。
+- **MCP 与会话**：导入前发现未托管的本地 MCP（`McpDiscoveryImportDialog`）、OpenCode v2 读写 `mcp.servers`；大纲「只看章节」、首屏各应用计数显示加载态。
+- **列表、表单与无障碍**：全屏面板遮挡时屏蔽隐藏列表的 Cmd/Ctrl+F 与 Escape；`IconButton` / `SelectTrigger` 读屏名称契约。fork 的跨应用导入入口通过 `ProviderPresetSelector` 的 `extraActions` 叠加在上游 `presetSelector` 常量之上，新建表单与官方账号新增步骤都可见。
+- **应用与安装包**：`.cc-switch` 目录 0700；Scoop 用 `scoop update` 升级；应用更名 CodeBuddy CLI（「CodeBuddy IDE」用量来源名不变）；`bundle.publisher` / `homepage` / `copyright` / `category` / `shortDescription` / `longDescription` 随上游取值，`createUpdaterArtifacts` 保持 `false`，无 updater 插件。
+- **预设与定价**：WorkBuddy 新增 AICodeMirror 与 AWS Bedrock（API Key）预设，走既有 `filterForkPresets("workbuddy", …)`，fork 构建仍只显示 Ollama / LM Studio / vLLM，`forkOfficialAllowlist` 零改动；GPT-6.3 Astra、Codex Fast、超 272K 长上下文计价等按上游。
+- **本地化**：8 个 locale 以 `v4.0.53` 为基线各 +36 / −1 叶键、6 处取值改写；`codex.followCodexLoginDescription` 删除后零引用；`forkOnlyLocaleKeys.ts` 按 v4.0.53 的 en.json 重算仍为 400 个（ja / zh-TW 399 个），8 个文件按对象作用域查重 dup=0，`de/ko/ru/tr` 与上游逐字节一致。
+- **CI 与发布**：fork 保持 `codegen-units = 1`（不采纳上游 16）、独立 WSL2 job（`continue-on-error`）、nextest 与裁剪发布范围；`ci.yml` 随上游在 `wsl` 与 `macos_full` 登记 `src-tauri/src/config.rs`。本轮无数据库 schema 升级（保持 31），无新增运行时依赖。
+
 ---
 
 ## 版本号
 
-采用 `4.0.52-1` 形式（合法 semver，且 Windows MSI 的第 4 位版本号为 1），与上游版本号明确区分。
+采用 `4.0.53-1` 形式（合法 semver，且 Windows MSI 的第 4 位版本号为 1），与上游版本号明确区分。
 
 ## 与上游同步
 
