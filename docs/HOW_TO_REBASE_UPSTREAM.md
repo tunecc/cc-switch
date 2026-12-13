@@ -639,3 +639,23 @@ rebase 时需 **保留 fork 侧改动** 的文件清单：
 - **更新器 / stream_check 边界不变**：不恢复 updater 插件、依赖、命令、托盘菜单项、面板下载按钮或 `stream_check` 可达链路。
 - **schema / 依赖**：本轮无数据库 schema 升级、无新增运行时依赖；新增 `workbuddy_edition`、`workbuddy_ai_config_dir` 设置字段，fork `website_url_2`、`visible_sidebar_panels` 不变。
 - **保真复算口径**：新增 `scripts/fidelity-v452.py`，四 ref 为 `v4.0.52` / `v4.0.51` / `pre-sync-v452` / `HEAD`；实测方向 A=9（`Cargo.toml` 3 行 `codegen-units`、四主 locale 各 1 行尾逗号、`TrayPanel.tsx` 2 行下载按钮 `cn(` 残差），方向 B=4（版本流转 4.0.51-1→4.0.52-1），全部逐行归因。
+
+### 4.25 v4.0.52–v4.0.53 轮的叠加要点（2026-12-13 同步实测）
+
+上游 `v4.0.52..v4.0.53` 共 44 个提交、271 个文件、+15,616/−3,946（新增 23、修改 245、删除 3）。目标锁定已发布 annotated tag `v4.0.53^{}` = `8f0a0e4d067040fb55416babf117e2ee35e5d48c`，`upstream/main` 与之相同、无未发布提交。同步前 `v4.0.52..main` 的 256 个 fork 提交按原顺序完整重放；`replay-map.tsv` 实测 256 行，patch-id 241 个相同、15 个不同、判空丢弃 0。
+
+- **本轮没有「上游与 fork 同功能二选一」**：fork 的 45 个专属标识符在 upstream diff 中 0 命中，两侧同文件改动只在版本/物料文件同行相交。WorkBuddy 新预设（AICodeMirror、AWS Bedrock API Key）走既有 `filterForkPresets("workbuddy", …)`，fork 构建仍只显示 Ollama / LM Studio / vLLM，`forkOfficialAllowlist` 零改动。
+- **rebase 冲突停车 12 处**：#13、#25 为 import/导出块并集；#49 `README.md` 取 fork 侧；#67、#235 四主 locale 冲突取 HEAD（保留上游 `codebuddy` 对象及其 v4.0.53 新增的 `accountRemoved` / `unboundManaged`，fork 旧 overlay 提交对该块的删除与重加各 43 行不再发生）；#82、#158、#228 为两侧新增测试并集；#97 在上游 `presetSelector` 常量之上叠加 fork `extraActions={importEntry}`；#103 `tauri.conf.json` 取上游 `bundle` 六键并保留 `createUpdaterArtifacts: false`，快照冲突取 fork 侧；#241 中间版本冲突取 fork 侧；#253 CHANGELOG 两侧段落并集。另有 #48、#51、#230 仅上下文位移（文件集与增删行多重集相同）。
+- **停车处理纪律（本轮踩坑）**：脚本化解决冲突时断言失败必须中止——命令链用 `&&` 串联，不要在解决脚本与 `git add` / `git rebase --continue` 之间用 `;`；暂存前检查 `^<<<<<<< ` / `^>>>>>>> ` 零命中。本轮 #158 曾因断言失败后仍继续暂存，把冲突标记提交进 `src-tauri/src/tray/tests.rs`；rebase 结束后 amend 该提交，再用 `git rebase --onto` 重放其后 98 个提交修复，修复前后终态树只差该文件的 3 行标记。
+- **表单叠加方式变化**：上游把 `ProviderPresetSelector` 抽成 `presetSelector` 常量，同时用于普通表单与官方账号新增步骤（`OfficialAccountAddForm`）。fork 的跨应用导入入口改挂在常量的 `extraActions` 上，因此新建表单与官方账号新增步骤都可见；fork 的导入 hooks 必须排在该常量与上游提前返回之前。`McodeProviderForm.tsx` 随上游删除 `usePresetStep` import。
+- **官方账号独立卡片与托盘**：上游每个官方账号一张卡的实现全部落地；fork 托盘左键契约（`set_show_menu_on_left_click(false)`、`tray_left_click_never_opens_the_menu`）与上游新测试 `tray_shows_native_and_locally_bound_official_cards` 并存，托盘面板仍无更新下载按钮。
+- **安装包元数据**：`tauri.conf.json` 的 `bundle.publisher` / `homepage` / `copyright` / `category` / `shortDescription` / `longDescription` 六键随上游取值，`createUpdaterArtifacts` 保持 `false`；`Cargo.toml` 保持 tunecc repository 与 `codegen-units = 1`（不采纳上游 16）。
+- **locale**：上游 8 个 locale 各 +36/−1 叶键、6 处取值改写，全部按上游落地；`codex.followCodexLoginDescription` 删除后代码零引用；`forkOnlyLocaleKeys.ts` 按 v4.0.53 的 en.json 重算，fork 专属仍为 400 个（ja / zh-TW 399 个）、fork 已移除仍为 5 个 `streamCheck.*`，清单零增删；8 文件按对象作用域查重 dup=0，`de/ko/ru/tr` 与 `v4.0.53` 逐字节一致。
+- **金标快照**：上游删除「Claude Official」金标用例（改为授权中心交接用例），fork 旧 overlay 提交重放时会把该快照条目加回；终态用 `vitest -u` 清理过期条目，快照导出清单与上游一致，内容仅多 fork 的 9 行 `websiteUrl2`。
+- **版本与发布**：四处版本统一 `4.0.53-1`；CHANGELOG 保留上游 4.0.53 并插回 fork 4.0.53-1；README 新增第 20 节，第 2 节应用名随上游更名 CodeBuddy CLI（「CodeBuddy IDE」用量来源名不变）。
+- **CI**：`ci.yml` 随上游在 `wsl` 与 `macos_full` 登记 `src-tauri/src/config.rs`；fork 独立 WSL2 job（`continue-on-error`）、nextest、restore-only 缓存不变。
+- **更新器 / stream_check 边界不变**：不恢复 updater 插件、依赖、命令、托盘菜单项、面板下载按钮或 `stream_check` 可达链路；`Cargo.lock` 相对上游仅 cc-switch 版本行与 updater 传递树剪枝（+4/−174）。
+- **schema / 依赖**：本轮无数据库 schema 升级（保持 31）、无新增运行时依赖；`ProviderMeta.upstream_stream_mode` 落地，fork `website_url_2` 与 `visible_sidebar_panels` 在 `src-tauri/src` 的引用逐行同 pre-sync。
+- **已知差异（本轮未处理）**：fork 快捷切换对 grokbuild 读写顶层 `model`，上游写 `[models] default`。
+- **保真复算口径**：新增 `scripts/fidelity-v453.py`，四 ref 为 `v4.0.53` / `v4.0.52` / `pre-sync-v453` / `HEAD`；实测方向 A=1（`ProviderForm.tsx` 的 `    }`：上游删除 `requiresExplicitCodexOfficialSelection` 分支、fork 重构 Codex 模板 seeding，各去掉一个同形闭合行，多重集计数 70→69→68 的计数残差），方向 B=7（4 行版本流转 4.0.52-1→4.0.53-1、2 行 `extraActions={importEntry}` 由 JSX 缩进 12/14 移入 `presetSelector` 常量缩进 6、1 行过期快照条目的 `websiteUrl2`），全部逐行归因。
+- **验证结果（Build 终态）**：`pnpm install --frozen-lockfile`、`pnpm typecheck`、`pnpm format:check`、`pnpm knip` 通过；`pnpm exec vitest run --maxWorkers=2 --minWorkers=1` 为 **397 文件 / 5511 用例**通过。`cargo fmt --check`、`cargo check --locked --all-targets`、`cargo clippy --locked --all-targets -- -D warnings`、`cargo test --locked --all-targets -- --test-threads=4` 通过（合计 **5997 passed / 14 ignored / 0 failed**）。
