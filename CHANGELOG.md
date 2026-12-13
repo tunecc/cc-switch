@@ -207,6 +207,12 @@ A maintenance release. Antigravity users stuck on an Enterprise Gateway card can
 - **Nested Input-declared Tools** (#7563; e0ffd71b1): Only direct `input[]` items are scanned for `tool_search_output` and `additional_tools` carriers, so a structured tool output that merely contains such a shape no longer injects tools.
 - **Same-named Skills from One Repository** (5a6a69eab, refs #10524): Repository rows whose host, owner, repo and name collide with another row show the relative path inside the repository. The collision set is computed over all rows, so paths do not flicker while searching.
 - **Tern-managed OMP on Windows** (#10037, closes #10035; a28374475): OMP installs managed by Tern (its directories, `manager.json` entries and bundled copies) are excluded from installation discovery and PATH default selection, so the Apps page no longer lists a second OMP that keeps failing.
+## [4.0.53-1] - 2026-12-13
+
+### Changed
+
+- **Upstream Sync**: Rebased the fork onto upstream `v4.0.53`, including a provider card for each official account in the Authorization Center, the per-provider upstream stream/non-stream override, Grok Build fixes with the official `config.toml` editor, Codex `model_provider` preservation and 0.177 tracking, the MCP discovery import dialog, the session outline chapters-only view, the `.cc-switch` 0700 permission, Scoop upgrades, the CodeBuddy CLI rename, Windows bundle metadata and accessibility fixes.
+- **Fork preservation**: Kept all fork customizations (`dev:fork` script, fork repository URL, disabled in-app updater, preset allowlist, trimmed CI/release, non-blocking WSL2 steps).
 
 ## [4.0.53] - 2026-12-12
 

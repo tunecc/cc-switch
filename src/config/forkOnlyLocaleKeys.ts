@@ -13,6 +13,8 @@
  * auto-review 轮新增 providerForm.quickSetSuccessWithReview，本轮补登 quota.balanceUsedUp）。
  * 上游本轮的 agy 思考等级/深链接/WorkBuddy 预设等键随上游落地；fork connectivityTest/connectivityCheck
  * 等专属键保留在原位。
+ * v4.0.53 轮按上游 en.json 重算（en.json 叶键集合 − `git show v4.0.53:src/i18n/locales/en.json` 叶键集合）：
+ * fork 专属仍为 400 个、fork 已移除仍为 5 个；上游 +36/−1 叶键全部按上游落地，清单零增删。
  * 生成方法见 docs/HOW_TO_REBASE_UPSTREAM.md §4.17。
  */
 export const FORK_ONLY_LOCALE_KEYS: ReadonlySet<string> = new Set([
