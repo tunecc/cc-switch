@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   applyModelToSettings,
+  extractModelBadgeForProvider,
   getCurrentModel,
   isModelCapableApp,
   MODEL_CAPABLE_APPS,
   setClaudeOneMInSettings,
+  supportsModelQuickSwitch,
 } from "./providerModelUtils";
 import { extractCodexModelName } from "./codexConfigUtils";
 
@@ -12,6 +14,35 @@ const claudeSettings = (env: Record<string, any> = {}) => ({
   env,
   permissions: { allow: ["Bash"] },
 });
+
+// 真实形态的 Grok Build 供应商配置：[models] default 指向 [model."<别名>"] 表
+const grokBuildConfig = [
+  "[models]",
+  'default = "grok-4.7"',
+  "",
+  '[model."grok-4.7"]',
+  'model = "grok-4.7"',
+  'name = "Relay"',
+  'base_url = "https://relay.example/v1"',
+  'api_key = "sk-relay"',
+  'api_backend = "responses"',
+  "context_window = 500000",
+  "",
+].join("\n");
+
+// 旧版 Codex 风格载体：只有顶层 model，Grok Build 不读它
+const legacyCodexCarrier =
+  'model = "gpt-5.2"\nmodel_provider = "custom"\n\n[model_providers.custom]\nname = "X"\n';
+
+// 别名与真实模型不同的 Grok Build 配置
+const aliasedGrokBuildConfig = [
+  "[models]",
+  'default = "fast"',
+  "",
+  '[model."fast"]',
+  'model = "grok-4.7"',
+  "",
+].join("\n");
 
 describe("isModelCapableApp / MODEL_CAPABLE_APPS", () => {
   it("matches exactly the four core apps", () => {
@@ -69,18 +100,40 @@ describe("getCurrentModel", () => {
     expect(getCurrentModel("claude", settings)).toBe("claude-sonnet-4-5");
   });
 
-  it("extracts the top-level model from codex/grokbuild TOML", () => {
+  it("extracts the top-level model from codex TOML", () => {
     const toml =
       'model = "gpt-5.2"\nmodel_provider = "custom"\n\n[model_providers.custom]\nname = "X"\nbase_url = "https://x.example/v1"\nwire_api = "responses"\n';
     expect(getCurrentModel("codex", { config: toml })).toBe("gpt-5.2");
-    expect(getCurrentModel("grokbuild", { config: toml })).toBe("gpt-5.2");
   });
 
-  it("returns empty for codex/grokbuild config without a model field", () => {
+  it("reads the grokbuild model from the table selected by [models] default", () => {
+    expect(getCurrentModel("grokbuild", { config: grokBuildConfig })).toBe(
+      "grok-4.7",
+    );
+    // 别名（fast）与真实模型（grok-4.7）不同时取真实模型
+    expect(
+      getCurrentModel("grokbuild", { config: aliasedGrokBuildConfig }),
+    ).toBe("grok-4.7");
+  });
+
+  it("returns empty for grokbuild config without a selectable model table", () => {
+    const unusable = [
+      "",
+      "   ",
+      "not = [valid",
+      '[models]\ndefault = "missing"\n',
+      legacyCodexCarrier,
+    ];
+    for (const config of unusable) {
+      expect(getCurrentModel("grokbuild", { config }), config).toBe("");
+    }
+    expect(getCurrentModel("grokbuild", {})).toBe("");
+  });
+
+  it("returns empty for codex config without a model field", () => {
     const toml =
       'model_provider = "custom"\n\n[model_providers.custom]\nname = "X"\nbase_url = "https://x.example/v1"\n';
     expect(getCurrentModel("codex", { config: toml })).toBe("");
-    expect(getCurrentModel("grokbuild", { config: "" })).toBe("");
     expect(getCurrentModel("codex", {})).toBe("");
   });
 
@@ -107,6 +160,68 @@ describe("getCurrentModel", () => {
       expect(() => getCurrentModel("claude", hostile)).not.toThrow();
       expect(getCurrentModel("claude", hostile)).toBe("");
     }
+  });
+});
+
+describe("supportsModelQuickSwitch", () => {
+  it("follows MODEL_CAPABLE_APPS for non-official providers", () => {
+    for (const appId of MODEL_CAPABLE_APPS) {
+      expect(supportsModelQuickSwitch(appId, {}), appId).toBe(true);
+      expect(
+        supportsModelQuickSwitch(appId, { category: "third_party" }),
+        appId,
+      ).toBe(true);
+    }
+    for (const appId of ["opencode", "kimi", ""]) {
+      expect(
+        supportsModelQuickSwitch(appId, { category: "official" }),
+        appId,
+      ).toBe(false);
+    }
+  });
+
+  it("excludes only the official Grok Build card", () => {
+    expect(
+      supportsModelQuickSwitch("grokbuild", { category: "official" }),
+    ).toBe(false);
+    // claude / codex / gemini 的官方直连卡沿用占位入口，不受影响
+    for (const appId of ["claude", "codex", "gemini"]) {
+      expect(
+        supportsModelQuickSwitch(appId, { category: "official" }),
+        appId,
+      ).toBe(true);
+    }
+  });
+});
+
+describe("extractModelBadgeForProvider (grokbuild)", () => {
+  it("shows the real model and names the profile in the title when it differs", () => {
+    expect(
+      extractModelBadgeForProvider("grokbuild", { config: grokBuildConfig }),
+    ).toEqual({ label: "grok-4.7", title: "grok-4.7" });
+    expect(
+      extractModelBadgeForProvider("grokbuild", {
+        config: aliasedGrokBuildConfig,
+      }),
+    ).toEqual({ label: "grok-4.7", title: "fast → grok-4.7" });
+  });
+
+  it("returns null when no model table is selectable", () => {
+    const unusable = [
+      undefined,
+      "",
+      "   ",
+      "not = [valid",
+      '[models]\ndefault = "missing"\n',
+      legacyCodexCarrier,
+    ];
+    for (const config of unusable) {
+      expect(
+        extractModelBadgeForProvider("grokbuild", { config }),
+        String(config),
+      ).toBeNull();
+    }
+    expect(extractModelBadgeForProvider("grokbuild", null)).toBeNull();
   });
 });
 
@@ -456,7 +571,7 @@ describe("setClaudeOneMInSettings (claude 1M 原地翻转)", () => {
   });
 });
 
-describe("applyModelToSettings (codex/grokbuild)", () => {
+describe("applyModelToSettings (codex)", () => {
   const TOML = [
     'model = "gpt-4.1"',
     'model_provider = "custom"',
@@ -469,16 +584,14 @@ describe("applyModelToSettings (codex/grokbuild)", () => {
   ].join("\n");
 
   it("replaces the TOML model while leaving other lines intact", () => {
-    for (const appId of ["codex", "grokbuild"] as const) {
-      const next = applyModelToSettings(appId, { config: TOML }, "gpt-5.2");
-      expect(next.config, appId).toContain('model = "gpt-5.2"');
-      expect(next.config, appId).toContain('model_provider = "custom"');
-      expect(next.config, appId).toContain("[model_providers.custom]");
-      expect(next.config, appId).toContain('name = "X"');
-      expect(next.config, appId).toContain('base_url = "https://x.example/v1"');
-      expect(next.config, appId).toContain('wire_api = "responses"');
-      expect(extractCodexModelName(next.config), appId).toBe("gpt-5.2");
-    }
+    const next = applyModelToSettings("codex", { config: TOML }, "gpt-5.2");
+    expect(next.config).toContain('model = "gpt-5.2"');
+    expect(next.config).toContain('model_provider = "custom"');
+    expect(next.config).toContain("[model_providers.custom]");
+    expect(next.config).toContain('name = "X"');
+    expect(next.config).toContain('base_url = "https://x.example/v1"');
+    expect(next.config).toContain('wire_api = "responses"');
+    expect(extractCodexModelName(next.config)).toBe("gpt-5.2");
   });
 
   it("inserts the model line when config has none yet", () => {
@@ -497,15 +610,12 @@ describe("applyModelToSettings (codex/grokbuild)", () => {
   it("returns the config unchanged when config is missing", () => {
     // 不应发生，但绝不抛异常、不凭空造 config
     expect(applyModelToSettings("codex", {}, "gpt-5.2")).toEqual({});
-    expect(applyModelToSettings("grokbuild", null, "gpt-5.2")).toEqual({});
   });
 
   it("round-trips: apply then getCurrentModel yields the same model", () => {
-    for (const appId of ["codex", "grokbuild"] as const) {
-      for (const model of ["gpt-5.2", "grok-4-fast", "model with space"]) {
-        const next = applyModelToSettings(appId, { config: TOML }, model);
-        expect(getCurrentModel(appId, next), `${appId}:${model}`).toBe(model);
-      }
+    for (const model of ["gpt-5.2", "grok-4-fast", "model with space"]) {
+      const next = applyModelToSettings("codex", { config: TOML }, model);
+      expect(getCurrentModel("codex", next), model).toBe(model);
     }
   });
 
@@ -514,6 +624,59 @@ describe("applyModelToSettings (codex/grokbuild)", () => {
     const next = applyModelToSettings("codex", settings, "gpt-5.2");
     expect(next.auth).toEqual({ OPENAI_API_KEY: "sk-x" });
     expect(extractCodexModelName(next.config)).toBe("gpt-5.2");
+  });
+});
+
+describe("applyModelToSettings (grokbuild)", () => {
+  it("points [models] default at the chosen model without writing a top-level model", () => {
+    const next = applyModelToSettings(
+      "grokbuild",
+      { config: grokBuildConfig },
+      "grok-4.7-fast",
+    );
+
+    expect(next.config).toContain('default = "grok-4.7-fast"');
+    expect(next.config).toContain('[model."grok-4.7-fast"]');
+    // 原有表与连接信息保留
+    expect(next.config).toContain('[model."grok-4.7"]');
+    expect(next.config).toContain('base_url = "https://relay.example/v1"');
+    expect(getCurrentModel("grokbuild", next)).toBe("grok-4.7-fast");
+    // 顶层不得出现 Codex 风格的 model 行：会与 [model."…"] 表冲突
+    expect(next.config.slice(0, next.config.indexOf("["))).not.toMatch(
+      /\bmodel\s*=/,
+    );
+  });
+
+  it("round-trips: apply then getCurrentModel yields the same model", () => {
+    for (const model of ["grok-4.7-fast", "grok-4.5", "x-ai/grok-4.7"]) {
+      const next = applyModelToSettings(
+        "grokbuild",
+        { config: grokBuildConfig },
+        model,
+      );
+      expect(getCurrentModel("grokbuild", next), model).toBe(model);
+    }
+  });
+
+  it("keeps other settingsConfig keys alongside config", () => {
+    const settings = { config: grokBuildConfig, notes: "relay" };
+    const next = applyModelToSettings("grokbuild", settings, "grok-4.5");
+    expect(next.notes).toBe("relay");
+    expect(next.config).not.toBe(grokBuildConfig);
+    // 入参不被修改
+    expect(settings.config).toBe(grokBuildConfig);
+  });
+
+  it("returns the config unchanged when it is missing, blank or unparsable", () => {
+    // 不应发生，但绝不抛异常、不凭空造 config
+    expect(applyModelToSettings("grokbuild", {}, "grok-4.5")).toEqual({});
+    expect(applyModelToSettings("grokbuild", null, "grok-4.5")).toEqual({});
+    for (const config of ["", "   ", "not = [valid"]) {
+      expect(
+        applyModelToSettings("grokbuild", { config }, "grok-4.5"),
+        config,
+      ).toEqual({ config });
+    }
   });
 });
 

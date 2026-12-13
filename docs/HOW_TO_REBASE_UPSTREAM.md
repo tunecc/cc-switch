@@ -146,7 +146,8 @@ rebase 时需 **保留 fork 侧改动** 的文件清单：
 | `src/lib/api/settings.ts` | fork：移除 `installUpdateAndRestart()` 绑定（关闭应用内更新器）。v4.0.6 起上游在本文件加 `codexForcesMultiAgentV2()` 绑定（+5 行）：取上游新增，fork 移除的更新绑定不得复活。v4.0.7 起上游又加三个 Codex 会话压缩命令绑定（`getCodexSessionCompression`/`setCodexSessionCompression`/`getCodexSessionsDiskUsage`，+15 行）：取上游新增，fork 移除的更新绑定仍不得复活。v4.0.8 起上游再加 `revealAppLogFile()` 绑定（+4 行，诊断日志「打开日志」按钮）：取上游新增，fork 移除的更新绑定仍不得复活 |
 | `src/lib/connectivityTestSettings.ts` | 测试参数持久化纯函数（整文件保留） |
 | `src/lib/providerModelIds.ts` | 供应商模型读写工具（整文件保留） |
-| `src/utils/providerModelUtils.ts` | 模型徽章提取 / 快捷切换工具（整文件保留）。v4.0.39–40 起 Codex TOML helper 已拆到 `src/utils/codexConfigUtils.ts`，fork 调用方必须改 import，不恢复旧模块中的重复实现或兼容 re-export |
+| `src/utils/providerModelUtils.ts` | 模型徽章提取 / 快捷切换工具（整文件保留）。v4.0.39–40 起 Codex TOML helper 已拆到 `src/utils/codexConfigUtils.ts`，fork 调用方必须改 import，不恢复旧模块中的重复实现或兼容 re-export。grokbuild 分支不走 Codex 的顶层 `model`，改走下一行的 fork 专属模块 |
+| `src/utils/grokBuildModelConfig.ts` / `grokBuildModelConfig.test.ts` | fork 专属：Grok Build 模型的读取与写回（整文件保留）。按 `[models] default` → `[model."<别名>"]` 读写，与上游 `grokBuildConfig.ts` 同结构但不改上游文件；上游若调整 Grok Build 配置结构，需同步该模块 |
 | `src/utils/codexConfigUtils.ts` | v4.0.39–40 起 Codex TOML 读写的唯一实现，整文件随上游；`providerConfigUtils.ts` 只保留通用 API key/模板逻辑 |
 | `src/components/providers/ModelQuickSwitch/` | 模型快捷切换弹窗组件（整目录保留） |
 | `src/components/providers/forms/shared/SearchableModelPicker.tsx` / `SearchableModelMultiPicker.tsx` | 可搜索模型选择器（从上游移植后的 fork 版，整文件保留） |
@@ -656,6 +657,6 @@ rebase 时需 **保留 fork 侧改动** 的文件清单：
 - **CI**：`ci.yml` 随上游在 `wsl` 与 `macos_full` 登记 `src-tauri/src/config.rs`；fork 独立 WSL2 job（`continue-on-error`）、nextest、restore-only 缓存不变。
 - **更新器 / stream_check 边界不变**：不恢复 updater 插件、依赖、命令、托盘菜单项、面板下载按钮或 `stream_check` 可达链路；`Cargo.lock` 相对上游仅 cc-switch 版本行与 updater 传递树剪枝（+4/−174）。
 - **schema / 依赖**：本轮无数据库 schema 升级（保持 31）、无新增运行时依赖；`ProviderMeta.upstream_stream_mode` 落地，fork `website_url_2` 与 `visible_sidebar_panels` 在 `src-tauri/src` 的引用逐行同 pre-sync。
-- **已知差异（本轮未处理）**：fork 快捷切换对 grokbuild 读写顶层 `model`，上游写 `[models] default`。
+- **已知差异（已修复）**：fork 快捷切换原先对 grokbuild 读写顶层 `model`，而上游自 v4.0.0 起用 `[models] default` 选表，点「应用」会写出非法 TOML 被后端拒绝；同步时未处理，随后由 `fix-grokbuild-quick-switch` 改为按原生格式读写（fork 专属模块 `src/utils/grokBuildModelConfig.ts`，见 §3 表）。
 - **保真复算口径**：新增 `scripts/fidelity-v453.py`，四 ref 为 `v4.0.53` / `v4.0.52` / `pre-sync-v453` / `HEAD`；实测方向 A=1（`ProviderForm.tsx` 的 `    }`：上游删除 `requiresExplicitCodexOfficialSelection` 分支、fork 重构 Codex 模板 seeding，各去掉一个同形闭合行，多重集计数 70→69→68 的计数残差），方向 B=7（4 行版本流转 4.0.52-1→4.0.53-1、2 行 `extraActions={importEntry}` 由 JSX 缩进 12/14 移入 `presetSelector` 常量缩进 6、1 行过期快照条目的 `websiteUrl2`），全部逐行归因。
 - **验证结果（Build 终态）**：`pnpm install --frozen-lockfile`、`pnpm typecheck`、`pnpm format:check`、`pnpm knip` 通过；`pnpm exec vitest run --maxWorkers=2 --minWorkers=1` 为 **397 文件 / 5511 用例**通过。`cargo fmt --check`、`cargo check --locked --all-targets`、`cargo clippy --locked --all-targets -- -D warnings`、`cargo test --locked --all-targets -- --test-threads=4` 通过（合计 **5997 passed / 14 ignored / 0 failed**）。
