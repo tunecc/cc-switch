@@ -76,7 +76,7 @@ import type { CardChip, CardPresentation, CardTone } from "./presentation";
 import { appHas } from "@/config/appSpecs";
 import {
   extractModelBadgeForProvider,
-  isModelCapableApp,
+  supportsModelQuickSwitch,
 } from "@/utils/providerModelUtils";
 import { ModelQuickSwitchDialog } from "@/components/providers/ModelQuickSwitch/ModelQuickSwitchDialog";
 
@@ -471,6 +471,8 @@ export function ProviderCard({
   );
 
   // 徽章（无模型时是占位按钮）即可捷切换入口，命名方式与其他图标按钮一致。
+  // 入口按供应商判断：Grok Build 官方登录卡没有自定义模型表，不提供快捷切换。
+  const quickModelEnabled = supportsModelQuickSwitch(appId, provider);
   const quickModelLabel = t("providerCard.action.quickModel", {
     name: provider.name,
     defaultValue: "{{name}} 的模型快捷切换",
@@ -653,7 +655,7 @@ export function ProviderCard({
             >
               {provider.name}
             </h3>
-            {(modelBadge || isModelCapableApp(appId)) && (
+            {quickModelEnabled && (
               <button
                 type="button"
                 onClick={() => setModelDialogOpen(true)}
@@ -990,7 +992,7 @@ export function ProviderCard({
         </div>
       )}
 
-      {isModelCapableApp(appId) && provider && (
+      {quickModelEnabled && provider && (
         <ModelQuickSwitchDialog
           provider={provider}
           appId={appId}

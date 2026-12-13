@@ -1,14 +1,19 @@
 // 供应商"当前模型"读取与快捷切换写回的纯函数工具。
 //
 // 主页卡片徽章与模型快捷切换弹窗共用这一层，保证读写语义与编辑表单一致：
-// claude 走 useModelState 的 env 字段与 [1M] 标记语义，codex/grokbuild 走
-// codexConfigUtils 的 TOML 顶层 model 读写，gemini 走 env.GEMINI_MODEL。
+// claude 走 useModelState 的 env 字段与 [1M] 标记语义，codex 走 codexConfigUtils
+// 的 TOML 顶层 model 读写，grokbuild 走 grokBuildModelConfig 的
+// [models] default → [model.<别名>] 读写，gemini 走 env.GEMINI_MODEL。
 
 import { deepClone } from "@/utils/deepClone";
 import {
   extractCodexModelName,
   setCodexModelName,
 } from "@/utils/codexConfigUtils";
+import {
+  applyGrokBuildModel,
+  readGrokBuildModel,
+} from "@/utils/grokBuildModelConfig";
 import {
   CLAUDE_AUTO_MODE_MODEL_FIELD,
   hasClaudeOneMMarker,
@@ -28,6 +33,20 @@ export const MODEL_CAPABLE_APPS: ModelCapableAppId[] = [
 
 export function isModelCapableApp(appId: string): appId is ModelCapableAppId {
   return (MODEL_CAPABLE_APPS as string[]).includes(appId);
+}
+
+/**
+ * 该供应商卡片是否提供模型快捷切换（徽章/占位入口与弹窗）。
+ *
+ * 范围即 MODEL_CAPABLE_APPS；例外是 Grok Build 官方登录卡（category 为
+ * official）：它走 Grok CLI 自带登录与内置模型，没有自定义模型表可读写。
+ */
+export function supportsModelQuickSwitch(
+  appId: string,
+  provider: { category?: string },
+): boolean {
+  if (!isModelCapableApp(appId)) return false;
+  return !(appId === "grokbuild" && provider.category === "official");
 }
 
 /** settingsConfig 类型宽松处理（各 app 结构不同，Provider.settingsConfig 是 object） */
@@ -78,7 +97,9 @@ const envString = (env: Record<string, any>, key: string): string => {
  * 读取当前模型（不含 [1M] 后缀的 base）。
  *
  * - claude: env.ANTHROPIC_DEFAULT_SONNET_MODEL，空则回退 env.ANTHROPIC_MODEL
- * - codex/grokbuild: settingsConfig.config（TOML 文本）顶层 model
+ * - codex: settingsConfig.config（TOML 文本）顶层 model
+ * - grokbuild: config 里 [models] default 所指 [model.<别名>] 表的 model；读不到
+ *   模型表时为空（不编造默认模型）
  * - gemini: env.GEMINI_MODEL
  * - 范围外 app 或全空 → ""
  */
@@ -99,10 +120,11 @@ export function getCurrentModel(
       return stripClaudeOneMMarker(model).trim();
     }
     case "codex":
-    case "grokbuild":
       // extractCodexModelName 对非字符串/空文本/无 model 行一律 undefined，
       // 已覆盖坏形状输入。
       return extractCodexModelName(config.config) ?? "";
+    case "grokbuild":
+      return readGrokBuildModel(config.config)?.model ?? "";
     case "gemini":
       return envString(env, "GEMINI_MODEL").trim();
     default:
@@ -133,8 +155,11 @@ const CLAUDE_ROLE_MODEL_FIELDS: { role: string; field: string }[] = [
  *   "Opus: x / Sonnet: y / Haiku: z"，全 3 角色且唯一 → label=该模型，
  *   否则 label=第一个角色模型；无角色模型 → 回退 ANTHROPIC_MODEL（strip [1M]）
  * - gemini: env.GEMINI_MODEL（trim 非空）
- * - codex/grokbuild: settingsConfig.config（TOML 文本）顶层 model（与
- *   getCurrentModel 同一 extractCodexModelName 读取）
+ * - codex: settingsConfig.config（TOML 文本）顶层 model（与 getCurrentModel 同一
+ *   extractCodexModelName 读取）
+ * - grokbuild: config 里 [models] default 所指表的真实 model（与 getCurrentModel
+ *   同一 readGrokBuildModel 读取）；别名与它不同时 title 为 "别名 → 模型"；读不到
+ *   模型表 → null
  * - 其余 app → null
  */
 export function extractModelBadgeForProvider(
@@ -179,12 +204,23 @@ export function extractModelBadgeForProvider(
       const model = envString(env, "GEMINI_MODEL").trim();
       return model ? { label: model, title: model } : null;
     }
-    case "codex":
-    case "grokbuild": {
+    case "codex": {
       // extractCodexModelName 对非字符串/空文本/无 model 行一律 undefined，
       // 已覆盖坏形状输入；与 getCurrentModel 同一读取路径。
       const model = extractCodexModelName(config.config);
       return model ? { label: model, title: model } : null;
+    }
+    case "grokbuild": {
+      // 与 getCurrentModel 同一读取路径；读不到模型表时 null，不编造默认模型。
+      const selection = readGrokBuildModel(config.config);
+      if (!selection) return null;
+      return {
+        label: selection.model,
+        title:
+          selection.profile === selection.model
+            ? selection.model
+            : `${selection.profile} → ${selection.model}`,
+      };
     }
     default:
       return null;
@@ -196,8 +232,10 @@ export function extractModelBadgeForProvider(
  *
  * - claude: 模型字段写 model（withOneM 决定 [1M]），HAIKU 恒为 base；
  *   显示名字段按"空 / 等于旧 base / 等于旧 base[1M] / 其他（自定义名）"裁决
- * - codex/grokbuild: config 文本经 setCodexModelName 写回（保注释保键序）；
- *   config 缺失时（不应发生）原样返回
+ * - codex: config 文本经 setCodexModelName 写回（保注释保键序）
+ * - grokbuild: config 文本经 applyGrokBuildModel 写回（[models] default 指向
+ *   所选模型的表，缺少时以当前表为模板新建；不写顶层 model）
+ * - 以上两者 config 缺失时（不应发生）原样返回
  * - gemini: env.GEMINI_MODEL = model
  * - 范围外 app：原样返回（浅拷贝）
  * - settingsConfig 非 object（null 等）时：claude/gemini 视为 { env: {} }
@@ -259,11 +297,17 @@ export function applyModelToSettings(
       }
       return next;
     }
-    case "codex":
-    case "grokbuild": {
+    case "codex": {
       const config = next.config;
       if (typeof config !== "string") return next;
       next.config = setCodexModelName(config, base);
+      return next;
+    }
+    case "grokbuild": {
+      const config = next.config;
+      if (typeof config !== "string") return next;
+      // 空白或不可解析的 config 没有可复制的连接信息，applyGrokBuildModel 原样返回
+      next.config = applyGrokBuildModel(config, base);
       return next;
     }
     case "gemini": {

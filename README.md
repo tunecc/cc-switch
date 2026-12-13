@@ -60,7 +60,8 @@
 
 - 供应商卡片显示当前使用的模型徽标。
 - 卡片上一键「拉取模型 → 搜索选择 → 应用到所有角色字段」的快速切换弹窗；Claude 可在此流程内一键追加 1M 标记。
-- 新增纯函数模块 `providerModelUtils`（覆盖 Claude / Codex / Gemini / GrokBuild 四类应用的模型读写语义，含 29 个单测）。
+- 新增纯函数模块 `providerModelUtils`（覆盖 Claude / Codex / Gemini / GrokBuild 四类应用的模型读写语义；单测与被测文件同目录）。
+- Grok Build 按它自己的配置格式读写：徽章显示 `[models] default` 所指 `[model."<别名>"]` 表里的真实模型，应用模型时把 `default` 指向该模型的表（没有这样的表就以当前表为模板新建一张，其他表保留）；Grok 官方登录卡不提供快捷切换。实现在 fork 专属模块 `grokBuildModelConfig`。
 - 模型拉取随上游 v4.0.44 #10026 过滤非对话模型（图片 / 视频 / 向量 / 重排）；快捷切换与连通性测试共用同一后端接口，fork 不增加绕过参数。
 
 ### 6. 侧边栏面板显隐设置
@@ -208,7 +209,7 @@
 
 - **官方账号独立卡片**：授权中心的每个官方账号在 Claude Code、Codex、Grok Build、Antigravity、Copilot CLI、WorkBuddy、CodeBuddy 下各成一张卡；账号不在本机的卡在列表与托盘中隐藏而不删除；已绑定的官方卡不能从列表或编辑表单删除、改绑；选择官方预设跳转授权中心。fork 的右键菜单继续复用上游 `ProviderMenuItems`，置顶/置底与顶部插入保持。
 - **上游流式覆盖**：`ProviderMeta.upstream_stream_mode`（`stream` / `nonStream`）只改发往上游的请求形态，返回时还原客户端要的形态；Claude Code、Claude Desktop、Codex、Grok Build 的供应商表单可选。fork 的 `stream_check` 仍不可达，`streamCheck.*` 文案键继续缺席。
-- **Grok Build / Codex**：官方卡编辑页的 `config.toml` 编辑器（按语法校验）、Chat/Anthropic 上游合成 Responses SSE 时补 `sequence_number` 与错误码；Codex 保留用户自选的 `model_provider` id、跟踪 0.177、系统托管的 `node_repl` / `computer-use` 不进 MCP 同步。已知差异（本轮未处理，留待单独决定）：fork 快捷切换对 grokbuild 读写顶层 `model`，上游写 `[models] default`。
+- **Grok Build / Codex**：官方卡编辑页的 `config.toml` 编辑器（按语法校验）、Chat/Anthropic 上游合成 Responses SSE 时补 `sequence_number` 与错误码；Codex 保留用户自选的 `model_provider` id、跟踪 0.177、系统托管的 `node_repl` / `computer-use` 不进 MCP 同步。fork 快捷切换原先对 grokbuild 读写顶层 `model`，与上游 `[models] default` 的结构不符，点「应用」必失败；已由 `fix-grokbuild-quick-switch` 改为按 Grok Build 原生格式读写，见第 5 节。
 - **MCP 与会话**：导入前发现未托管的本地 MCP（`McpDiscoveryImportDialog`）、OpenCode v2 读写 `mcp.servers`；大纲「只看章节」、首屏各应用计数显示加载态。
 - **列表、表单与无障碍**：全屏面板遮挡时屏蔽隐藏列表的 Cmd/Ctrl+F 与 Escape；`IconButton` / `SelectTrigger` 读屏名称契约。fork 的跨应用导入入口通过 `ProviderPresetSelector` 的 `extraActions` 叠加在上游 `presetSelector` 常量之上，新建表单与官方账号新增步骤都可见。
 - **应用与安装包**：`.cc-switch` 目录 0700；Scoop 用 `scoop update` 升级；应用更名 CodeBuddy CLI（「CodeBuddy IDE」用量来源名不变）；`bundle.publisher` / `homepage` / `copyright` / `category` / `shortDescription` / `longDescription` 随上游取值，`createUpdaterArtifacts` 保持 `false`，无 updater 插件。
