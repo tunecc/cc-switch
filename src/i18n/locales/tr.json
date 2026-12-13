@@ -62,7 +62,7 @@
     },
     "add": {
       "title": "Sağlayıcı ekleyin",
-      "body": "Yeni bir sağlayıcı eklemek için buraya tıklayın. Yaygın hizmetler için hazır ön ayarlar bulunur; birini seçip API anahtarınızı yapıştırmanız yeterlidir veya özel uç nokta tanımlayabilirsiniz."
+      "body": "Özel bir sağlayıcı eklemek için sol tıklayın. Sağ tıklama tüm ön ayarları açar; yaygın hizmetler için bir ön ayar seçip API anahtarınızı yapıştırmanız yeterlidir."
     },
     "modes": {
       "title": "Bağlantı modları",

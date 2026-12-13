@@ -38,6 +38,12 @@ import type { AuthCenterTarget } from "@/lib/api";
 import type { AppMode } from "@/types/proxy";
 import { appHas } from "@/config/appSpecs";
 
+/**
+ * 打开后怎么进第 2 步：`presets`（默认）停在第 1 步的预设选择页；`custom` 跳过选择页，
+ * 等于替用户点了「自定义配置」（页头「添加供应商」的左键）。
+ */
+export type AddProviderEntry = "custom" | "presets";
+
 interface AddProviderDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -55,6 +61,8 @@ interface AddProviderDialogProps {
   modeView?: AppMode;
   /** 点击官方登录预设时统一跳转到授权中心并定位到对应分组 */
   onOpenAuthCenter?: (target: AuthCenterTarget) => void;
+  /** 进入方式，见 AddProviderEntry */
+  entry?: AddProviderEntry;
 }
 
 export function AddProviderDialog({
@@ -64,6 +72,7 @@ export function AddProviderDialog({
   onSubmit,
   modeView,
   onOpenAuthCenter,
+  entry = "presets",
 }: AddProviderDialogProps) {
   const { t } = useTranslation();
   // 统一供应商只能同步到这三个应用（`UniversalProviderApps`）
@@ -231,6 +240,8 @@ export function AddProviderDialog({
     [onOpenAuthCenter, closeDialog],
   );
 
+  // 左键直达自定义（`entry="custom"`）：不跳过第 1 步，而是让表单里的预设选择器挂上后
+  // 自动点一下「自定义配置」（见 ProviderPresetSelector），和在选择页手动点完全同路
   const stepState = useMemo<PresetStepState>(
     () => ({
       appId,
@@ -239,8 +250,9 @@ export function AddProviderDialog({
       host: pickerHost,
       registerSelector,
       openAuthCenter: handleOpenAuthCenter,
+      autoPick: entry === "custom" ? "custom" : undefined,
     }),
-    [appId, step, pickerHost, registerSelector, handleOpenAuthCenter],
+    [appId, step, pickerHost, registerSelector, handleOpenAuthCenter, entry],
   );
   const handlePanelClose = useCallback(() => {
     if (authSettingsTarget) {

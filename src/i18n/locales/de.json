@@ -62,7 +62,7 @@
     },
     "add": {
       "title": "Anbieter hinzufügen",
-      "body": "Klicken Sie hier, um einen Anbieter hinzuzufügen. Für gängige Dienste gibt es fertige Voreinstellungen – einfach auswählen und API-Schlüssel einfügen, oder einen eigenen Endpunkt samt Modellen eintragen."
+      "body": "Klicken Sie hier, um einen eigenen Anbieter hinzuzufügen. Mit einem Rechtsklick wählen Sie aus allen Voreinstellungen – bei gängigen Diensten genügt das Einfügen des API-Schlüssels."
     },
     "modes": {
       "title": "Verbindungsmodi",
