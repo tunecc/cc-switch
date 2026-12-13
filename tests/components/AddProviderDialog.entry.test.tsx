@@ -8,6 +8,7 @@
  * - OAuth 分区 → 空桩，OAuth hooks → 未登录；
  * - `getEditorView` → 原样回显传入的配置（投影结果等于草稿）。
  */
+import type { ComponentProps } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
@@ -123,6 +124,34 @@ vi.mock("@/lib/query", async (importOriginal) => {
     useSettingsQuery: () => ({ data: { commonConfigConfirmed: true } }),
   };
 });
+
+/**
+ * 选择器交给表单的 onPresetChange 记一笔（把选择器包一层，行为不变）：左键直达时
+ * 「自定义配置」必须只应用一次
+ */
+const presetChanges = vi.hoisted(() => [] as string[]);
+vi.mock(
+  "@/components/providers/forms/ProviderPresetSelector",
+  async (importOriginal) => {
+    const actual =
+      await importOriginal<
+        typeof import("@/components/providers/forms/ProviderPresetSelector")
+      >();
+    const Selector = actual.ProviderPresetSelector;
+    return {
+      ...actual,
+      ProviderPresetSelector: (props: ComponentProps<typeof Selector>) => (
+        <Selector
+          {...props}
+          onPresetChange={(id) => {
+            presetChanges.push(id);
+            props.onPresetChange(id);
+          }}
+        />
+      ),
+    };
+  },
+);
 
 beforeAll(() => {
   Element.prototype.scrollIntoView ??= vi.fn();
@@ -275,6 +304,7 @@ function dialogUi(open: boolean, entry: AddProviderEntry | undefined) {
 
 describe("添加供应商：左键直达自定义、右键进完整预设选择页", () => {
   beforeEach(() => {
+    presetChanges.length = 0;
     vi.spyOn(providersApi, "getEditorView").mockImplementation(
       async (_appId, settingsConfig) =>
         ({ settings: settingsConfig, inactive: [] }) as ProviderEditorView,
@@ -359,6 +389,16 @@ describe("添加供应商：左键直达自定义、右键进完整预设选择�
     30_000,
   );
 
+  // A1：左键打开时「自定义配置」只应用一次。步骤由对话框打开时定成 form，不靠选择器和对话框
+  // 两个 effect 谁后执行；第一版实现里对话框的 effect 排在后面把步骤改回 pick，靠 React 把两类
+  // 更新分批渲染、选择器再点一次才落到表单（应用了两遍）
+  it.each(APP_IDS)("%s：左键打开只应用一次「自定义配置」", async (appId) => {
+    openDialog(appId, "custom");
+    await waitForForm();
+    await settle();
+    expect(presetChanges).toEqual(["custom"]);
+  });
+
   // A4
   it.each(APP_IDS.map((appId) => [appId, PICKED[appId]] as const))(
     "%s：选择页里选中此前被隐藏的预设「%s」，表单按预设填充并照此保存",
@@ -427,13 +467,14 @@ describe("添加供应商：左键直达自定义、右键进完整预设选择�
     const { rerender } = render(dialogUi(true, "custom"));
     await waitForForm();
 
-    // 关了马上又开：自动点选要跟着每一次打开重新触发，不能只在第一次生效
+    // 关了马上又开：自动点选要跟着每一次打开重新触发，不能只在第一次生效；每次打开各应用一次
     const pickerEverShown = watchPicker();
     rerender(dialogUi(false, "custom"));
     rerender(dialogUi(true, "custom"));
     await waitForForm();
     expect(pickerEverShown()).toBe(false);
     expect(pickerSearch()).not.toBeInTheDocument();
+    expect(presetChanges).toEqual(["custom", "custom"]);
     expect(
       within(
         document.querySelector("[data-preset-selector]") as HTMLElement,

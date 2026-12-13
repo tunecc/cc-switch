@@ -188,18 +188,22 @@ export function ProviderPresetSelector({
     step?.setStep("form");
   };
 
-  // 左键直达自定义（`step.autoPick`）：选择器挂上后照点选「自定义配置」处理一次，和在选择页
-  // 点一下走同一条路（表单的初值和点过「自定义配置」后的状态不一定相同）；处理前不画
-  // 选择页，之后回到选择页照常显示
-  const [autoPicked, setAutoPicked] = useState(false);
-  const autoPick = step?.step === "pick" ? step.autoPick : undefined;
+  // 左键直达自定义（`step.autoPick`，登记在对话框上、每个表单会话一张）：选择器挂上后照点选
+  // 「自定义配置」处理一次，和在选择页点一下走同一条路（表单的初值和点过「自定义配置」后的状态
+  // 不一定相同）。登记不在本组件里：同一个会话里选择器重挂不会再应用一遍。到过表单之前不画
+  // 选择页（刚打开那一步还是 pick），之后回到选择页照常显示
+  const autoPick = step?.autoPick;
   useEffect(() => {
-    if (!autoPick || autoPicked) return;
-    setAutoPicked(true);
-    pick(autoPick);
+    if (!autoPick || autoPick.applied) return;
+    autoPick.applied = true;
+    pick("custom");
   });
 
-  if (step?.step === "pick" && step.host && (!autoPick || autoPicked)) {
+  if (
+    step?.step === "pick" &&
+    step.host &&
+    (!autoPick || autoPick.reachedForm)
+  ) {
     return createPortal(
       <PresetPicker
         appId={step.appId}
