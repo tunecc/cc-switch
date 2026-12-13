@@ -82,7 +82,6 @@ import {
   type PiThinkingLevel,
   type PiThinkingLevelMap,
 } from "@/config/piThinkingProfiles";
-import { filterForkPresets } from "@/config/forkPresetFilter";
 import {
   fetchModelsForConfig,
   showFetchModelsError,
@@ -923,23 +922,17 @@ export function PiProviderForm({
     handleSettingsConfigChange(json);
   };
 
-  const presetEntries = useMemo(() => {
-    // 先按原数组下标编号，再过滤 hidden 与 fork 白名单：添加对话框按 id 里的下标回查预设
-    const forkAllowed = new Set(
-      filterForkPresets(
-        isOmp ? "omp" : "pi",
-        presets as { name: string }[],
-      ).map((preset) => preset.name),
-    );
-    return presets
-      .map((preset, index) => ({
-        id: `pi-${index}`,
-        preset,
-      }))
-      .filter(
-        (entry) => !entry.preset.hidden && forkAllowed.has(entry.preset.name),
-      );
-  }, [presets, isOmp]);
+  // 先按原数组下标编号，再过滤 hidden：添加对话框按 id 里的下标回查预设
+  const presetEntries = useMemo(
+    () =>
+      presets
+        .map((preset, index) => ({
+          id: `pi-${index}`,
+          preset,
+        }))
+        .filter((entry) => !entry.preset.hidden),
+    [presets],
+  );
 
   const selectPreset = (id: string) => {
     setFormError(null);
