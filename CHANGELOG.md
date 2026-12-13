@@ -5,6 +5,13 @@ All notable changes to CC Switch will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.53-1] - 2026-12-13
+
+### Changed
+
+- **Upstream Sync**: Rebased the fork onto upstream `v4.0.53`, including a provider card for each official account in the Authorization Center, the per-provider upstream stream/non-stream override, Grok Build fixes with the official `config.toml` editor, Codex `model_provider` preservation and 0.177 tracking, the MCP discovery import dialog, the session outline chapters-only view, the `.cc-switch` 0700 permission, Scoop upgrades, the CodeBuddy CLI rename, Windows bundle metadata and accessibility fixes.
+- **Fork preservation**: Kept all fork customizations (`dev:fork` script, fork repository URL, disabled in-app updater, preset allowlist, trimmed CI/release, non-blocking WSL2 steps).
+
 ## [4.0.53] - 2026-12-12
 
 Each official account in the Authorization Center now has its own provider card, and providers can force the upstream request to stream or not stream in routing. Grok Build works again through Chat and Anthropic upstreams and survives Responses upstreams that drop required fields, Codex keeps the `model_provider` ids users chose so older threads resume, and the MCP page offers local servers it does not manage yet. Other fixes cover OpenCode v2's `mcp.servers`, Volcengine Coding Plan usage, Codex compaction after switching to the official upstream, thinking rejections from Claude Desktop and OpenRouter, Scoop upgrades on Windows, the Linux X11 tray, and the session page's first load.
