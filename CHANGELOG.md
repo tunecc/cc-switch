@@ -5,6 +5,20 @@ All notable changes to CC Switch will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.53-2] - 2026-12-13
+
+### Added
+
+- **Add Provider by Mouse Button**: Left-clicking the header "Add Provider" opens the custom provider form directly, the same as picking "Custom" on the preset page; right-clicking stays on the full upstream preset page and no longer opens the system context menu. The empty-list button behaves the same way and the tray menu's "Add Provider" acts as a left-click, in all 19 apps. The button shows a hover tip, and the onboarding tour copy explains both clicks in all eight languages.
+
+### Changed
+
+- **Preset List**: The fork's preset allowlist is removed. Every app now lists the complete upstream preset catalog, including the third-party presets the allowlist used to hide. Preset ids keep the upstream array index, and presets marked `hidden` stay hidden.
+
+### Fixed
+
+- **Grok Build Model Quick Switch**: The fork's model quick switch treated Grok Build like Codex and read or wrote the top-level `model` key, which Grok Build does not use. The badge could not read the current model, and applying a switch wrote a top-level `model` that clashed with the `[model."<alias>"]` tables and left the whole file invalid. It now reads and switches `[models] default` in Grok Build's native format and keeps every other table and key. The official-login Grok Build card no longer offers the quick switch.
+
 ## [4.0.53-1] - 2026-12-13
 
 ### Changed
