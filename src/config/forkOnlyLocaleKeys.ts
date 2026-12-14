@@ -17,6 +17,8 @@
  * fork 专属仍为 400 个、fork 已移除仍为 5 个；上游 +36/−1 叶键全部按上游落地，清单零增删。
  * v4.0.53 之后 add-provider-left-custom-right-upstream 轮新增 provider.addProviderTip（页头「添加供应商」
  * 的左 / 右键悬停提示，只维护 en / zh）：fork 专属 401 个、fork 已移除仍为 5 个。
+ * v4.0.54 轮按上游 en.json 重算（en.json 叶键集合 − `git show v4.0.54:src/i18n/locales/en.json` 叶键集合）：
+ * fork 专属仍为 401 个、fork 已移除仍为 5 个；上游新增与改写键全部按上游落地，清单零增删。
  * 生成方法见 docs/HOW_TO_REBASE_UPSTREAM.md §4.17。
  */
 export const FORK_ONLY_LOCALE_KEYS: ReadonlySet<string> = new Set([
