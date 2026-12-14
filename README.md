@@ -197,6 +197,18 @@
 - **本地化**：上游 `quota.pace` 与 fork 专属 `quota.balanceUsedUp` 在同一 `quota` 对象内并存。
 - **CI 与发布**：fork 保持 `codegen-units = 1`（不采纳上游 16）、独立 WSL2 job（`continue-on-error`）、nextest 与裁剪发布范围。本轮无数据库 schema 升级，无新增运行时依赖。
 
+### 21. 上游 v4.0.53–v4.0.54 终态与 fork 边界
+
+本轮同步把上游 `v4.0.53..v4.0.54` 的 16 个提交完整落地，fork 的 265 个提交按原顺序重放；目标锁定已发布 tag `v4.0.54^{}`，tag 后 `upstream/main` 的 2 个未发布提交不纳入本轮。
+
+- **Antigravity 官方卡与额度**：第三方网关卡遮住官方卡时补回 `agy-official` 本机登录卡；额度查询更快并按成功/失败与手动刷新区分缓存，网关卡刷新时解释需切回官方卡，托盘刷新同步 React Query 缓存。
+- **Sessions 与 Skills**：从侧栏进入或启动恢复 Sessions 默认显示全部应用；只有应用页的“查看会话”按应用过滤。同一仓库存在同名 Skill 时显示仓库内相对路径。
+- **Codex**：按 JWT `exp` 判断登录过期，不能读取时回退原有规则；过期账号只复用同账号、同版本缓存模型列表，不刷新过期 token；兼容 Codex 0.177，并保留有效登录账号的模型目录。
+- **代理与运行时修复**：DeepSeek plaintext reasoning、GPT-6.3 Astra prompt cache、Claude 完整 endpoint 后缀清理、只扫描直接 `input[]` 的 nested-tools 发现均按上游落地；SQLite/FTS5/Codex replay cache 空闲回收与 Windows Tern 管理的 OMP 排除按上游落地。
+- **fork 行为保持**：模型徽章与快捷切换（Grok Build 原生 `[models] default`）、Claude 自动审查模型同步、逐模型供应商连通性测试与批量探针、跨应用导入、双官网、供应商右键菜单/置顶置底/顶部插入、添加供应商左键直达自定义/右键打开完整预设、侧栏显隐和托盘左键切换均保留。MCP 自身连通性检测是上游独立能力，与供应商逐模型探测不同。
+- **裁剪与发布边界**：updater 与 `stream_check` 仍不可达；`createUpdaterArtifacts` 为 `false`，`codegen-units = 1`、tunecc 仓库、fork CI 和未签名发布范围保持。四处版本统一为 `4.0.54-1`；CHANGELOG 同时保留上游 `4.0.54` 与 fork `4.0.54-1`、`4.0.53-2` 历史。
+- **locale**：8 个 locale 对象作用域重复键均为 0，键序通过；`en`/`zh` fork-only 各 401 键，`ja`/`zh-TW` 各 399 键，按 `v4.0.54` 的 `en.json` 差集复算。
+
 ### 20. 上游 v4.0.52–v4.0.53 终态与 fork 边界
 
 本轮同步把上游 `v4.0.52..v4.0.53` 的 44 个提交完整落地，fork 的 256 个提交按原顺序重放；以下是与 fork 现状直接相关的终态：
@@ -215,7 +227,7 @@
 
 ## 版本号
 
-采用 `4.0.53-1` 形式（合法 semver，且 Windows MSI 的第 4 位版本号为 1），与上游版本号明确区分。
+采用 `4.0.54-1` 形式（合法 semver，且 Windows MSI 的第 4 位版本号为 1），与上游版本号明确区分。
 
 ## 与上游同步
 

@@ -5,6 +5,13 @@ All notable changes to CC Switch will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.54-1] - 2026-12-14
+
+### Changed
+
+- **Upstream Sync**: Rebased the fork onto upstream `v4.0.54`, including Antigravity official-card recovery and quota caching, all-app Sessions, same-repository Skill paths, Codex token-expiry and model-cache fixes, DeepSeek/GPT-6.3 Astra/Claude endpoint/tool-discovery fixes, idle memory reclamation, and the Windows Tern OMP exclusion.
+- **Fork preservation**: Kept fork-specific provider model badges and quick switching (including Grok Build's native `[models] default`), per-model connectivity tests, cross-app provider import, provider menus and ordering, add-provider mouse-button behavior, tray left-click behavior, sidebar visibility, and the updater/`stream_check` removals.
+
 ## [4.0.54] - 2026-12-13
 
 A maintenance release. Antigravity users stuck on an Enterprise Gateway card can switch back to the official login, quota queries return sooner and are reused for five minutes, and a manual refresh while a gateway is in use now says why the numbers did not change. Codex no longer treats a working login as stale after eight days, keeps aggregated models in the picker when the official list cannot be fetched, and opens terminals on Codex 0.177 again. Routing fixes cover DeepSeek's plaintext reasoning on the Responses bridge, prompt caching for GPT-6.3 Astra, Claude base URLs that end in a full endpoint path, and input-declared tools nested inside other items. The Sessions page opens on all apps, same-named skills from one repository show their path, Tern-managed OMP installs are ignored on Windows, and idle memory is reclaimed during long runs.
