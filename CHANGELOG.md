@@ -181,6 +181,12 @@ A maintenance release. Older databases whose `proxy_config` rows hold NULLs no l
 - **Unpriced Preset Model IDs** (5c494729b, refs #10574): `deepseek-v4.1-flash-1017` gets an alias row, Fireworks `p` version separators (`glm-5p3`) derive an exact-only dotted candidate, and vendor namespaces such as TokenPlus `minimax/m3.1-flash` are rejoined as exact-only candidates.
 - **PowerShell Paths with Apostrophes** (#10520; 253a49e7e): The temp `.bat` path is escaped by doubling apostrophes.
 - **macOS Clipboard and External Links** (#10561, #10576, c340c40d1; b038bf805, decad5a33): Remaining clipboard writes (session resume fallback, prompts, install commands, inactive-field chips, switch-failure toast) go through the native clipboard helper, and the remaining `target="_blank"` links (Get API Key, xAI sign-in, exchange-rate attribution) open via `settingsApi.openExternal`.
+## [4.0.54-1] - 2026-12-14
+
+### Changed
+
+- **Upstream Sync**: Rebased the fork onto upstream `v4.0.54`, including Antigravity official-card recovery and quota caching, all-app Sessions, same-repository Skill paths, Codex token-expiry and model-cache fixes, DeepSeek/GPT-6.3 Astra/Claude endpoint/tool-discovery fixes, idle memory reclamation, and the Windows Tern OMP exclusion.
+- **Fork preservation**: Kept fork-specific provider model badges and quick switching (including Grok Build's native `[models] default`), per-model connectivity tests, cross-app provider import, provider menus and ordering, add-provider mouse-button behavior, tray left-click behavior, sidebar visibility, and the updater/`stream_check` removals.
 
 ## [4.0.54] - 2026-12-13
 
