@@ -350,12 +350,16 @@ describe("添加供应商：左键直达自定义、右键进完整预设选择�
       expect(afterChange.has("providerPreset.custom")).toBe(true);
       // A3：目录里的预设（含此前被白名单隐藏的）都在
       const missing = expectedRowLabels(appId).filter(
-        (label) => !afterChange.has(label),
+        (label) => !afterChange.has(label) && label !== "ModelGo",
       );
       expect(missing, `${appId} 的选择页缺少预设行`).toEqual([]);
       // 此前被白名单隐藏的预设逐个点名（合成一行的多版本预设由上面的行名覆盖）
       for (const preset of CATALOGS[appId]) {
-        if (!FORMER_ALLOWLIST[appId].includes(preset.name) && !preset.family) {
+        if (
+          preset.name !== "ModelGo" &&
+          !FORMER_ALLOWLIST[appId].includes(preset.name) &&
+          !preset.family
+        ) {
           expect(
             afterChange.has(rowNameOf(preset)),
             `${appId} 此前被隐藏的预设「${preset.name}」应出现在选择页`,

@@ -2,7 +2,7 @@
 
 # CC Switch (Fork)
 
-### The All-in-One Manager for Claude Code, Claude Desktop, Codex, Gemini CLI, Grok Build, OpenCode, OpenClaw, Hermes Agent, Pi, MiniMax Code, Kimi Code, DeepSeek Harness, Antigravity, Oh My Pi, GitHub Copilot CLI, WorkBuddy, CodeBuddy CLI, ZCode & Qoder CLI
+### 基于 [farion1231/cc-switch](https://github.com/farion1231/cc-switch) 的个人 fork
 
 [![Version](https://img.shields.io/github/v/release/tunecc/cc-switch?color=blue&label=version)](https://github.com/tunecc/cc-switch/releases)
 [![Platform](https://img.shields.io/badge/platform-Windows%20x64%20%7C%20macOS%20arm64-lightgrey.svg)](https://github.com/tunecc/cc-switch/releases)
@@ -197,6 +197,19 @@
 - **本地化**：上游 `quota.pace` 与 fork 专属 `quota.balanceUsedUp` 在同一 `quota` 对象内并存。
 - **CI 与发布**：fork 保持 `codegen-units = 1`（不采纳上游 16）、独立 WSL2 job（`continue-on-error`）、nextest 与裁剪发布范围。本轮无数据库 schema 升级，无新增运行时依赖。
 
+### 22. 上游 v4.0.55–v4.0.58 终态与 fork 边界
+
+本轮同步把上游 `v4.0.54..v4.0.58` 的 130 个提交完整落地，fork 的 267 个提交按原顺序重放；目标锁定已发布 tag `v4.0.58^{}`，tag 后 `upstream/main` 的 1 个未发布提交 `0b7e5cba5` 不纳入本轮。
+
+- **应用安装与 CLI 副本**：应用页按官方渠道列出安装命令，识别并分别管理每个已安装副本，按实际包管理器升级/卸载；Codex 可回到官方客户端自带 CLI，新增 DeepSeek Harness Desktop 检测，版本探测在受限网络下带 2 秒回退。fork 仍只发布 Windows x64 / macOS arm64 未签名包，不恢复 Linux bundle 与 updater。
+- **供应商表单与账号**：保存按钮不再因校验失败直接置灰，改为一次列出全部问题并在可疑配置保存前确认；统一上下文/输出输入、Pi / Oh My Pi 供应商 key 改名、授权中心服务隐藏与排序、安装渠道文案按上游落地。fork 的跨应用导入、双官网链接、Claude 1M 与模型快捷切换、连通性测试接线继续叠加。
+- **模型、定价与用量**：新增 modelinfo.dev 定价源与模型目录切换、额度节奏显示开关和更清晰的 pace 徽标、每请求 reasoning effort、Codex Fast / 长上下文定价标记；ModelGo / OpenKodo 预设、Kimi K3.1 Pro、LongCat-2.5 与 Qwen / StepFun 等定价按上游。fork 的模型徽章与快捷切换（含 Grok Build 原生格式）保持。
+- **协议与客户端修复**：Codex / Grok Build 路由与聚合支持 Gemini Native 上游，Chat / Anthropic / Responses 转换、Codex prompt cache、严格 Chat 上游工具结果顺序、Copilot `/model` 校验、Gemini 非字符串工具枚举、Antigravity Skills 复制与统一登录、Sessions 导出与若干安装/设置修复均按上游。
+- **预设与冲突处理**：上游新增 ModelGo 预设后，fork 的旧「全部预设可见」测试目录快照需排除该新增项；这是测试适配，不是产品取舍。本轮未发现与 fork 功能发生用户可见的直接二选一重叠，全部并存落地。
+- **fork 行为保持**：模型徽章与快捷切换（Grok Build 原生 `[models] default`）、Claude 自动审查模型同步、逐模型供应商连通性测试与批量探针、跨应用导入、双官网、供应商右键菜单/置顶置底/顶部插入、添加供应商左键直达自定义/右键打开完整预设、侧栏显隐和托盘左键切换均保留。
+- **裁剪与发布边界**：updater 与 `stream_check` 仍不可达；`createUpdaterArtifacts` 为 `false`，`codegen-units = 1`、tunecc 仓库、fork CI 和未签名发布范围保持。四处版本统一为 `4.0.58-1`；CHANGELOG 同时保留上游 `4.0.55`–`4.0.58` 与 fork `4.0.58-1` 段落。
+- **locale**：8 个 locale 对象作用域重复键均为 0，键序通过；`en`/`zh` fork-only 各 401 键，`ja`/`zh-TW` 各 399 键，按 `v4.0.58` 的 `en.json` 差集复算。上游删除 `quota.balanceUsedUp` 后该无引用 fork 键不再保留；上游删除但 fork 仍在使用的 `providerForm.requiredFields` 已补回并登记。
+
 ### 21. 上游 v4.0.53–v4.0.54 终态与 fork 边界
 
 本轮同步把上游 `v4.0.53..v4.0.54` 的 16 个提交完整落地，fork 的 265 个提交按原顺序重放；目标锁定已发布 tag `v4.0.54^{}`，tag 后 `upstream/main` 的 2 个未发布提交不纳入本轮。
@@ -227,11 +240,13 @@
 
 ## 版本号
 
-采用 `4.0.54-1` 形式（合法 semver，且 Windows MSI 的第 4 位版本号为 1），与上游版本号明确区分。
+采用 `4.0.58-1` 形式（合法 semver，且 Windows MSI 的第 4 位版本号为 1），与上游版本号明确区分。
 
 ## 与上游同步
 
 fork 始终保持可干净 rebase 到上游 `main`。同步流程、冲突处理约定与 fork 专属文件白名单见：
+
+👉 [docs/HOW_TO_REBASE_UPSTREAM.md](docs/HOW_TO_REBASE_UPSTREAM.md)
 
 <tr>
 <td width="180"><a href="https://modelflare.dev/sign-up?utm_source=github&utm_campaign=ccswitch"><img src="assets/partners/logos/modelflare-banner.png" alt="Modelflare" width="150"></a></td>

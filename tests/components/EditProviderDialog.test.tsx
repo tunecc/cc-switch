@@ -731,55 +731,6 @@ describe("EditProviderDialog", () => {
       });
     },
   );
-    const saveButton = await screen.findByRole("button", {
-      name: "common.save",
-    });
-    await waitFor(() => expect(saveButton).toBeEnabled());
-    const staleCallback = submitReadyCallbacks.at(-1);
-    expect(staleCallback).toBeDefined();
-
-    rerender(<EditProviderDialog open={false} {...props} />);
-    mockFormReady = false;
-    rerender(<EditProviderDialog open {...props} />);
-    const reopenedButton = await screen.findByRole("button", {
-      name: "common.save",
-    });
-    await waitFor(() => expect(reopenedButton).toBeDisabled());
-
-    act(() => staleCallback?.(true));
-    expect(reopenedButton).toBeDisabled();
-  });
-
-  it("Oh My Pi 编辑表单报告未就绪时禁用保存按钮", async () => {
-    const provider: Provider = {
-      id: "omp-provider",
-      name: "Oh My Pi Provider",
-      settingsConfig: {
-        baseUrl: "https://api.example.com/v1",
-        api: "openai-completions",
-      },
-    };
-    mockFormReady = false;
-
-    render(
-      <EditProviderDialog
-        open
-        provider={provider}
-        onOpenChange={vi.fn()}
-        onSubmit={vi.fn()}
-        appId="omp"
-      />,
-    );
-
-    const saveButton = await screen.findByRole("button", {
-      name: "common.save",
-    });
-    await waitFor(() => expect(saveButton).toBeDisabled());
-
-    act(() => submitReadyCallbacks.at(-1)?.(true));
-    await waitFor(() => expect(saveButton).toBeEnabled());
-  });
-
   it("does not reload editorView when isProxyTakeover changes mid-edit", async () => {
     const provider: Provider = {
       id: "claude-provider",

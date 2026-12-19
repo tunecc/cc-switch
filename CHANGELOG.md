@@ -169,6 +169,13 @@ DeepSeek V4+ Flash and Pro requests are priced by peak and off-peak hours, on by
 - **DeepSeek Harness Subagent Sessions** (refs #10740; ac78878b1): Sessions whose header has `origin: "subagent"` or a `delegationDepth` above 0 are left out of the session list. Their usage is still imported.
 - **CodeBuddy Sign-In Without the CLI** (refs #10653; 96a8a8b61): When the terminal cannot find `codebuddy` either, it explains that CodeBuddy CLI has to be installed from the Apps page instead of only showing "command not found".
 
+## [4.0.58-1] - 2026-12-19
+
+### Changed
+
+- **Upstream Sync**: Rebased the fork onto upstream `v4.0.58`, including install-channel and CLI-copy management, shared provider-form validation, account customization, modelinfo.dev pricing, quota pace controls, Gemini Native upstreams for Codex and Grok Build, per-request reasoning effort, Codex Fast and long-context pricing labels, Antigravity Skills copying, and the related fixes across v4.0.55–v4.0.58.
+- **Fork preservation**: Kept fork-specific provider model badges and quick switching (including Grok Build's native `[models] default`), Claude auto-review model sync, per-model connectivity tests, cross-app provider import, provider menus and ordering, add-provider mouse-button behavior, sidebar visibility, tray left-click behavior, and the updater/`stream_check` removals.
+
 ## [4.0.58] - 2026-12-18
 
 Codex and Grok Build can use a Gemini Native (generateContent) upstream in routing and aggregation modes. The request log records each request's reasoning effort and marks Codex Fast and long-context pricing. Claude Code's `/model` works again on GitHub Copilot providers, Skills synced to Antigravity are copied on every platform because agy 1.5.29 no longer reads outside links, and multi-source version checks on the Apps page no longer stall on restricted networks. Other changes make quota pace badges easier to read, let DeepSeek Harness pre-releases update in one click, default the LongCat presets to LongCat-2.5, price Mistral Small 4 and LongCat, and fix fresh Oh My Pi installs, valid TOML with smart quotes, duplicate CLI rows under NVM for Windows 2.x and SQL export cancellation.
