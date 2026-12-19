@@ -73,6 +73,16 @@ DeepSeek V4+ Flash and Pro requests are priced by peak and off-peak hours, on by
 - **DeepSeek Harness Subagent Sessions** (refs #10740; ac78878b1): Sessions whose header has `origin: "subagent"` or a `delegationDepth` above 0 are left out of the session list. Their usage is still imported.
 - **CodeBuddy Sign-In Without the CLI** (refs #10653; 96a8a8b61): When the terminal cannot find `codebuddy` either, it explains that CodeBuddy CLI has to be installed from the Apps page instead of only showing "command not found".
 
+## [4.0.58-2] - 2026-12-19
+
+### Changed
+
+- **Cross-App Provider Import**: Importing from another app now migrates only the name, notes, website URL 1/2, API key and request URL; the import preview lists the same six fields. Default models, model lists/catalogs and `meta.apiFormat` are no longer read or written. New providers use the target app's skeleton without the source model (Codex clears the template `model` and never creates `modelCatalog`; Grok Build keeps its minimal `grok-4.7` skeleton), while editing a provider only replaces the request URL and API key and preserves its models, `modelCatalog`, `meta.apiFormat` and other configuration.
+
+### Fixed
+
+- **Codex Import Auto-Review Model**: Applying an imported provider in edit mode no longer clears `codexAutoReviewModel` as a side effect of resetting the Codex form.
+
 ## [4.0.58-1] - 2026-12-19
 
 ### Changed
