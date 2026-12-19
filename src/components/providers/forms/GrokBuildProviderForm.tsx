@@ -599,7 +599,6 @@ export function GrokBuildProviderForm({
           </div>
         )}
 
-        <BasicFormFields form={form} />
         <fieldset
           disabled={!isOfficial && Boolean(configSyntaxError)}
           className="min-w-0 space-y-6 border-0 p-0 disabled:opacity-50"

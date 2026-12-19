@@ -1266,7 +1266,6 @@ export function ClaudeDesktopProviderForm({
           </div>
         )}
 
-        <BasicFormFields form={form} />
         <BasicFormFields form={form} nameError={errorFor(NAME_FIELD)} />
 
         {isOfficial && (
