@@ -19,6 +19,9 @@
  * 的左 / 右键悬停提示，只维护 en / zh）：fork 专属 401 个、fork 已移除仍为 5 个。
  * v4.0.54 轮按上游 en.json 重算（en.json 叶键集合 − `git show v4.0.54:src/i18n/locales/en.json` 叶键集合）：
  * fork 专属仍为 401 个、fork 已移除仍为 5 个；上游新增与改写键全部按上游落地，清单零增删。
+ * v4.0.58 轮按上游 en.json 重算：fork 专属仍为 401 个、fork 已移除仍为 5 个。
+ * 上游移除 `quota.balanceUsedUp` 后 fork 也不再保留该无引用键；上游移除了
+ * `providerForm.requiredFields`，但 fork 的 Grok Build 表单仍在使用，因此重新补入 en 并登记为 fork 专属。
  * 生成方法见 docs/HOW_TO_REBASE_UPSTREAM.md §4.17。
  */
 export const FORK_ONLY_LOCALE_KEYS: ReadonlySet<string> = new Set([
@@ -248,6 +251,7 @@ export const FORK_ONLY_LOCALE_KEYS: ReadonlySet<string> = new Set([
   "providerForm.partnerPromotion.vapi",
   "providerForm.quickSetSuccessWithReview",
   "providerForm.searchModels",
+  "providerForm.requiredFields",
   "providerForm.websiteUrl2Placeholder",
   "providerIcon.colorLabel",
   "providerImport.apiFormatMissing",
@@ -316,7 +320,6 @@ export const FORK_ONLY_LOCALE_KEYS: ReadonlySet<string> = new Set([
   "proxyConfig.appTakeover",
   "proxyConfig.perAppConfig",
   "proxyConfig.recoveryTimeout",
-  "quota.balanceUsedUp",
   "sessionManager.batchDeleteConfirmAction",
   "sessionManager.batchDeleteConfirmMessage",
   "sessionManager.batchDeleteConfirmTitle",
