@@ -22,6 +22,9 @@
  * v4.0.58 轮按上游 en.json 重算：fork 专属仍为 401 个、fork 已移除仍为 5 个。
  * 上游移除 `quota.balanceUsedUp` 后 fork 也不再保留该无引用键；上游移除了
  * `providerForm.requiredFields`，但 fork 的 Grok Build 表单仍在使用，因此重新补入 en 并登记为 fork 专属。
+ * cross-app-import-minimal-fields 轮按 v4.0.58 en.json 重算：移除 4 个 apiFormat 键
+ * 和 providerImport.field.model，新增 providerImport.field.websiteUrl2；fork 专属 397 个、
+ * fork 已移除仍为 5 个。
  * 生成方法见 docs/HOW_TO_REBASE_UPSTREAM.md §4.17。
  */
 export const FORK_ONLY_LOCALE_KEYS: ReadonlySet<string> = new Set([
@@ -254,10 +257,6 @@ export const FORK_ONLY_LOCALE_KEYS: ReadonlySet<string> = new Set([
   "providerForm.requiredFields",
   "providerForm.websiteUrl2Placeholder",
   "providerIcon.colorLabel",
-  "providerImport.apiFormatMissing",
-  "providerImport.apiFormatNotMappable",
-  "providerImport.apiFormatUnsupported",
-  "providerImport.apiFormatWillImport",
   "providerImport.button",
   "providerImport.confirm",
   "providerImport.dialogDescription",
@@ -265,10 +264,10 @@ export const FORK_ONLY_LOCALE_KEYS: ReadonlySet<string> = new Set([
   "providerImport.emptyNotes",
   "providerImport.field.apiKey",
   "providerImport.field.baseUrl",
-  "providerImport.field.model",
   "providerImport.field.name",
   "providerImport.field.notes",
   "providerImport.field.websiteUrl",
+  "providerImport.field.websiteUrl2",
   "providerImport.fieldsEmpty",
   "providerImport.fieldsTitle",
   "providerImport.label",

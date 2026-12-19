@@ -14,6 +14,7 @@ const claudeProvider: Provider = {
   name: "Relay One",
   notes: "主力通道",
   websiteUrl: "https://relay.example.com",
+  websiteUrl2: "https://relay.example.com/docs",
   settingsConfig: {
     env: {
       ANTHROPIC_BASE_URL: "https://relay.example.com/api",
@@ -167,7 +168,7 @@ describe("ProviderImportEntry", () => {
     expect(screen.getByText(/覆盖/)).toBeInTheDocument();
   });
 
-  it("summarises only the fields that actually have a value", async () => {
+  it("summarises only the six importable fields and never the model or api format", async () => {
     const user = userEvent.setup();
     renderEntry({ appId: "codex" });
 
@@ -177,26 +178,28 @@ describe("ProviderImportEntry", () => {
     const summary = screen.getByText("本次将写入").parentElement;
     expect(summary?.textContent).toContain("供应商名称");
     expect(summary?.textContent).toContain("备注");
-    expect(summary?.textContent).toContain("官网链接");
+    expect(summary?.textContent).toContain("官网链接 1");
+    expect(summary?.textContent).toContain("官网链接 2");
     expect(summary?.textContent).toContain("API Key");
     expect(summary?.textContent).toContain("请求地址");
-    expect(summary?.textContent).toContain("默认模型");
-    expect(summary?.textContent).toContain("上游格式：anthropic");
+    expect(summary?.textContent).not.toContain("默认模型");
+    expect(summary?.textContent).not.toContain("上游格式");
   });
 
-  it("omits the default model from the summary when the target has no such field", async () => {
+  it("shows the six-field migration description", async () => {
     const user = userEvent.setup();
-    renderEntry({ appId: "hermes" });
+    renderEntry({ appId: "codex" });
 
     await user.click(screen.getByRole("button", { name: /Claude/ }));
-    await user.click(await screen.findByText("Relay One"));
 
-    const summary = screen.getByText("本次将写入").parentElement;
-    expect(summary?.textContent).not.toContain("默认模型");
-    expect(summary?.textContent).toContain("当前应用不保存上游格式");
+    expect(
+      await screen.findByText(
+        "仅迁移名称、备注、官网链接 1、官网链接 2、API Key 和请求地址。模型列表与上游 API 格式请在当前应用中自行获取或填写。",
+      ),
+    ).toBeInTheDocument();
   });
 
-  it("keeps the summary honest when the source has no upstream format", async () => {
+  it("omits absent optional fields from the summary", async () => {
     const user = userEvent.setup();
     renderEntry({ appId: "codex" });
 
@@ -205,6 +208,8 @@ describe("ProviderImportEntry", () => {
 
     const summary = screen.getByText("本次将写入").parentElement;
     expect(summary?.textContent).not.toContain("备注");
-    expect(summary?.textContent).toContain("来源供应商未声明上游格式");
+    expect(summary?.textContent).not.toContain("官网链接 2");
+    expect(summary?.textContent).toContain("供应商名称");
+    expect(summary?.textContent).toContain("请求地址");
   });
 });

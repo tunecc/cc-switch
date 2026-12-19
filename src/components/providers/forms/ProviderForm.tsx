@@ -2843,7 +2843,7 @@ function ProviderFormFull({
     handlers: {
       // 编辑模式只同步导入范围内的扁平字段：整份 reset* 会清掉 providerKey、
       // 模型表、modelCatalog、gemini 扩展 config——那些都不在导入范围内
-      // （A6）。新建模式没有需要保留的旧状态，按预设同款 reset 走。
+      // （A3）。新建模式没有需要保留的旧状态，按预设同款 reset 走。
       syncAppState: (settingsConfig, mode) => {
         if (appId === "codex") {
           const auth = (settingsConfig.auth ?? {}) as Record<string, unknown>;
@@ -2851,11 +2851,14 @@ function ProviderFormFull({
             typeof settingsConfig.config === "string"
               ? settingsConfig.config
               : "";
+          const autoReviewModel = codexAutoReviewModel;
           resetCodexConfig(
             auth,
             config,
             mode === "edit" ? codexCatalogModels : [],
           );
+          // resetCodexConfig 为预设切换清空自动审批模型；编辑导入不碰该状态。
+          if (mode === "edit") setCodexAutoReviewModel(autoReviewModel);
           return;
         }
         if (usesGeminiStyleForm(appId)) {
@@ -2919,13 +2922,6 @@ function ProviderFormFull({
             asTrimmedString(settingsConfig.api_key),
           );
         }
-      },
-      applyApiFormat: (apiFormat) => {
-        if (appId === "codex") {
-          setLocalCodexApiFormat(apiFormat as CodexApiFormat);
-          return;
-        }
-        setLocalApiFormat(apiFormat as ClaudeApiFormat);
       },
       applyAuthField: (field) =>
         setLocalApiKeyField(field as ClaudeApiKeyField),
