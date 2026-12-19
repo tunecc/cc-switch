@@ -368,7 +368,6 @@ export function GrokBuildProviderForm({
         setBaseUrl(parsed.baseUrl);
         setApiKey(parsed.apiKey);
       },
-      applyApiFormat: (apiFormat) => setApiFormat(apiFormat as CodexApiFormat),
     },
   });
   const importEntry = (

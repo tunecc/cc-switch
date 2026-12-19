@@ -20,12 +20,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { ProviderIcon } from "@/components/ProviderIcon";
-import {
-  readImportableProviderFields,
-  resolveImportedApiFormat,
-  targetSupportsApiFormat,
-  targetSupportsDefaultModel,
-} from "@/utils/providerImport";
+import { readImportableProviderFields } from "@/utils/providerImport";
 import type { ProviderImportSource } from "./hooks/useProviderImportSources";
 
 export interface ProviderImportEntryProps {
@@ -39,22 +34,27 @@ type FieldKey =
   | "name"
   | "notes"
   | "websiteUrl"
+  | "websiteUrl2"
   | "apiKey"
-  | "baseUrl"
-  | "model";
+  | "baseUrl";
 
 // i18n key + defaultValue：与 locales/*.json 的 providerImport.field.* 对齐。
 const FIELD_LABELS: Record<FieldKey, { key: string; fallback: string }> = {
   name: { key: "providerImport.field.name", fallback: "供应商名称" },
   notes: { key: "providerImport.field.notes", fallback: "备注" },
-  websiteUrl: { key: "providerImport.field.websiteUrl", fallback: "官网链接" },
+  websiteUrl: {
+    key: "providerImport.field.websiteUrl",
+    fallback: "官网链接 1",
+  },
+  websiteUrl2: {
+    key: "providerImport.field.websiteUrl2",
+    fallback: "官网链接 2",
+  },
   apiKey: { key: "providerImport.field.apiKey", fallback: "API Key" },
   baseUrl: { key: "providerImport.field.baseUrl", fallback: "请求地址" },
-  model: { key: "providerImport.field.model", fallback: "默认模型" },
 };
 
 export function ProviderImportEntry({
-  appId,
   sources,
   isEditMode,
   onImport,
@@ -64,9 +64,6 @@ export function ProviderImportEntry({
     null,
   );
   const [selectedProviderId, setSelectedProviderId] = useState("");
-
-  const supportsApiFormat = targetSupportsApiFormat(appId);
-  const supportsDefaultModel = targetSupportsDefaultModel(appId);
 
   const openSource = (source: ProviderImportSource) => {
     setActiveSource(source);
@@ -98,40 +95,11 @@ export function ProviderImportEntry({
     if (fields.name) keys.push("name");
     if (fields.notes) keys.push("notes");
     if (fields.websiteUrl) keys.push("websiteUrl");
+    if (fields.websiteUrl2) keys.push("websiteUrl2");
     if (fields.apiKey) keys.push("apiKey");
     if (fields.baseUrl) keys.push("baseUrl");
-    if (fields.defaultModel && supportsDefaultModel) keys.push("model");
     return keys;
-  }, [activeSource, selectedProvider, supportsDefaultModel]);
-
-  const apiFormatNote = useMemo(() => {
-    if (!activeSource || !selectedProvider) return null;
-    const fields = readImportableProviderFields(
-      activeSource.appId,
-      selectedProvider,
-    );
-    const resolved = resolveImportedApiFormat(appId, fields.apiFormat);
-    if (resolved) {
-      return t("providerImport.apiFormatWillImport", {
-        format: fields.apiFormat,
-        defaultValue: "上游格式：{{format}}",
-      });
-    }
-    if (!supportsApiFormat) {
-      return t("providerImport.apiFormatUnsupported", {
-        defaultValue: "当前应用不保存上游格式，该字段不会写入",
-      });
-    }
-    if (fields.apiFormat) {
-      return t("providerImport.apiFormatNotMappable", {
-        format: fields.apiFormat,
-        defaultValue: "上游格式 {{format}} 在当前应用没有对应取值，将保持默认",
-      });
-    }
-    return t("providerImport.apiFormatMissing", {
-      defaultValue: "来源供应商未声明上游格式，将保持当前应用默认",
-    });
-  }, [activeSource, selectedProvider, appId, supportsApiFormat, t]);
+  }, [activeSource, selectedProvider]);
 
   if (sources.length === 0) return null;
 
@@ -189,7 +157,7 @@ export function ProviderImportEntry({
             <DialogDescription>
               {t("providerImport.dialogDescription", {
                 defaultValue:
-                  "选择要导入的供应商。仅迁移名称、备注、官网链接、API Key、请求地址、默认模型与上游格式，其余配置请自行填写。",
+                  "仅迁移名称、备注、官网链接 1、官网链接 2、API Key 和请求地址。模型列表与上游 API 格式请在当前应用中自行获取或填写。",
               })}
             </DialogDescription>
           </DialogHeader>
@@ -198,7 +166,7 @@ export function ProviderImportEntry({
             <p className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-900 dark:text-amber-200">
               {t("providerImport.overwriteWarning", {
                 defaultValue:
-                  "导入会覆盖当前表单已填写的名称、备注、官网链接、密钥和请求地址。",
+                  "导入会覆盖当前表单已填写的名称、备注、官网链接 1、官网链接 2、密钥和请求地址。",
               })}
             </p>
           )}
@@ -270,7 +238,6 @@ export function ProviderImportEntry({
                       defaultValue: "（没有可写入的字段）",
                     })}
               </p>
-              {apiFormatNote && <p>{apiFormatNote}</p>}
             </div>
           )}
 

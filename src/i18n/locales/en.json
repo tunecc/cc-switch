@@ -2572,8 +2572,8 @@
     "label": "Import from another app",
     "button": "Import from {{app}}",
     "dialogTitle": "Import a provider from {{app}}",
-    "dialogDescription": "Pick a provider to import. Only the name, note, website link, API key, request URL, default model and upstream format are carried over — fill in the rest yourself.",
-    "overwriteWarning": "Importing overwrites the name, note, website link, key and request URL currently in this form.",
+    "dialogDescription": "Only the name, note, website link 1, website link 2, API key and request URL are carried over. Model lists and upstream API formats must be fetched or entered in this app.",
+    "overwriteWarning": "Importing overwrites the name, note, website link 1, website link 2, key and request URL currently in this form.",
     "fieldsTitle": "Will be written",
     "fieldsEmpty": "(nothing to write)",
     "emptyNotes": "No note",
@@ -2582,15 +2582,11 @@
     "field": {
       "name": "Provider name",
       "notes": "Note",
-      "websiteUrl": "Website link",
+      "websiteUrl": "Website link 1",
+      "websiteUrl2": "Website link 2",
       "apiKey": "API key",
-      "baseUrl": "Request URL",
-      "model": "Default model"
-    },
-    "apiFormatWillImport": "Upstream format: {{format}}",
-    "apiFormatUnsupported": "This app does not store an upstream format, so that field is skipped",
-    "apiFormatNotMappable": "Upstream format {{format}} has no equivalent in this app; the default is kept",
-    "apiFormatMissing": "The source provider declares no upstream format; the default for this app is kept"
+      "baseUrl": "Request URL"
+    }
   },
   "usage": {
     "subtitle": "View AI model usage and cost statistics",
