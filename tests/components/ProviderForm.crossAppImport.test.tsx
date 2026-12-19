@@ -18,6 +18,7 @@ const claudeProvider: Provider = {
   name: "Relay One",
   notes: "主力通道",
   websiteUrl: "https://relay.example.com",
+  websiteUrl2: "https://relay.example.com/docs",
   settingsConfig: {
     env: {
       ANTHROPIC_BASE_URL: "https://relay.example.com/api",
@@ -146,6 +147,9 @@ describe("Codex add form: cross-app import", () => {
     expect(screen.getByLabelText("官网链接")).toHaveValue(
       "https://relay.example.com",
     );
+    expect(screen.getByLabelText("官网链接 2")).toHaveValue(
+      "https://relay.example.com/docs",
+    );
 
     await user.click(screen.getByRole("button", { name: "添加" }));
 
@@ -154,6 +158,7 @@ describe("Codex add form: cross-app import", () => {
       name: string;
       notes?: string;
       websiteUrl?: string;
+      websiteUrl2?: string;
       settingsConfig: string;
       presetCategory?: string;
       meta?: { apiFormat?: string };
@@ -161,20 +166,24 @@ describe("Codex add form: cross-app import", () => {
     expect(submitted.name).toBe("Relay One");
     expect(submitted.notes).toBe("主力通道");
     expect(submitted.websiteUrl).toBe("https://relay.example.com");
+    expect(submitted.websiteUrl2).toBe("https://relay.example.com/docs");
     // 「自定义」不写入 category，与手工点自定义预设的既有语义一致
     expect(submitted.presetCategory).toBeUndefined();
-    expect(submitted.meta?.apiFormat).toBe("anthropic");
+    expect(submitted.meta?.apiFormat).toBe("openai_responses");
 
     const parsed = JSON.parse(submitted.settingsConfig) as {
       auth?: Record<string, string>;
       config?: string;
+      modelCatalog?: unknown;
     };
     expect(parsed.auth?.OPENAI_API_KEY).toBe("sk-secret-should-not-leak");
     expect(parsed.config).toContain(
       'base_url = "https://relay.example.com/api"',
     );
-    expect(parsed.config).toContain('model = "claude-sonnet-4-5"');
+    expect(parsed.config).not.toContain('model = "claude-sonnet-4-5"');
+    expect(parsed.config).not.toMatch(/^model\s*=/m);
     expect(parsed.config).toContain('wire_api = "responses"');
+    expect(parsed.modelCatalog).toBeUndefined();
   });
 
   it("never renders the API key anywhere in the dialog", async () => {
@@ -226,6 +235,7 @@ describe("Codex add form: cross-app import", () => {
             name: "Old Codex Relay",
             notes: "旧备注",
             websiteUrl: "https://old.example.com",
+            websiteUrl2: "https://old.example.com/docs",
             settingsConfig: {
               auth: { OPENAI_API_KEY: "sk-old" },
               config: [
@@ -238,6 +248,7 @@ describe("Codex add form: cross-app import", () => {
               ].join("\n"),
             },
             category: "third_party",
+            meta: { apiFormat: "openai_chat" },
           }}
         />
       </QueryClientProvider>,
@@ -267,7 +278,7 @@ describe("Codex add form: cross-app import", () => {
     expect(submitted.name).toBe("Relay One");
     // 导入不得往提交载荷里塞分类；EditProviderDialog 用 ...provider 保留原分类
     expect(submitted.presetCategory).toBeUndefined();
-    expect(submitted.meta?.apiFormat).toBe("anthropic");
+    expect(submitted.meta?.apiFormat).toBe("openai_chat");
 
     const parsed = JSON.parse(submitted.settingsConfig) as {
       auth?: Record<string, string>;
@@ -277,6 +288,8 @@ describe("Codex add form: cross-app import", () => {
     expect(parsed.config).toContain(
       'base_url = "https://relay.example.com/api"',
     );
+    expect(parsed.config).toContain('model = "gpt-5.6-sol"');
+    expect(parsed.config).not.toContain('model = "claude-sonnet-4-5"');
   });
   it("edit mode preserves providerKey, model catalog and extra env keys", async () => {
     const user = userEvent.setup();
@@ -302,12 +315,17 @@ describe("Codex add form: cross-app import", () => {
             name: "Old Codex Relay",
             notes: "旧备注",
             websiteUrl: "https://old.example.com",
+            websiteUrl2: "https://old.example.com/docs",
             settingsConfig: {
               auth: { OPENAI_API_KEY: "sk-old", auth_mode: "chatgpt" },
               config: existingConfig,
-              modelCatalog: { models: [{ model: "gpt-5.6-sol" }] },
+              modelCatalog: {
+                models: [{ model: "gpt-5.6-sol" }],
+                autoReviewModel: "gpt-5.6-sol",
+              },
             },
             category: "third_party",
+            meta: { apiFormat: "openai_chat" },
           }}
         />
       </QueryClientProvider>,
@@ -328,14 +346,22 @@ describe("Codex add form: cross-app import", () => {
     const parsed = JSON.parse(
       (onSubmit.mock.calls[0][0] as { settingsConfig: string }).settingsConfig,
     );
-    expect(parsed.modelCatalog).toEqual({ models: [{ model: "gpt-5.6-sol" }] });
+    expect(
+      (onSubmit.mock.calls[0][0] as { meta?: { apiFormat?: string } }).meta
+        ?.apiFormat,
+    ).toBe("openai_chat");
+    expect(parsed.modelCatalog).toEqual({
+      models: [{ model: "gpt-5.6-sol" }],
+      autoReviewModel: "gpt-5.6-sol",
+    });
     expect(parsed.auth.auth_mode).toBe("chatgpt");
     expect(parsed.auth.OPENAI_API_KEY).toBe("sk-secret-should-not-leak");
     expect(parsed.config).toContain(
       'base_url = "https://relay.example.com/api"',
     );
-    // 来源有模型时覆盖目标模型；保留 TOML 其余行
-    expect(parsed.config).toContain('model = "claude-sonnet-4-5"');
+    // 来源模型不覆盖目标模型；保留 TOML 其余行
+    expect(parsed.config).toContain('model = "gpt-5.6-sol"');
+    expect(parsed.config).not.toContain('model = "claude-sonnet-4-5"');
     expect(parsed.config).toContain('model_reasoning_effort = "high"');
     expect(parsed.config).toContain('wire_api = "responses"');
   });
@@ -381,6 +407,7 @@ describe("Codex add form: cross-app import", () => {
       name: string;
       notes?: string;
       websiteUrl?: string;
+      websiteUrl2?: string;
       settingsConfig: string;
     };
     const parsed = JSON.parse(submitted.settingsConfig) as {
@@ -390,11 +417,12 @@ describe("Codex add form: cross-app import", () => {
     expect(submitted.name).toBe("Relay One");
     expect(submitted.notes).toBe("主力通道");
     expect(submitted.websiteUrl).toBe("https://relay.example.com");
+    expect(submitted.websiteUrl2).toBe("https://relay.example.com/docs");
     expect(parsed.auth?.OPENAI_API_KEY).toBe("sk-secret-should-not-leak");
     expect(parsed.config).toContain(
       'base_url = "https://relay.example.com/api"',
     );
-    expect(parsed.config).toContain('model = "claude-sonnet-4-5"');
+    expect(parsed.config).not.toContain('model = "claude-sonnet-4-5"');
     expect(parsed.config).toContain('wire_api = "responses"');
   });
   it("claude add mode keeps the import after a preset was selected first", async () => {
@@ -463,9 +491,9 @@ describe("Codex add form: cross-app import", () => {
     expect(submitted.name).toBe("Relay Two");
     expect(parsed.env?.ANTHROPIC_AUTH_TOKEN).toBe("sk-secret-should-not-leak");
     expect(parsed.env?.ANTHROPIC_BASE_URL).toBe("https://relay.example.com/v1");
-    expect(parsed.env?.ANTHROPIC_MODEL).toBe("gpt-5.6-sol");
-    // 来源（codex）声明的是 openai_responses，claude 支持该取值
-    expect(submitted.meta?.apiFormat).toBe("openai_responses");
+    expect(parsed.env?.ANTHROPIC_MODEL).toBeUndefined();
+    // 来源（codex）声明的是 openai_responses，但导入不改目标上游格式
+    expect(submitted.meta?.apiFormat).toBe("anthropic");
   });
   it("gemini add mode keeps the import after a preset was selected first", async () => {
     // gemini 没有监听 selectedPresetId 的 state 重建 effect，但第三轮验收只
@@ -506,6 +534,6 @@ describe("Codex add form: cross-app import", () => {
       "https://relay.example.com/api",
     );
     expect(parsed.env?.GEMINI_API_KEY).toBe("sk-secret-should-not-leak");
-    expect(parsed.env?.GEMINI_MODEL).toBe("claude-sonnet-4-5");
+    expect(parsed.env?.GEMINI_MODEL).toBeUndefined();
   });
 });

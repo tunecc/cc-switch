@@ -14,7 +14,6 @@ import {
   buildImportedSettingsConfig,
   patchImportedSettingsConfig,
   readImportableProviderFields,
-  resolveImportedApiFormat,
 } from "@/utils/providerImport";
 
 /** 新建按模板重建；编辑只在既有配置上覆盖导入范围内的键。 */
@@ -30,8 +29,6 @@ export interface ProviderImportApplyHandlers {
     settingsConfig: Record<string, unknown>,
     mode: ProviderImportMode,
   ) => void;
-  /** 写入上游 API 格式；目标应用不保存该字段时不必传 */
-  applyApiFormat?: (format: string) => void;
   /** 写入认证字段名（Claude 的 AUTH_TOKEN / API_KEY），避免 UI 与配置不一致 */
   applyAuthField?: (field: string) => void;
 }
@@ -64,7 +61,7 @@ export function useProviderImportApply({
   resetPresetSelection,
   handlers,
 }: UseProviderImportApplyOptions) {
-  const { syncAppState, applyApiFormat, applyAuthField } = handlers;
+  const { syncAppState, applyAuthField } = handlers;
 
   return useCallback(
     (sourceAppId: AppId, sourceProvider: Provider) => {
@@ -72,7 +69,6 @@ export function useProviderImportApply({
       const importable = {
         baseUrl: fields.baseUrl,
         apiKey: fields.apiKey,
-        defaultModel: fields.defaultModel,
       };
       const mode: ProviderImportMode = isEditMode ? "edit" : "add";
       const settingsConfig = isEditMode
@@ -84,19 +80,18 @@ export function useProviderImportApply({
         : buildImportedSettingsConfig(appId, importable);
 
       resetPresetSelection();
-      // 只覆盖身份字段与配置；图标、第二个官网链接等保持用户当前填写。
+      // 只覆盖身份字段与配置；图标、图标颜色等不在导入范围内的字段保持当前填写。
       form.reset({
         ...form.getValues(),
         name: fields.name,
         notes: fields.notes,
         websiteUrl: fields.websiteUrl,
+        websiteUrl2: fields.websiteUrl2,
         settingsConfig: JSON.stringify(settingsConfig, null, 2),
       });
 
       syncAppState?.(settingsConfig, mode);
 
-      const apiFormat = resolveImportedApiFormat(appId, fields.apiFormat);
-      if (apiFormat) applyApiFormat?.(apiFormat);
       const env = settingsConfig.env;
       if (env && typeof env === "object" && !Array.isArray(env)) {
         const envRecord = env as Record<string, unknown>;
@@ -113,7 +108,6 @@ export function useProviderImportApply({
       isEditMode,
       resetPresetSelection,
       syncAppState,
-      applyApiFormat,
       applyAuthField,
     ],
   );
