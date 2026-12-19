@@ -379,7 +379,6 @@ const asRecordOrEmpty = (value: unknown): Record<string, unknown> =>
 const asTrimmedString = (value: unknown): string =>
   typeof value === "string" ? value.trim() : "";
 
-
 const KEBAB_KEY = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 // ZCode 的 providerId 允许字母、数字、连字符、冒号、下划线
 const ZCODE_KEY = /^[a-zA-Z0-9:_-]+$/;
@@ -391,10 +390,6 @@ const isJson = (text: string) => {
     return false;
   }
 };
-type LocalProxyRequestOverridesBuildResult = ReturnType<
-  typeof buildLocalProxyRequestOverrides
->;
-
 export interface ProviderFormProps {
   appId: AppId;
   providerId?: string;

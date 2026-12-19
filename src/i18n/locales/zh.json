@@ -1264,7 +1264,6 @@
     "uninstallCommandCopyFailed": "复制失败，请手动选择并复制命令。",
     "oneClickInstallHint": "选择应用，查看适用于当前平台的安装方式。",
     "installDocsOpenFailed": "无法打开官方下载页面。",
-    "oneClickInstallHint": "安装或升级 Claude Code / Codex / Gemini CLI / Grok Build / OpenCode / OpenClaw / Hermes / Pi / MiniMax Code / Oh My Pi",
     "localEnvCheck": "本地环境检查",
     "updateAllTools": "全部升级（{{count}}）",
     "currentVersion": "当前版本",
