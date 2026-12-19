@@ -5,6 +5,16 @@ All notable changes to CC Switch will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.58-2] - 2026-12-19
+
+### Changed
+
+- **Cross-App Provider Import**: Importing from another app now migrates only the name, notes, website URL 1/2, API key and request URL; the import preview lists the same six fields. Default models, model lists/catalogs and `meta.apiFormat` are no longer read or written. New providers use the target app's skeleton without the source model (Codex clears the template `model` and never creates `modelCatalog`; Grok Build keeps its minimal `grok-4.7` skeleton), while editing a provider only replaces the request URL and API key and preserves its models, `modelCatalog`, `meta.apiFormat` and other configuration.
+
+### Fixed
+
+- **Codex Import Auto-Review Model**: Applying an imported provider in edit mode no longer clears `codexAutoReviewModel` as a side effect of resetting the Codex form.
+
 ## [4.0.58-1] - 2026-12-19
 
 ### Changed
