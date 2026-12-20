@@ -43,6 +43,12 @@ Switching providers or modes can restart the Codex, Claude Desktop and Antigravi
 ### Internal
 
 - **Test Isolation** (#10764; 3930b0d92): Launcher, connection-error and ZenMux quota tests no longer depend on an installed agy or the system proxy.
+## [4.0.59-1] - 2026-12-20
+
+### Changed
+
+- **Upstream Sync**: Rebased the fork onto upstream `v4.0.59`, including DeepSeek peak and off-peak pricing, long-context pricing icons, preset updates for GLM-5.4, Step 5, Qwen4 Max, OpenDesign, Vercel Token Pass and GPT-6.3 Astra, Gemini Helium pricing, Codex compaction passthrough, DeepSeek Harness subagent filtering, and the related Linux path fixes. Three unpublished commits after the tag are not included.
+- **Fork preservation**: Kept fork-specific model badges and quick switching, Claude auto-review model sync, per-model connectivity tests, six-field cross-app import, dual website links, provider menus and ordering, add-provider mouse-button behavior, sidebar visibility, tray left-click behavior, and the updater/`stream_check` removals. No user-visible feature required choosing only one side.
 
 ## [4.0.59] - 2026-12-19
 
