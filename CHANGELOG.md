@@ -5,6 +5,13 @@ All notable changes to CC Switch will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.59-1] - 2026-12-20
+
+### Changed
+
+- **Upstream Sync**: Rebased the fork onto upstream `v4.0.59`, including DeepSeek peak and off-peak pricing, long-context pricing icons, preset updates for GLM-5.4, Step 5, Qwen4 Max, OpenDesign, Vercel Token Pass and GPT-6.3 Astra, Gemini Helium pricing, Codex compaction passthrough, DeepSeek Harness subagent filtering, and the related Linux path fixes. Three unpublished commits after the tag are not included.
+- **Fork preservation**: Kept fork-specific model badges and quick switching, Claude auto-review model sync, per-model connectivity tests, six-field cross-app import, dual website links, provider menus and ordering, add-provider mouse-button behavior, sidebar visibility, tray left-click behavior, and the updater/`stream_check` removals. No user-visible feature required choosing only one side.
+
 ## [4.0.59] - 2026-12-19
 
 DeepSeek V4+ Flash and Pro requests are priced by peak and off-peak hours, on by default for the providers known to charge that way. Presets move to GLM-5.4, Step 5, Qwen4 Max, GPT-6.2 Sol and GPT-6.3 Astra, and several Claude Code and Claude Desktop presets declare their 1M context window. StepFun retired `step-5-preview` from Step Plan on 2026-12-18; saved providers are not changed and need `step-5` set by hand. Codex compaction works through native Responses relays that return their own compaction item. In-app RPM updates work on Fedora 45, but v4.0.58 and earlier need one manual install first. Other changes add the OpenDesign and Vercel Token Pass presets, price Gemini Helium, and hide DeepSeek Harness subagent sessions from the session list.

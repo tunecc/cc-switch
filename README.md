@@ -197,6 +197,16 @@
 - **本地化**：上游 `quota.pace` 与 fork 专属 `quota.balanceUsedUp` 在同一 `quota` 对象内并存。
 - **CI 与发布**：fork 保持 `codegen-units = 1`（不采纳上游 16）、独立 WSL2 job（`continue-on-error`）、nextest 与裁剪发布范围。本轮无数据库 schema 升级，无新增运行时依赖。
 
+### 23. 上游 v4.0.58–v4.0.59 终态与 fork 边界
+
+本轮同步把上游 `v4.0.58..v4.0.59` 的 16 个提交完整落地，fork 的 272 个提交按原顺序重放；目标锁定已发布 tag `v4.0.59^{}`，tag 后 `upstream/main` 的 3 个未发布提交不纳入本轮。
+
+- **计价与预设**：DeepSeek 峰谷计价、请求日志长上下文图标、Gemini Helium 定价，以及 GLM-5.4、Step 5、Qwen4 Max、OpenDesign、Vercel Token Pass、GPT-6.3 Astra 和 1M 预设上下文按上游落地。fork 的 Claude `[1M]` 徽章与预设里的 1M 上下文不是同一功能，都保留；预设继续只过滤 `hidden`。
+- **协议与修复**：Codex 原生压缩透传上游 compaction、隐藏 DeepSeek Harness 子会话、CodeBuddy 缺少 CLI 的说明、POSIX 工具路径加引号、Linux 终端不再依赖外部 `which`，均按上游。
+- **没有二选一重叠**：共同改动的 30 个文件里，峰谷计价与第二官网、侧栏、导入和审查模型并存；上游对应用内更新器的 RPM 6 修复不恢复已关闭的更新器。
+- **fork 行为保持**：模型徽章与快捷切换（Grok Build 原生格式）、Claude 自动审查模型同步、逐模型连通性测试、六个字段的跨应用导入、双官网、供应商右键菜单与置顶置底、左键直达自定义且只应用一次、侧栏显隐和托盘左键切换均保留。
+- **裁剪与发布边界**：updater 与 `stream_check` 仍不可达；`createUpdaterArtifacts` 为 `false`，`codegen-units = 1`、tunecc 仓库、fork CI 和未签名发布范围保持。四处版本统一为 `4.0.59-1`；CHANGELOG 同时保留上游 `4.0.59` 与 fork `4.0.59-1` 段落。
+
 ### 22. 上游 v4.0.55–v4.0.58 终态与 fork 边界
 
 本轮同步把上游 `v4.0.54..v4.0.58` 的 130 个提交完整落地，fork 的 267 个提交按原顺序重放；目标锁定已发布 tag `v4.0.58^{}`，tag 后 `upstream/main` 的 1 个未发布提交 `0b7e5cba5` 不纳入本轮。
