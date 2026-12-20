@@ -702,3 +702,14 @@ rebase 时需 **保留 fork 侧改动** 的文件清单：
 - **更新器 / stream_check 边界不变**：updater 与 `stream_check` 可达链路保持不可达；fork CI、未签名发布范围、`createUpdaterArtifacts: false` 与 `codegen-units = 1` 不变。
 - **保真复算口径**：新增 `scripts/fidelity-v458.py`，四 ref 为 `v4.0.58` / `v4.0.54` / `pre-sync-v458` / `HEAD`；读候选时合并工作区未提交修改，并分别校验上游键顺序与 fork 专属键相对顺序。正式产物目录、脚本自身与 `scripts/__pycache__/` 不计入 fork 差异面。
 - **验证结果（Build 终态）**：在项目固定 `rustc/cargo 1.95` 与 `node@24` PATH 下，`pnpm typecheck`、`pnpm format:check`、`pnpm knip` 通过；`pnpm exec vitest run` 按 417 个文件拆 11 批低并发执行（每批 `--maxWorkers=2 --minWorkers=1 --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2`，`NODE_OPTIONS=--max-old-space-size=3072`），**417 文件 / 6012 用例**全部通过，未整跑一次。`cargo fmt --check`、`cargo check --all-targets`（无锁）、`cargo check --locked --all-targets`、`cargo clippy --locked --all-targets -- -D warnings`、`cargo test --locked --all-targets -- --test-threads=4` 全部通过（**6240 passed / 14 ignored / 0 failed**），无锁检查未改写 `Cargo.lock`。
+
+### 4.29 v4.0.58–v4.0.59 轮的叠加要点（2026-12-20 同步实测）
+
+上游 `v4.0.58..v4.0.59` 共 16 个非 merge 提交；目标锁定已发布 tag `v4.0.59^{}` = `f9b7253b182adb89e7e8196918e0faa25df4bc74`，不纳入 tag 后 `upstream/main` 的 3 个未发布提交（`4badb5c2e`、`3930b0d92`、`8cb37ad54`）。同步前 `v4.0.58..pre-sync-v459` 的 272 个 fork 提交按原顺序完整重放；`replay-map.tsv` 实测 272 行，patch-id 269 个相同、3 个不同、判空丢弃 0、主题顺序偏差 0。3 处差异都是冲突停车：`feat: disable in-app updater` 删除 `app_update.rs` 并保留关闭更新器的命令桩，不吸收上游 RPM 6 安装实现；`chore(sync): finalize upstream v4.0.58 overlay` 与 `chore(release): v4.0.58-2` 保留上游 `4.0.59` 更新说明，版本号仍按当时的 fork 发布流转，终态再统一为 `4.0.59-1`。
+
+- **没有「上游与 fork 同功能二选一」**：DeepSeek 峰谷计价、长上下文图标、预设目录、Gemini Helium、Codex compaction 透传、DeepSeek Harness 子会话、CodeBuddy CLI 说明和 Linux 路径修复都与 fork 现有功能并存。`hidden` 预设字段、第二官网、跨应用导入和自动审查模型保持。
+- **版本与发布**：四处版本统一为 `4.0.59-1`；`Cargo.toml` 保持 tunecc repository 与 `codegen-units = 1`，`tauri.conf.json` 保持 `createUpdaterArtifacts: false`；CHANGELOG 保留上游 `4.0.59` 并新增 fork `4.0.59-1`；README 新增第 23 节；`src/whats-new/4.0.59.json` 来自目标 tag。
+- **更新器 / stream_check 边界不变**：不恢复 `app_update.rs`，不把 RPM 6 修复重新打开应用内更新。
+- **保真复算口径**：新增 `scripts/fidelity-v459.py`，四 ref 为 `v4.0.59` / `v4.0.58` / `pre-sync-v459` / `HEAD`。正式产物目录、脚本自身与 `scripts/__pycache__/` 不计入 fork 差异面。`settings.rs` 的行集残差只来自上游把已删除的非 Windows 安装调用改写成 `crate::app_update::install_update`，更新器命令仍不恢复。
+- **验证结果（Build 终态）**：在项目固定 `rustc/cargo 1.95`（PATH 把 rustup 的 1.95 放在 Homebrew 之前，避免 clippy 0.1.100）与 `node@24` 下，`pnpm typecheck`、`pnpm format:check`、`pnpm knip` 通过；`pnpm exec vitest run` 按 418 个文件拆 11 批低并发执行（每批 `--maxWorkers=2 --minWorkers=1 --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2`，`NODE_OPTIONS=--max-old-space-size=3072`），**418 文件 / 6068 用例**全部通过，未整跑一次。`cargo fmt --check`、`cargo check --all-targets`（无锁）、`cargo check --locked --all-targets`、`cargo clippy --locked --all-targets -- -D warnings`、`cargo test --locked --all-targets -- --test-threads=4` 全部通过（**6264 passed / 14 ignored / 0 failed**），无锁检查未改写 `Cargo.lock`。
+
