@@ -1,0 +1,425 @@
+# comet-execution: managed-run
+schema: comet.native.v4
+name: readme-fork-diff-rewrite
+language: zh-CN
+phase: archive
+status: done
+state_version: 8
+brief: brief.md
+document_constraints_version: 3
+spec_changes: []
+workspace:
+  isolation: current
+  change_branch: main
+  target_branch: main
+  finish: null
+loop:
+  stage: done
+  goal_cycle: 1
+  iteration: 1
+  attempt: 1
+  retry_epoch: 0
+  failed_iteration_count: 0
+  no_progress_count: 0
+  execution_failure_count: 0
+  previous_unresolved_ids: []
+  next_action: null
+acceptance:
+  - id: A1
+    source: brief.md
+    text: A1：`README.md` 不再包含逐轮同步记录（无「上游 v4.0.x–v4.0.y 终态 / 本轮同步」段落，无 15–24
+      编号章节），只保留差异、fork 定位、版本号与同步入口。
+    result: passed
+    reason:
+      text: README 135 行；独立 grep 无「终态与 fork 边界」「本轮同步」或 15–24 编号章节，只保留差异、fork
+        定位、版本号、同步入口与维护规则一句话。
+      truncated: false
+  - id: A2
+    source: brief.md
+    text: A2：差异按主题分组，条目以用户可见行为为主；编号连续无倒序、无重复。
+    result: passed
+    reason:
+      text: "### 1–5 五个主题连续，无倒序、无重复；条目按供应商管理、模型与检测、界面与托盘、构建发布、其他小调整组织，以用户可见行为为主。"
+      truncated: false
+  - id: A3
+    source: brief.md
+    text: A3：现有 1–14 节仍有效的 fork 差异逐项保留（构建标识/DevPanel、左键自定义右键预设、Claude
+      表单、可搜索模型、模型徽章与快捷切换含 Grok
+      Build、侧栏显隐、关闭自动更新、打包范围、右键菜单与顶部插入、连通性测试、双官网、跨应用导入、托盘左键、其他小调整）。
+    result: passed
+    reason:
+      text: 旧 README 第 1–14 节逐项映射到新主题，覆盖脚本 14/14 与关键词组 10/10
+        通过；跨应用导入按当前源码修正为六字段、来源为全部已启用应用。
+      truncated: false
+  - id: A4
+    source: brief.md
+    text: "A4：第 15–24 节中的长期边界仍可见（updater/`stream_check` 不可达、`createUpdaterArtifacts:
+      false`、`codegen-units = 1`、tunecc 仓库、CI/发布裁剪、`macos-15-intel`、agy 例外、版本
+      `4.0.60-1`），归入相应主题，不丢失。"
+    result: passed
+    reason:
+      text: updater 依赖缺席、stream_check_provider
+        不可达、createUpdaterArtifacts=false、codegen-units=1、tunecc
+        仓库、CI/发布裁剪、macos-15-intel、agy 例外与 4.0.60-1 均在新 README 可见，并有源码/配置证据。
+      truncated: false
+  - id: A5
+    source: brief.md
+    text: A5：`docs/HOW_TO_REBASE_UPSTREAM.md` 新增维护约定（同步轮次只记录在 HOW_TO §4.x 与
+      CHANGELOG），README 同步段与该约定一致。
+    result: passed
+    reason:
+      text: HOW_TO 新增 §5「文档维护约定」，明确同步轮次只写 HOW_TO §4.x 与 CHANGELOG；README「与上游同步」段与之一致。
+      truncated: false
+  - id: A6
+    source: brief.md
+    text: A6：文档检查通过：相对链接目标存在、`git diff --check` 无空白错误、README
+      版本与四处版本文件一致；保留的差异断言与当前源码/测试一致（抽查取证）。
+    result: passed
+    reason:
+      text: 相对链接存在；四处版本文件均为 4.0.60-1；git diff --check 通过；24 项源码断言、旧节覆盖与变更范围检查全部通过。
+      truncated: false
+builder_handoff:
+  candidate_id: readme-fork-diff-rewrite:3
+  identity_provider: skill-coordinated
+  builder_execution_ref: bda19f18-78cd-4275-9a18-8619af3f2ad3
+  iteration: 1
+  summary:
+    text: 重写 README.md 为按主题组织的 fork 差异文档：删除第 15–24 节逐轮同步记录，按供应商管理 / 模型与检测 / 界面与托盘 /
+      构建发布与边界 / 其他小调整五组重排，条目前置用户可见行为；修正跨应用导入的过时描述（六字段、来源为全部已启用应用）；保留版本号
+      4.0.60-1、上游同步入口与长期边界。在 docs/HOW_TO_REBASE_UPSTREAM.md 新增
+      §5「文档维护约定」，固化同步轮次只写 HOW_TO §4.x 与 CHANGELOG、README 不再追加逐轮记录。
+    truncated: false
+  addressed_acceptance_ids:
+    - A1
+    - A2
+    - A3
+    - A4
+    - A5
+    - A6
+  acceptance_review:
+    - id: A1
+      status: implemented-with-evidence
+      evidence:
+        - stale-sync-sections
+        - relative-links
+      note: README 无逐轮同步段落，仅保留差异、fork 定位、版本号、同步入口和维护规则一句话。
+    - id: A2
+      status: implemented-with-evidence
+      evidence:
+        - theme-numbering
+      note: 五个主题编号连续，条目按用户可见行为组织，无重复。
+    - id: A3
+      status: implemented-with-evidence
+      evidence:
+        - retained-differences-coverage
+        - fact-spot-checks
+        - cross-app-import-correction
+      note: 1–14 节仍有效的 fork 差异逐项保留；旧导入描述已按当前源码修正。
+    - id: A4
+      status: implemented-with-evidence
+      evidence:
+        - retained-differences-coverage
+        - version-consistency
+        - fact-spot-checks
+      note: updater/stream_check
+        不可达、createUpdaterArtifacts=false、codegen-units=1、tunecc
+        仓库、CI/发布裁剪、macos-15-intel、agy 例外与 4.0.60-1 均可见。
+    - id: A5
+      status: implemented-with-evidence
+      evidence:
+        - maintenance-rule
+      note: HOW_TO §5 维护约定与 README 同步段一致。
+    - id: A6
+      status: implemented-with-evidence
+      evidence:
+        - git-diff-check
+        - relative-links
+        - version-consistency
+        - fact-spot-checks
+      note: 空白、链接、版本与保留断言的事实抽查全部通过。
+  checks:
+    - name:
+        text: git-diff-check
+        truncated: false
+      result: passed
+      note:
+        text: "`git diff --check` exit 0；工作区仅 README.md 与 docs/HOW_TO_REBASE_UPSTREAM.md
+          变更（+80/−207）。"
+        truncated: false
+      acceptance_ids:
+        - A6
+    - name:
+        text: relative-links
+        truncated: false
+      result: passed
+      note:
+        text: README 唯一相对链接 docs/HOW_TO_REBASE_UPSTREAM.md 存在；其余为上游 README、fork
+          Releases、Tauri 固定外链。
+        truncated: false
+      acceptance_ids:
+        - A1
+        - A6
+    - name:
+        text: stale-sync-sections
+        truncated: false
+      result: passed
+      note:
+        text: README 中无「终态与 fork 边界」「本轮同步」或 15–24 编号章节；只保留一句维护规则与同步入口。
+        truncated: false
+      acceptance_ids:
+        - A1
+    - name:
+        text: theme-numbering
+        truncated: false
+      result: passed
+      note:
+        text: 主题编号 1–5 连续，无倒序、无重复；差异条目以用户可见行为为主。
+        truncated: false
+      acceptance_ids:
+        - A2
+    - name:
+        text: retained-differences-coverage
+        truncated: false
+      result: passed
+      note:
+        text: 逐项关键词核对 18 组全 PASS：DevPanel、左键自定义/右键预设、Claude 表单、可搜索模型、徽章与快捷切换、Grok
+          Build、agy
+          例外、侧栏五开关、关闭自动更新、打包范围、右键菜单/顶部插入、连通性/stream_check、双官网、跨应用导入、托盘左键、其他小调整、CI
+          边界、版本。
+        truncated: false
+      acceptance_ids:
+        - A3
+        - A4
+    - name:
+        text: version-consistency
+        truncated: false
+      result: passed
+      note:
+        text: package.json、src-tauri/Cargo.toml、src-tauri/tauri.conf.json、src-tauri/Cargo.lock
+          四处均为 4.0.60-1；README 声明一致。
+        truncated: false
+      acceptance_ids:
+        - A4
+        - A6
+    - name:
+        text: fact-spot-checks
+        truncated: false
+      result: passed
+      note:
+        text: 24 项静态断言全 PASS：dev:fork、IS_FORK_BUILD、五侧栏开关、updater
+          依赖缺席、stream_check_provider
+          不可达、createUpdaterArtifacts=false、codegen-units=1、tunecc
+          repository、release macos-15-intel、auto-rerun 最多 4 轮、右键置顶置底、sortIndex=0
+          顶部插入、导入六字段、agy 与 Grok 官方卡例外、README 无「10 个应用」旧说法。
+        truncated: false
+      acceptance_ids:
+        - A3
+        - A4
+        - A6
+    - name:
+        text: maintenance-rule
+        truncated: false
+      result: passed
+      note:
+        text: HOW_TO 新增 §5「文档维护约定」；README「与上游同步」段与之一致：同步轮次只写 HOW_TO §4.x 与
+          CHANGELOG，README 不再追加逐轮记录。
+        truncated: false
+      acceptance_ids:
+        - A5
+    - name:
+        text: cross-app-import-correction
+        truncated: false
+      result: passed
+      note:
+        text: 源码核对：导入字段为名称/备注/官网链接 1/2/API Key/请求地址六项，来源为全部已启用且有供应商的应用；README 已修正旧「10
+          个应用/默认模型迁移」描述。
+        truncated: false
+      acceptance_ids:
+        - A3
+        - A6
+  checks_truncated: false
+  known_limits:
+    - text: 仅文档改动，未运行前端/后端测试（代码未改）。
+      truncated: false
+    - text: README.md 与 HOW_TO 不在项目 `format:check` 的 glob 覆盖范围；格式门禁使用 `git diff
+        --check` 与相对链接检查。
+      truncated: false
+    - text: Claude Desktop 的完整 URL 开关来自上游，未列入 fork 差异；相关同步记录保留在 HOW_TO §4.x。
+      truncated: false
+  known_limits_truncated: false
+  review: null
+  submitted_at: 2026-12-22T11:22:45.681Z
+blockers: []
+verification:
+  candidate_id: readme-fork-diff-rewrite:3
+  identity_provider: skill-coordinated
+  verifier_execution_ref: bda19f18-78cd-4275-9a18-8619af3f2ad3
+  iteration: 1
+  attempt: 1
+  assurance: self-reviewed
+  verdict: pass
+  checks: []
+  reported_checks:
+    - name:
+        text: git-diff-check
+        truncated: false
+      result: passed
+      usage: rerun
+      build_check_index: 0
+      note:
+        text: Verifier 独立重跑 `git diff --check` exit 0；`git diff --name-only` 仅 README.md
+          与 docs/HOW_TO_REBASE_UPSTREAM.md。
+        truncated: false
+      acceptance_ids:
+        - A6
+    - name:
+        text: relative-links
+        truncated: false
+      result: passed
+      usage: rerun
+      build_check_index: 1
+      note:
+        text: Verifier 独立解析 README 链接：唯一相对链接 docs/HOW_TO_REBASE_UPSTREAM.md
+          存在；其余为固定外部地址。
+        truncated: false
+      acceptance_ids:
+        - A1
+        - A6
+    - name:
+        text: stale-sync-sections
+        truncated: false
+      result: passed
+      usage: rerun
+      build_check_index: 2
+      note:
+        text: Verifier 独立 grep：README 无「终态与 fork 边界」「本轮同步」或 15–24 编号章节。
+        truncated: false
+      acceptance_ids:
+        - A1
+    - name:
+        text: theme-numbering
+        truncated: false
+      result: passed
+      usage: rerun
+      build_check_index: 3
+      note:
+        text: Verifier 独立解析：### 1–5 主题编号连续，无倒序、无重复。
+        truncated: false
+      acceptance_ids:
+        - A2
+    - name:
+        text: retained-differences-coverage
+        truncated: false
+      result: passed
+      usage: rerun
+      build_check_index: 4
+      note:
+        text: Verifier 独立映射旧 README 第 1–14 节到新 README，14/14 节与 10/10
+          关键词组全覆盖；旧导入描述已按源码修正。
+        truncated: false
+      acceptance_ids:
+        - A3
+        - A4
+    - name:
+        text: version-consistency
+        truncated: false
+      result: passed
+      usage: rerun
+      build_check_index: 5
+      note:
+        text: Verifier 独立读取
+          package.json、src-tauri/Cargo.toml、src-tauri/tauri.conf.json、src-tauri/Cargo.lock，均为
+          4.0.60-1。
+        truncated: false
+      acceptance_ids:
+        - A4
+        - A6
+    - name:
+        text: fact-spot-checks
+        truncated: false
+      result: passed
+      usage: rerun
+      build_check_index: 6
+      note:
+        text: Verifier 独立复核源码/配置：dev:fork、五侧栏开关、updater 缺席、stream_check_provider
+          不可达、createUpdaterArtifacts=false、codegen-units=1、tunecc、macos-15-intel、auto-rerun、sortIndex=0、agy/Grok
+          例外、website_url_2 迁移、apiFormat 端点行均属实。
+        truncated: false
+      acceptance_ids:
+        - A3
+        - A4
+        - A6
+    - name:
+        text: maintenance-rule
+        truncated: false
+      result: passed
+      usage: rerun
+      build_check_index: 7
+      note:
+        text: Verifier 读取 HOW_TO §5 与 README 同步段，维护约定一致：同步轮次只写 HOW_TO §4.x 与 CHANGELOG。
+        truncated: false
+      acceptance_ids:
+        - A5
+    - name:
+        text: cross-app-import-correction
+        truncated: false
+      result: passed
+      usage: rerun
+      build_check_index: 8
+      note:
+        text: Verifier 复核导入实现：六字段、来源为全部已启用且有供应商的应用；README 无「10 个应用/默认模型迁移」旧说法。
+        truncated: false
+      acceptance_ids:
+        - A3
+        - A6
+    - name:
+        text: verify-scope
+        truncated: false
+      result: passed
+      usage: new
+      note:
+        text: 独立范围核对：README_ZH/DE/KO/TR 未改动，无代码或 CI 变更；未跟踪项仅为 Comet 正式产物与既有
+          scripts/clean-target.sh。
+        truncated: false
+      acceptance_ids:
+        - A6
+  summary:
+    text: 独立复核最终 README 与 HOW_TO：同步流水账已移除、主题分组连续、1–14 节差异全部保留、15–24
+      节长期边界可见、维护规则一致；链接、四处版本、空白检查与源码事实抽查均通过。范围仅两个文档，无代码与上游多语言 README 改动。
+    truncated: false
+  risks: []
+  risks_truncated: false
+  completed_at: 2026-12-22T11:23:39.658Z
+history:
+  - goal_cycle: 1
+    iteration: 1
+    attempt: 1
+    outcome: pass
+    unresolved_ids: []
+    summary:
+      text: 独立复核最终 README 与 HOW_TO：同步流水账已移除、主题分组连续、1–14 节差异全部保留、15–24
+        节长期边界可见、维护规则一致；链接、四处版本、空白检查与源码事实抽查均通过。范围仅两个文档，无代码与上游多语言 README 改动。
+      truncated: false
+    completed_at: 2026-12-22T11:23:39.658Z
+history_overflow:
+  dropped_entries: 0
+  first_dropped_at: null
+  last_dropped_at: null
+  outcome_counts:
+    pass: 0
+    fail: 0
+    blocked: 0
+    execution-error: 0
+    recovery: 0
+verification_result: pass
+verification_report: verification.md
+archived: true
+created_at: 2026-12-22T11:12:22.004Z
+archive_receipt:
+  runId: readme-fork-diff-rewrite
+  change: readme-fork-diff-rewrite
+  archiveRef: 2026-12-22-readme-fork-diff-rewrite
+  transactionId: c7e4881a-b5e3-415c-aefc-76100f4a3057
+  stateVersion: 8
+  specs: []
+run_checkpoint: {"schema":"comet.workflow-run-checkpoint.v2","hash":"2ae8adf615a42ed23f3d176ac70827ffa281d67dc06115f4237ec642a8164621","run":{"protocolVersion":1,"schemaVersion":1,"runId":"readme-fork-diff-rewrite","revision":1,"workflow":{"id":"comet-native","version":"4","hash":"a4e64ffbd76a550331a69bca1a149bcae73b6fabe8117152be4bfc1abf28d8eb"},"definitionHashes":{"[\"comet-native\",\"4\"]":"a4e64ffbd76a550331a69bca1a149bcae73b6fabe8117152be4bfc1abf28d8eb"},"initialStateHash":"37b5887004c75a3e4bc0ad6c11ba319fac1fbab0709e882919dfa9ce784d6f45","input":{"artifactRootRef":"docs","name":"readme-fork-diff-rewrite","task":"现在我们计划改写一下我们的 README 文件，我们只写与上游的差异，然后现在我感觉写的有点太乱太杂了，这个主要的可以 MCP 工具上网研究一下别人的。别人的服务项目是如何写，与上游的区别的，这样学习一下，我们来写会更好。"},"state":{"acceptance":[{"id":"A1","reason":{"text":"README 135 行；独立 grep 无「终态与 fork 边界」「本轮同步」或 15–24 编号章节，只保留差异、fork 定位、版本号、同步入口与维护规则一句话。","truncated":false},"result":"passed","source":"brief.md","text":"A1：`README.md` 不再包含逐轮同步记录（无「上游 v4.0.x–v4.0.y 终态 / 本轮同步」段落，无 15–24 编号章节），只保留差异、fork 定位、版本号与同步入口。"},{"id":"A2","reason":{"text":"### 1–5 五个主题连续，无倒序、无重复；条目按供应商管理、模型与检测、界面与托盘、构建发布、其他小调整组织，以用户可见行为为主。","truncated":false},"result":"passed","source":"brief.md","text":"A2：差异按主题分组，条目以用户可见行为为主；编号连续无倒序、无重复。"},{"id":"A3","reason":{"text":"旧 README 第 1–14 节逐项映射到新主题，覆盖脚本 14/14 与关键词组 10/10 通过；跨应用导入按当前源码修正为六字段、来源为全部已启用应用。","truncated":false},"result":"passed","source":"brief.md","text":"A3：现有 1–14 节仍有效的 fork 差异逐项保留（构建标识/DevPanel、左键自定义右键预设、Claude 表单、可搜索模型、模型徽章与快捷切换含 Grok Build、侧栏显隐、关闭自动更新、打包范围、右键菜单与顶部插入、连通性测试、双官网、跨应用导入、托盘左键、其他小调整）。"},{"id":"A4","reason":{"text":"updater 依赖缺席、stream_check_provider 不可达、createUpdaterArtifacts=false、codegen-units=1、tunecc 仓库、CI/发布裁剪、macos-15-intel、agy 例外与 4.0.60-1 均在新 README 可见，并有源码/配置证据。","truncated":false},"result":"passed","source":"brief.md","text":"A4：第 15–24 节中的长期边界仍可见（updater/`stream_check` 不可达、`createUpdaterArtifacts: false`、`codegen-units = 1`、tunecc 仓库、CI/发布裁剪、`macos-15-intel`、agy 例外、版本 `4.0.60-1`），归入相应主题，不丢失。"},{"id":"A5","reason":{"text":"HOW_TO 新增 §5「文档维护约定」，明确同步轮次只写 HOW_TO §4.x 与 CHANGELOG；README「与上游同步」段与之一致。","truncated":false},"result":"passed","source":"brief.md","text":"A5：`docs/HOW_TO_REBASE_UPSTREAM.md` 新增维护约定（同步轮次只记录在 HOW_TO §4.x 与 CHANGELOG），README 同步段与该约定一致。"},{"id":"A6","reason":{"text":"相对链接存在；四处版本文件均为 4.0.60-1；git diff --check 通过；24 项源码断言、旧节覆盖与变更范围检查全部通过。","truncated":false},"result":"passed","source":"brief.md","text":"A6：文档检查通过：相对链接目标存在、`git diff --check` 无空白错误、README 版本与四处版本文件一致；保留的差异断言与当前源码/测试一致（抽查取证）。"}],"archived":true,"blockers":[],"brief":"brief.md","builder_handoff":{"acceptance_review":[{"evidence":["stale-sync-sections","relative-links"],"id":"A1","note":"README 无逐轮同步段落，仅保留差异、fork 定位、版本号、同步入口和维护规则一句话。","status":"implemented-with-evidence"},{"evidence":["theme-numbering"],"id":"A2","note":"五个主题编号连续，条目按用户可见行为组织，无重复。","status":"implemented-with-evidence"},{"evidence":["retained-differences-coverage","fact-spot-checks","cross-app-import-correction"],"id":"A3","note":"1–14 节仍有效的 fork 差异逐项保留；旧导入描述已按当前源码修正。","status":"implemented-with-evidence"},{"evidence":["retained-differences-coverage","version-consistency","fact-spot-checks"],"id":"A4","note":"updater/stream_check 不可达、createUpdaterArtifacts=false、codegen-units=1、tunecc 仓库、CI/发布裁剪、macos-15-intel、agy 例外与 4.0.60-1 均可见。","status":"implemented-with-evidence"},{"evidence":["maintenance-rule"],"id":"A5","note":"HOW_TO §5 维护约定与 README 同步段一致。","status":"implemented-with-evidence"},{"evidence":["git-diff-check","relative-links","version-consistency","fact-spot-checks"],"id":"A6","note":"空白、链接、版本与保留断言的事实抽查全部通过。","status":"implemented-with-evidence"}],"addressed_acceptance_ids":["A1","A2","A3","A4","A5","A6"],"builder_execution_ref":"bda19f18-78cd-4275-9a18-8619af3f2ad3","candidate_id":"readme-fork-diff-rewrite:3","checks":[{"acceptance_ids":["A6"],"name":{"text":"git-diff-check","truncated":false},"note":{"text":"`git diff --check` exit 0；工作区仅 README.md 与 docs/HOW_TO_REBASE_UPSTREAM.md 变更（+80/−207）。","truncated":false},"result":"passed"},{"acceptance_ids":["A1","A6"],"name":{"text":"relative-links","truncated":false},"note":{"text":"README 唯一相对链接 docs/HOW_TO_REBASE_UPSTREAM.md 存在；其余为上游 README、fork Releases、Tauri 固定外链。","truncated":false},"result":"passed"},{"acceptance_ids":["A1"],"name":{"text":"stale-sync-sections","truncated":false},"note":{"text":"README 中无「终态与 fork 边界」「本轮同步」或 15–24 编号章节；只保留一句维护规则与同步入口。","truncated":false},"result":"passed"},{"acceptance_ids":["A2"],"name":{"text":"theme-numbering","truncated":false},"note":{"text":"主题编号 1–5 连续，无倒序、无重复；差异条目以用户可见行为为主。","truncated":false},"result":"passed"},{"acceptance_ids":["A3","A4"],"name":{"text":"retained-differences-coverage","truncated":false},"note":{"text":"逐项关键词核对 18 组全 PASS：DevPanel、左键自定义/右键预设、Claude 表单、可搜索模型、徽章与快捷切换、Grok Build、agy 例外、侧栏五开关、关闭自动更新、打包范围、右键菜单/顶部插入、连通性/stream_check、双官网、跨应用导入、托盘左键、其他小调整、CI 边界、版本。","truncated":false},"result":"passed"},{"acceptance_ids":["A4","A6"],"name":{"text":"version-consistency","truncated":false},"note":{"text":"package.json、src-tauri/Cargo.toml、src-tauri/tauri.conf.json、src-tauri/Cargo.lock 四处均为 4.0.60-1；README 声明一致。","truncated":false},"result":"passed"},{"acceptance_ids":["A3","A4","A6"],"name":{"text":"fact-spot-checks","truncated":false},"note":{"text":"24 项静态断言全 PASS：dev:fork、IS_FORK_BUILD、五侧栏开关、updater 依赖缺席、stream_check_provider 不可达、createUpdaterArtifacts=false、codegen-units=1、tunecc repository、release macos-15-intel、auto-rerun 最多 4 轮、右键置顶置底、sortIndex=0 顶部插入、导入六字段、agy 与 Grok 官方卡例外、README 无「10 个应用」旧说法。","truncated":false},"result":"passed"},{"acceptance_ids":["A5"],"name":{"text":"maintenance-rule","truncated":false},"note":{"text":"HOW_TO 新增 §5「文档维护约定」；README「与上游同步」段与之一致：同步轮次只写 HOW_TO §4.x 与 CHANGELOG，README 不再追加逐轮记录。","truncated":false},"result":"passed"},{"acceptance_ids":["A3","A6"],"name":{"text":"cross-app-import-correction","truncated":false},"note":{"text":"源码核对：导入字段为名称/备注/官网链接 1/2/API Key/请求地址六项，来源为全部已启用且有供应商的应用；README 已修正旧「10 个应用/默认模型迁移」描述。","truncated":false},"result":"passed"}],"checks_truncated":false,"identity_provider":"skill-coordinated","iteration":1,"known_limits":[{"text":"仅文档改动，未运行前端/后端测试（代码未改）。","truncated":false},{"text":"README.md 与 HOW_TO 不在项目 `format:check` 的 glob 覆盖范围；格式门禁使用 `git diff --check` 与相对链接检查。","truncated":false},{"text":"Claude Desktop 的完整 URL 开关来自上游，未列入 fork 差异；相关同步记录保留在 HOW_TO §4.x。","truncated":false}],"known_limits_truncated":false,"review":null,"submitted_at":"2026-12-22T11:22:45.681Z","summary":{"text":"重写 README.md 为按主题组织的 fork 差异文档：删除第 15–24 节逐轮同步记录，按供应商管理 / 模型与检测 / 界面与托盘 / 构建发布与边界 / 其他小调整五组重排，条目前置用户可见行为；修正跨应用导入的过时描述（六字段、来源为全部已启用应用）；保留版本号 4.0.60-1、上游同步入口与长期边界。在 docs/HOW_TO_REBASE_UPSTREAM.md 新增 §5「文档维护约定」，固化同步轮次只写 HOW_TO §4.x 与 CHANGELOG、README 不再追加逐轮记录。","truncated":false}},"created_at":"2026-12-22T11:12:22.004Z","document_constraints_version":3,"history":[{"attempt":1,"completed_at":"2026-12-22T11:23:39.658Z","goal_cycle":1,"iteration":1,"outcome":"pass","summary":{"text":"独立复核最终 README 与 HOW_TO：同步流水账已移除、主题分组连续、1–14 节差异全部保留、15–24 节长期边界可见、维护规则一致；链接、四处版本、空白检查与源码事实抽查均通过。范围仅两个文档，无代码与上游多语言 README 改动。","truncated":false},"unresolved_ids":[]}],"history_overflow":{"dropped_entries":0,"first_dropped_at":null,"last_dropped_at":null,"outcome_counts":{"blocked":0,"execution-error":0,"fail":0,"pass":0,"recovery":0}},"language":"zh-CN","loop":{"attempt":1,"execution_failure_count":0,"failed_iteration_count":0,"goal_cycle":1,"iteration":1,"next_action":null,"no_progress_count":0,"previous_unresolved_ids":[],"retry_epoch":0,"stage":"done"},"name":"readme-fork-diff-rewrite","phase":"archive","schema":"comet.native.v4","spec_changes":[],"state_version":8,"status":"done","verification":{"assurance":"self-reviewed","attempt":1,"candidate_id":"readme-fork-diff-rewrite:3","checks":[],"completed_at":"2026-12-22T11:23:39.658Z","identity_provider":"skill-coordinated","iteration":1,"reported_checks":[{"acceptance_ids":["A6"],"build_check_index":0,"name":{"text":"git-diff-check","truncated":false},"note":{"text":"Verifier 独立重跑 `git diff --check` exit 0；`git diff --name-only` 仅 README.md 与 docs/HOW_TO_REBASE_UPSTREAM.md。","truncated":false},"result":"passed","usage":"rerun"},{"acceptance_ids":["A1","A6"],"build_check_index":1,"name":{"text":"relative-links","truncated":false},"note":{"text":"Verifier 独立解析 README 链接：唯一相对链接 docs/HOW_TO_REBASE_UPSTREAM.md 存在；其余为固定外部地址。","truncated":false},"result":"passed","usage":"rerun"},{"acceptance_ids":["A1"],"build_check_index":2,"name":{"text":"stale-sync-sections","truncated":false},"note":{"text":"Verifier 独立 grep：README 无「终态与 fork 边界」「本轮同步」或 15–24 编号章节。","truncated":false},"result":"passed","usage":"rerun"},{"acceptance_ids":["A2"],"build_check_index":3,"name":{"text":"theme-numbering","truncated":false},"note":{"text":"Verifier 独立解析：### 1–5 主题编号连续，无倒序、无重复。","truncated":false},"result":"passed","usage":"rerun"},{"acceptance_ids":["A3","A4"],"build_check_index":4,"name":{"text":"retained-differences-coverage","truncated":false},"note":{"text":"Verifier 独立映射旧 README 第 1–14 节到新 README，14/14 节与 10/10 关键词组全覆盖；旧导入描述已按源码修正。","truncated":false},"result":"passed","usage":"rerun"},{"acceptance_ids":["A4","A6"],"build_check_index":5,"name":{"text":"version-consistency","truncated":false},"note":{"text":"Verifier 独立读取 package.json、src-tauri/Cargo.toml、src-tauri/tauri.conf.json、src-tauri/Cargo.lock，均为 4.0.60-1。","truncated":false},"result":"passed","usage":"rerun"},{"acceptance_ids":["A3","A4","A6"],"build_check_index":6,"name":{"text":"fact-spot-checks","truncated":false},"note":{"text":"Verifier 独立复核源码/配置：dev:fork、五侧栏开关、updater 缺席、stream_check_provider 不可达、createUpdaterArtifacts=false、codegen-units=1、tunecc、macos-15-intel、auto-rerun、sortIndex=0、agy/Grok 例外、website_url_2 迁移、apiFormat 端点行均属实。","truncated":false},"result":"passed","usage":"rerun"},{"acceptance_ids":["A5"],"build_check_index":7,"name":{"text":"maintenance-rule","truncated":false},"note":{"text":"Verifier 读取 HOW_TO §5 与 README 同步段，维护约定一致：同步轮次只写 HOW_TO §4.x 与 CHANGELOG。","truncated":false},"result":"passed","usage":"rerun"},{"acceptance_ids":["A3","A6"],"build_check_index":8,"name":{"text":"cross-app-import-correction","truncated":false},"note":{"text":"Verifier 复核导入实现：六字段、来源为全部已启用且有供应商的应用；README 无「10 个应用/默认模型迁移」旧说法。","truncated":false},"result":"passed","usage":"rerun"},{"acceptance_ids":["A6"],"name":{"text":"verify-scope","truncated":false},"note":{"text":"独立范围核对：README_ZH/DE/KO/TR 未改动，无代码或 CI 变更；未跟踪项仅为 Comet 正式产物与既有 scripts/clean-target.sh。","truncated":false},"result":"passed","usage":"new"}],"risks":[],"risks_truncated":false,"summary":{"text":"独立复核最终 README 与 HOW_TO：同步流水账已移除、主题分组连续、1–14 节差异全部保留、15–24 节长期边界可见、维护规则一致；链接、四处版本、空白检查与源码事实抽查均通过。范围仅两个文档，无代码与上游多语言 README 改动。","truncated":false},"verdict":"pass","verifier_execution_ref":"bda19f18-78cd-4275-9a18-8619af3f2ad3"},"verification_report":"verification.md","verification_result":"pass","workspace":{"change_branch":"main","finish":null,"isolation":"current","target_branch":"main"}},"status":"completed","sequence":8,"actions":[{"attempt":1,"claim":{"executorId":"comet-native-cli","token":"portable-10fa96f113fa7f63731f462fc64b2e8b60e7a2a6374c798cb218701b5f8d5561"},"executionOrigin":{"workflow":{"hash":"a4e64ffbd76a550331a69bca1a149bcae73b6fabe8117152be4bfc1abf28d8eb","id":"comet-native","version":"4"}},"id":"readme-fork-diff-rewrite:1","input":{"input":{"artifactRootRef":"docs","name":"readme-fork-diff-rewrite","task":"现在我们计划改写一下我们的 README 文件，我们只写与上游的差异，然后现在我感觉写的有点太乱太杂了，这个主要的可以 MCP 工具上网研究一下别人的。别人的服务项目是如何写，与上游的区别的，这样学习一下，我们来写会更好。"},"outputs":{}},"inputHash":"849db3064628c9535580d2acf448372198b17e345d02266d58b78311e909e0ea","outcome":{"actionId":"readme-fork-diff-rewrite:1","attempt":1,"claimToken":"portable-10fa96f113fa7f63731f462fc64b2e8b60e7a2a6374c798cb218701b5f8d5561","inputHash":"849db3064628c9535580d2acf448372198b17e345d02266d58b78311e909e0ea","outcomeId":"055cdce6-f2e9-4d5e-b87b-9874713657a7","output":{"acceptance":[{"id":"A1","source":"brief.md","text":"A1：`README.md` 不再包含逐轮同步记录（无「上游 v4.0.x–v4.0.y 终态 / 本轮同步」段落，无 15–24 编号章节），只保留差异、fork 定位、版本号与同步入口。"},{"id":"A2","source":"brief.md","text":"A2：差异按主题分组，条目以用户可见行为为主；编号连续无倒序、无重复。"},{"id":"A3","source":"brief.md","text":"A3：现有 1–14 节仍有效的 fork 差异逐项保留（构建标识/DevPanel、左键自定义右键预设、Claude 表单、可搜索模型、模型徽章与快捷切换含 Grok Build、侧栏显隐、关闭自动更新、打包范围、右键菜单与顶部插入、连通性测试、双官网、跨应用导入、托盘左键、其他小调整）。"},{"id":"A4","source":"brief.md","text":"A4：第 15–24 节中的长期边界仍可见（updater/`stream_check` 不可达、`createUpdaterArtifacts: false`、`codegen-units = 1`、tunecc 仓库、CI/发布裁剪、`macos-15-intel`、agy 例外、版本 `4.0.60-1`），归入相应主题，不丢失。"},{"id":"A5","source":"brief.md","text":"A5：`docs/HOW_TO_REBASE_UPSTREAM.md` 新增维护约定（同步轮次只记录在 HOW_TO §4.x 与 CHANGELOG），README 同步段与该约定一致。"},{"id":"A6","source":"brief.md","text":"A6：文档检查通过：相对链接目标存在、`git diff --check` 无空白错误、README 版本与四处版本文件一致；保留的差异断言与当前源码/测试一致（抽查取证）。"}],"children":null,"specChanges":[]},"status":"succeeded"},"protocolVersion":1,"receipts":[{"hash":"8cb4d845a6a1201e1010f84b14b3f1b6db0cd974b4048bdfebd346fd02aa5dcc","outcomeId":"055cdce6-f2e9-4d5e-b87b-9874713657a7"}],"reconciliations":[],"ref":"native-shape-prepare","requiredCapabilities":[],"retry":"manual","runId":"readme-fork-diff-rewrite","status":"succeeded","stepId":"shape.prepare","type":"call_tool"},{"attempt":1,"claim":{"executorId":"native-host","sessionId":"bda19f18-78cd-4275-9a18-8619af3f2ad3","token":"portable-0fcab8926c1b12dae253db2ad426f2b722bea901047f75932397bf2008d6baf4"},"executionOrigin":{"workflow":{"hash":"a4e64ffbd76a550331a69bca1a149bcae73b6fabe8117152be4bfc1abf28d8eb","id":"comet-native","version":"4"}},"id":"readme-fork-diff-rewrite:3","input":{"input":{"artifactRootRef":"docs","name":"readme-fork-diff-rewrite","task":"现在我们计划改写一下我们的 README 文件，我们只写与上游的差异，然后现在我感觉写的有点太乱太杂了，这个主要的可以 MCP 工具上网研究一下别人的。别人的服务项目是如何写，与上游的区别的，这样学习一下，我们来写会更好。"},"outputs":{}},"inputHash":"189396cfefd62f58d6bb2d7732ef602e895112ffaa5f81cd69d4d966a6bdbdb7","outcome":{"actionId":"readme-fork-diff-rewrite:3","attempt":1,"claimToken":"portable-0fcab8926c1b12dae253db2ad426f2b722bea901047f75932397bf2008d6baf4","inputHash":"189396cfefd62f58d6bb2d7732ef602e895112ffaa5f81cd69d4d966a6bdbdb7","outcomeId":"native-result-06b1493044d666965662d25f89bade0b5501fb948b9afc16c1b2321fe2714c2b","output":{"acceptanceReview":[{"evidence":["stale-sync-sections","relative-links"],"id":"A1","note":"README 无逐轮同步段落，仅保留差异、fork 定位、版本号、同步入口和维护规则一句话。","status":"implemented-with-evidence"},{"evidence":["theme-numbering"],"id":"A2","note":"五个主题编号连续，条目按用户可见行为组织，无重复。","status":"implemented-with-evidence"},{"evidence":["retained-differences-coverage","fact-spot-checks","cross-app-import-correction"],"id":"A3","note":"1–14 节仍有效的 fork 差异逐项保留；旧导入描述已按当前源码修正。","status":"implemented-with-evidence"},{"evidence":["retained-differences-coverage","version-consistency","fact-spot-checks"],"id":"A4","note":"updater/stream_check 不可达、createUpdaterArtifacts=false、codegen-units=1、tunecc 仓库、CI/发布裁剪、macos-15-intel、agy 例外与 4.0.60-1 均可见。","status":"implemented-with-evidence"},{"evidence":["maintenance-rule"],"id":"A5","note":"HOW_TO §5 维护约定与 README 同步段一致。","status":"implemented-with-evidence"},{"evidence":["git-diff-check","relative-links","version-consistency","fact-spot-checks"],"id":"A6","note":"空白、链接、版本与保留断言的事实抽查全部通过。","status":"implemented-with-evidence"}],"addressedAcceptanceIds":["A1","A2","A3","A4","A5","A6"],"checks":[{"acceptanceIds":["A6"],"name":"git-diff-check","note":"`git diff --check` exit 0；工作区仅 README.md 与 docs/HOW_TO_REBASE_UPSTREAM.md 变更（+80/−207）。","result":"passed"},{"acceptanceIds":["A1","A6"],"name":"relative-links","note":"README 唯一相对链接 docs/HOW_TO_REBASE_UPSTREAM.md 存在；其余为上游 README、fork Releases、Tauri 固定外链。","result":"passed"},{"acceptanceIds":["A1"],"name":"stale-sync-sections","note":"README 中无「终态与 fork 边界」「本轮同步」或 15–24 编号章节；只保留一句维护规则与同步入口。","result":"passed"},{"acceptanceIds":["A2"],"name":"theme-numbering","note":"主题编号 1–5 连续，无倒序、无重复；差异条目以用户可见行为为主。","result":"passed"},{"acceptanceIds":["A3","A4"],"name":"retained-differences-coverage","note":"逐项关键词核对 18 组全 PASS：DevPanel、左键自定义/右键预设、Claude 表单、可搜索模型、徽章与快捷切换、Grok Build、agy 例外、侧栏五开关、关闭自动更新、打包范围、右键菜单/顶部插入、连通性/stream_check、双官网、跨应用导入、托盘左键、其他小调整、CI 边界、版本。","result":"passed"},{"acceptanceIds":["A4","A6"],"name":"version-consistency","note":"package.json、src-tauri/Cargo.toml、src-tauri/tauri.conf.json、src-tauri/Cargo.lock 四处均为 4.0.60-1；README 声明一致。","result":"passed"},{"acceptanceIds":["A3","A4","A6"],"name":"fact-spot-checks","note":"24 项静态断言全 PASS：dev:fork、IS_FORK_BUILD、五侧栏开关、updater 依赖缺席、stream_check_provider 不可达、createUpdaterArtifacts=false、codegen-units=1、tunecc repository、release macos-15-intel、auto-rerun 最多 4 轮、右键置顶置底、sortIndex=0 顶部插入、导入六字段、agy 与 Grok 官方卡例外、README 无「10 个应用」旧说法。","result":"passed"},{"acceptanceIds":["A5"],"name":"maintenance-rule","note":"HOW_TO 新增 §5「文档维护约定」；README「与上游同步」段与之一致：同步轮次只写 HOW_TO §4.x 与 CHANGELOG，README 不再追加逐轮记录。","result":"passed"},{"acceptanceIds":["A3","A6"],"name":"cross-app-import-correction","note":"源码核对：导入字段为名称/备注/官网链接 1/2/API Key/请求地址六项，来源为全部已启用且有供应商的应用；README 已修正旧「10 个应用/默认模型迁移」描述。","result":"passed"}],"knownLimits":["仅文档改动，未运行前端/后端测试（代码未改）。","README.md 与 HOW_TO 不在项目 `format:check` 的 glob 覆盖范围；格式门禁使用 `git diff --check` 与相对链接检查。","Claude Desktop 的完整 URL 开关来自上游，未列入 fork 差异；相关同步记录保留在 HOW_TO §4.x。"],"requireIndependentReview":false,"summary":"重写 README.md 为按主题组织的 fork 差异文档：删除第 15–24 节逐轮同步记录，按供应商管理 / 模型与检测 / 界面与托盘 / 构建发布与边界 / 其他小调整五组重排，条目前置用户可见行为；修正跨应用导入的过时描述（六字段、来源为全部已启用应用）；保留版本号 4.0.60-1、上游同步入口与长期边界。在 docs/HOW_TO_REBASE_UPSTREAM.md 新增 §5「文档维护约定」，固化同步轮次只写 HOW_TO §4.x 与 CHANGELOG、README 不再追加逐轮记录。"},"status":"succeeded"},"protocolVersion":1,"receipts":[{"hash":"458098d86ab9615c996135eee17cd78cbd359873e3dbd30877258bbdcb54bd49","outcomeId":"native-result-06b1493044d666965662d25f89bade0b5501fb948b9afc16c1b2321fe2714c2b"}],"reconciliations":[],"ref":"native-builder","requiredCapabilities":[],"retry":"manual","runId":"readme-fork-diff-rewrite","status":"succeeded","stepId":"build.builder","type":"handoff"},{"attempt":1,"claim":{"executorId":"native-host","sessionId":"bda19f18-78cd-4275-9a18-8619af3f2ad3","token":"portable-beaa906b277c028c8722749dac445b434990da2756ab9535747f59477eea862d"},"executionOrigin":{"workflow":{"hash":"a4e64ffbd76a550331a69bca1a149bcae73b6fabe8117152be4bfc1abf28d8eb","id":"comet-native","version":"4"}},"id":"readme-fork-diff-rewrite:4","input":{"input":{"artifactRootRef":"docs","name":"readme-fork-diff-rewrite","task":"现在我们计划改写一下我们的 README 文件，我们只写与上游的差异，然后现在我感觉写的有点太乱太杂了，这个主要的可以 MCP 工具上网研究一下别人的。别人的服务项目是如何写，与上游的区别的，这样学习一下，我们来写会更好。"},"outputs":{}},"inputHash":"392d0faeac00d39b1933e1fd1e2bbb91df7144add4fd029e81fc8058e167e083","outcome":{"actionId":"readme-fork-diff-rewrite:4","attempt":1,"claimToken":"portable-beaa906b277c028c8722749dac445b434990da2756ab9535747f59477eea862d","inputHash":"392d0faeac00d39b1933e1fd1e2bbb91df7144add4fd029e81fc8058e167e083","outcomeId":"native-result-099cd5c8464e78efd686a9a35674642e397af795d356f6a42c1f4b908444a70c","output":{"candidateId":"readme-fork-diff-rewrite:3","checks":[{"acceptanceIds":["A6"],"buildCheckIndex":0,"name":"git-diff-check","note":"Verifier 独立重跑 `git diff --check` exit 0；`git diff --name-only` 仅 README.md 与 docs/HOW_TO_REBASE_UPSTREAM.md。","result":"passed","usage":"rerun"},{"acceptanceIds":["A1","A6"],"buildCheckIndex":1,"name":"relative-links","note":"Verifier 独立解析 README 链接：唯一相对链接 docs/HOW_TO_REBASE_UPSTREAM.md 存在；其余为固定外部地址。","result":"passed","usage":"rerun"},{"acceptanceIds":["A1"],"buildCheckIndex":2,"name":"stale-sync-sections","note":"Verifier 独立 grep：README 无「终态与 fork 边界」「本轮同步」或 15–24 编号章节。","result":"passed","usage":"rerun"},{"acceptanceIds":["A2"],"buildCheckIndex":3,"name":"theme-numbering","note":"Verifier 独立解析：### 1–5 主题编号连续，无倒序、无重复。","result":"passed","usage":"rerun"},{"acceptanceIds":["A3","A4"],"buildCheckIndex":4,"name":"retained-differences-coverage","note":"Verifier 独立映射旧 README 第 1–14 节到新 README，14/14 节与 10/10 关键词组全覆盖；旧导入描述已按源码修正。","result":"passed","usage":"rerun"},{"acceptanceIds":["A4","A6"],"buildCheckIndex":5,"name":"version-consistency","note":"Verifier 独立读取 package.json、src-tauri/Cargo.toml、src-tauri/tauri.conf.json、src-tauri/Cargo.lock，均为 4.0.60-1。","result":"passed","usage":"rerun"},{"acceptanceIds":["A3","A4","A6"],"buildCheckIndex":6,"name":"fact-spot-checks","note":"Verifier 独立复核源码/配置：dev:fork、五侧栏开关、updater 缺席、stream_check_provider 不可达、createUpdaterArtifacts=false、codegen-units=1、tunecc、macos-15-intel、auto-rerun、sortIndex=0、agy/Grok 例外、website_url_2 迁移、apiFormat 端点行均属实。","result":"passed","usage":"rerun"},{"acceptanceIds":["A5"],"buildCheckIndex":7,"name":"maintenance-rule","note":"Verifier 读取 HOW_TO §5 与 README 同步段，维护约定一致：同步轮次只写 HOW_TO §4.x 与 CHANGELOG。","result":"passed","usage":"rerun"},{"acceptanceIds":["A3","A6"],"buildCheckIndex":8,"name":"cross-app-import-correction","note":"Verifier 复核导入实现：六字段、来源为全部已启用且有供应商的应用；README 无「10 个应用/默认模型迁移」旧说法。","result":"passed","usage":"rerun"},{"acceptanceIds":["A6"],"name":"verify-scope","note":"独立范围核对：README_ZH/DE/KO/TR 未改动，无代码或 CI 变更；未跟踪项仅为 Comet 正式产物与既有 scripts/clean-target.sh。","result":"passed","usage":"new"}],"response":{"kind":"final-result","result":{"acceptance":[{"id":"A1","reason":"README 135 行；独立 grep 无「终态与 fork 边界」「本轮同步」或 15–24 编号章节，只保留差异、fork 定位、版本号、同步入口与维护规则一句话。","result":"passed"},{"id":"A2","reason":"### 1–5 五个主题连续，无倒序、无重复；条目按供应商管理、模型与检测、界面与托盘、构建发布、其他小调整组织，以用户可见行为为主。","result":"passed"},{"id":"A3","reason":"旧 README 第 1–14 节逐项映射到新主题，覆盖脚本 14/14 与关键词组 10/10 通过；跨应用导入按当前源码修正为六字段、来源为全部已启用应用。","result":"passed"},{"id":"A4","reason":"updater 依赖缺席、stream_check_provider 不可达、createUpdaterArtifacts=false、codegen-units=1、tunecc 仓库、CI/发布裁剪、macos-15-intel、agy 例外与 4.0.60-1 均在新 README 可见，并有源码/配置证据。","result":"passed"},{"id":"A5","reason":"HOW_TO 新增 §5「文档维护约定」，明确同步轮次只写 HOW_TO §4.x 与 CHANGELOG；README「与上游同步」段与之一致。","result":"passed"},{"id":"A6","reason":"相对链接存在；四处版本文件均为 4.0.60-1；git diff --check 通过；24 项源码断言、旧节覆盖与变更范围检查全部通过。","result":"passed"}],"attempt":1,"iteration":1,"requestReview":{"reason":"原始请求要求 README 只写与上游差异、去掉过乱过杂的内容，并参考外部项目写法；实现将差异按五个主题重排、把逐轮同步历史移到 HOW_TO/CHANGELOG，并写入维护规则，与请求一致。未缩减用户要求；非目标中的代码与上游多语言 README 均未改动。","result":"aligned"},"risks":[],"summary":"独立复核最终 README 与 HOW_TO：同步流水账已移除、主题分组连续、1–14 节差异全部保留、15–24 节长期边界可见、维护规则一致；链接、四处版本、空白检查与源码事实抽查均通过。范围仅两个文档，无代码与上游多语言 README 改动。","verdict":"pass"}},"verifierExecutionRef":"bda19f18-78cd-4275-9a18-8619af3f2ad3"},"status":"succeeded"},"protocolVersion":1,"receipts":[{"hash":"809636a1d4f9698b21213c5b11cfa8ac81aca0118c5eae855ef82021d8fa212a","outcomeId":"native-result-099cd5c8464e78efd686a9a35674642e397af795d356f6a42c1f4b908444a70c"}],"reconciliations":[],"ref":"native-verifier","requiredCapabilities":[],"retry":"manual","runId":"readme-fork-diff-rewrite","status":"succeeded","stepId":"verify.verifier","type":"handoff"},{"attempt":1,"claim":{"executorId":"comet-native-archive-preflight","token":"portable-b40d8e70057d3fa27f7f4dd53e972ed8ba16dbbaaa585f25f120692d83f793c8"},"executionOrigin":{"workflow":{"hash":"a4e64ffbd76a550331a69bca1a149bcae73b6fabe8117152be4bfc1abf28d8eb","id":"comet-native","version":"4"}},"id":"readme-fork-diff-rewrite:6","input":{"input":{"artifactRootRef":"docs","name":"readme-fork-diff-rewrite","task":"现在我们计划改写一下我们的 README 文件，我们只写与上游的差异，然后现在我感觉写的有点太乱太杂了，这个主要的可以 MCP 工具上网研究一下别人的。别人的服务项目是如何写，与上游的区别的，这样学习一下，我们来写会更好。"},"outputs":{}},"inputHash":"e339b60fc77c4c18ce70a9522cb34873f987be2f816136d5a3e6e887c298f276","outcome":{"actionId":"readme-fork-diff-rewrite:6","attempt":1,"claimToken":"portable-b40d8e70057d3fa27f7f4dd53e972ed8ba16dbbaaa585f25f120692d83f793c8","inputHash":"e339b60fc77c4c18ce70a9522cb34873f987be2f816136d5a3e6e887c298f276","outcomeId":"readme-fork-diff-rewrite:6:1:executor-result","output":{"archiveDirRef":"docs/comet/archive/2026-12-22-readme-fork-diff-rewrite","blockers":[],"candidateId":"readme-fork-diff-rewrite:3","capabilityPeers":[],"ready":true,"reportRef":"docs/comet/changes/readme-fork-diff-rewrite/verification.md","reportStateVersion":6,"requiresReverification":false,"specPreview":[],"stateVersion":7},"status":"succeeded"},"protocolVersion":1,"receipts":[{"hash":"db5f66453a6b74b21a9dcfb82cfa89dfb5f3b5911e399a6dc9060321be711bf2","outcomeId":"readme-fork-diff-rewrite:6:1:executor-result"}],"reconciliations":[],"ref":"native-archive-preflight","requiredCapabilities":[],"retry":"idempotent","runId":"readme-fork-diff-rewrite","status":"succeeded","stepId":"archive.prepare","type":"call_tool"},{"attempt":1,"claim":{"executorId":"comet-native-archive-apply","token":"portable-e73dd44af3bf29c9870f262209e7e34a7931bafac634798d0921ddd9d6c425ba"},"executionOrigin":{"workflow":{"hash":"a4e64ffbd76a550331a69bca1a149bcae73b6fabe8117152be4bfc1abf28d8eb","id":"comet-native","version":"4"}},"id":"readme-fork-diff-rewrite:7","input":{"input":{"artifactRootRef":"docs","name":"readme-fork-diff-rewrite","task":"现在我们计划改写一下我们的 README 文件，我们只写与上游的差异，然后现在我感觉写的有点太乱太杂了，这个主要的可以 MCP 工具上网研究一下别人的。别人的服务项目是如何写，与上游的区别的，这样学习一下，我们来写会更好。"},"outputs":{}},"inputHash":"2c34507ad1c194d7a4d59d6472db20021e822300e00df919b3f3557c4e0143ff","outcome":{"actionId":"readme-fork-diff-rewrite:7","attempt":1,"claimToken":"portable-e73dd44af3bf29c9870f262209e7e34a7931bafac634798d0921ddd9d6c425ba","inputHash":"2c34507ad1c194d7a4d59d6472db20021e822300e00df919b3f3557c4e0143ff","outcomeId":"readme-fork-diff-rewrite:7:1:executor-result","output":{"archiveRef":"2026-12-22-readme-fork-diff-rewrite","specCount":0,"stateVersion":7,"transactionId":"c7e4881a-b5e3-415c-aefc-76100f4a3057"},"status":"succeeded"},"protocolVersion":1,"receipts":[{"hash":"0b4d5a50ef05815d16c07abcb11fef708b64c6b2a19ba82867bc73c5f8dee896","outcomeId":"readme-fork-diff-rewrite:7:1:executor-result"}],"reconciliations":[],"ref":"native-archive","requiredCapabilities":[],"retry":"manual","runId":"readme-fork-diff-rewrite","status":"succeeded","stepId":"archive.execute","type":"call_tool"},{"attempt":1,"claim":{"executorId":"comet-native-archive-finalize","token":"portable-785e2f86e551c8a31098ed663243625a32e5f54487e6389d10a211b3689dac7e"},"executionOrigin":{"workflow":{"hash":"a4e64ffbd76a550331a69bca1a149bcae73b6fabe8117152be4bfc1abf28d8eb","id":"comet-native","version":"4"}},"id":"readme-fork-diff-rewrite:8","input":{"input":{"artifactRootRef":"docs","name":"readme-fork-diff-rewrite","task":"现在我们计划改写一下我们的 README 文件，我们只写与上游的差异，然后现在我感觉写的有点太乱太杂了，这个主要的可以 MCP 工具上网研究一下别人的。别人的服务项目是如何写，与上游的区别的，这样学习一下，我们来写会更好。"},"outputs":{}},"inputHash":"2aa2dc4aa2cfd8ff02d465d98affd4970c74d5e1167ba3281d8bc0ec1fa547b5","outcome":{"actionId":"readme-fork-diff-rewrite:8","attempt":1,"claimToken":"portable-785e2f86e551c8a31098ed663243625a32e5f54487e6389d10a211b3689dac7e","inputHash":"2aa2dc4aa2cfd8ff02d465d98affd4970c74d5e1167ba3281d8bc0ec1fa547b5","outcomeId":"readme-fork-diff-rewrite:8:1:executor-result","output":{"archiveRef":"2026-12-22-readme-fork-diff-rewrite","change":"readme-fork-diff-rewrite","runId":"readme-fork-diff-rewrite","specs":[],"stateVersion":8,"transactionId":"c7e4881a-b5e3-415c-aefc-76100f4a3057"},"status":"succeeded"},"protocolVersion":1,"receipts":[{"hash":"8e19546924df75114cde2dc7bbffaa135154e0b1fc4cc8beb89e037f62d2a0ab","outcomeId":"readme-fork-diff-rewrite:8:1:executor-result"}],"reconciliations":[],"ref":"native-archive-finalize","requiredCapabilities":[],"retry":"manual","runId":"readme-fork-diff-rewrite","status":"succeeded","stepId":"archive.finalize","type":"call_tool"}],"actionContexts":{"readme-fork-diff-rewrite:1":{"results":{},"sequence":1},"readme-fork-diff-rewrite:3":{"results":{},"sequence":3},"readme-fork-diff-rewrite:4":{"results":{},"sequence":4},"readme-fork-diff-rewrite:6":{"results":{},"sequence":6},"readme-fork-diff-rewrite:7":{"results":{},"sequence":7},"readme-fork-diff-rewrite:8":{"results":{},"sequence":8}},"waits":[{"id":"readme-fork-diff-rewrite:2","stepId":"shape.confirm","sequence":2,"status":"resolved","proposal":{"input":{"artifactRootRef":"docs","name":"readme-fork-diff-rewrite","task":"现在我们计划改写一下我们的 README 文件，我们只写与上游的差异，然后现在我感觉写的有点太乱太杂了，这个主要的可以 MCP 工具上网研究一下别人的。别人的服务项目是如何写，与上游的区别的，这样学习一下，我们来写会更好。"},"outputs":{"shape.prepare":{"acceptance":[{"id":"A1","source":"brief.md","text":"A1：`README.md` 不再包含逐轮同步记录（无「上游 v4.0.x–v4.0.y 终态 / 本轮同步」段落，无 15–24 编号章节），只保留差异、fork 定位、版本号与同步入口。"},{"id":"A2","source":"brief.md","text":"A2：差异按主题分组，条目以用户可见行为为主；编号连续无倒序、无重复。"},{"id":"A3","source":"brief.md","text":"A3：现有 1–14 节仍有效的 fork 差异逐项保留（构建标识/DevPanel、左键自定义右键预设、Claude 表单、可搜索模型、模型徽章与快捷切换含 Grok Build、侧栏显隐、关闭自动更新、打包范围、右键菜单与顶部插入、连通性测试、双官网、跨应用导入、托盘左键、其他小调整）。"},{"id":"A4","source":"brief.md","text":"A4：第 15–24 节中的长期边界仍可见（updater/`stream_check` 不可达、`createUpdaterArtifacts: false`、`codegen-units = 1`、tunecc 仓库、CI/发布裁剪、`macos-15-intel`、agy 例外、版本 `4.0.60-1`），归入相应主题，不丢失。"},{"id":"A5","source":"brief.md","text":"A5：`docs/HOW_TO_REBASE_UPSTREAM.md` 新增维护约定（同步轮次只记录在 HOW_TO §4.x 与 CHANGELOG），README 同步段与该约定一致。"},{"id":"A6","source":"brief.md","text":"A6：文档检查通过：相对链接目标存在、`git diff --check` 无空白错误、README 版本与四处版本文件一致；保留的差异断言与当前源码/测试一致（抽查取证）。"}],"children":null,"specChanges":[]}}},"proposalHash":"c323a9f9a7a19881b651f3b17910908843416d8ef6c9886378047e514bb54827","choices":["approved","rejected"],"results":{},"decision":{"id":"21568da08177b7690abc59d0538948975c36c4279a3ef5cd88d6fae71cec68d2","choice":"approved","proposalHash":"c323a9f9a7a19881b651f3b17910908843416d8ef6c9886378047e514bb54827"}},{"id":"readme-fork-diff-rewrite:5","stepId":"verify.confirm","sequence":5,"status":"resolved","proposal":{"activation":{"report":{"attempt":1,"candidateId":"readme-fork-diff-rewrite:3","iteration":1,"reportRef":"docs/comet/changes/readme-fork-diff-rewrite/verification.md","stateVersion":6}},"input":{"artifactRootRef":"docs","name":"readme-fork-diff-rewrite","task":"现在我们计划改写一下我们的 README 文件，我们只写与上游的差异，然后现在我感觉写的有点太乱太杂了，这个主要的可以 MCP 工具上网研究一下别人的。别人的服务项目是如何写，与上游的区别的，这样学习一下，我们来写会更好。"},"outputs":{"verify.verifier":{"candidateId":"readme-fork-diff-rewrite:3","checks":[{"acceptanceIds":["A6"],"buildCheckIndex":0,"name":"git-diff-check","note":"Verifier 独立重跑 `git diff --check` exit 0；`git diff --name-only` 仅 README.md 与 docs/HOW_TO_REBASE_UPSTREAM.md。","result":"passed","usage":"rerun"},{"acceptanceIds":["A1","A6"],"buildCheckIndex":1,"name":"relative-links","note":"Verifier 独立解析 README 链接：唯一相对链接 docs/HOW_TO_REBASE_UPSTREAM.md 存在；其余为固定外部地址。","result":"passed","usage":"rerun"},{"acceptanceIds":["A1"],"buildCheckIndex":2,"name":"stale-sync-sections","note":"Verifier 独立 grep：README 无「终态与 fork 边界」「本轮同步」或 15–24 编号章节。","result":"passed","usage":"rerun"},{"acceptanceIds":["A2"],"buildCheckIndex":3,"name":"theme-numbering","note":"Verifier 独立解析：### 1–5 主题编号连续，无倒序、无重复。","result":"passed","usage":"rerun"},{"acceptanceIds":["A3","A4"],"buildCheckIndex":4,"name":"retained-differences-coverage","note":"Verifier 独立映射旧 README 第 1–14 节到新 README，14/14 节与 10/10 关键词组全覆盖；旧导入描述已按源码修正。","result":"passed","usage":"rerun"},{"acceptanceIds":["A4","A6"],"buildCheckIndex":5,"name":"version-consistency","note":"Verifier 独立读取 package.json、src-tauri/Cargo.toml、src-tauri/tauri.conf.json、src-tauri/Cargo.lock，均为 4.0.60-1。","result":"passed","usage":"rerun"},{"acceptanceIds":["A3","A4","A6"],"buildCheckIndex":6,"name":"fact-spot-checks","note":"Verifier 独立复核源码/配置：dev:fork、五侧栏开关、updater 缺席、stream_check_provider 不可达、createUpdaterArtifacts=false、codegen-units=1、tunecc、macos-15-intel、auto-rerun、sortIndex=0、agy/Grok 例外、website_url_2 迁移、apiFormat 端点行均属实。","result":"passed","usage":"rerun"},{"acceptanceIds":["A5"],"buildCheckIndex":7,"name":"maintenance-rule","note":"Verifier 读取 HOW_TO §5 与 README 同步段，维护约定一致：同步轮次只写 HOW_TO §4.x 与 CHANGELOG。","result":"passed","usage":"rerun"},{"acceptanceIds":["A3","A6"],"buildCheckIndex":8,"name":"cross-app-import-correction","note":"Verifier 复核导入实现：六字段、来源为全部已启用且有供应商的应用；README 无「10 个应用/默认模型迁移」旧说法。","result":"passed","usage":"rerun"},{"acceptanceIds":["A6"],"name":"verify-scope","note":"独立范围核对：README_ZH/DE/KO/TR 未改动，无代码或 CI 变更；未跟踪项仅为 Comet 正式产物与既有 scripts/clean-target.sh。","result":"passed","usage":"new"}],"response":{"kind":"final-result","result":{"acceptance":[{"id":"A1","reason":"README 135 行；独立 grep 无「终态与 fork 边界」「本轮同步」或 15–24 编号章节，只保留差异、fork 定位、版本号、同步入口与维护规则一句话。","result":"passed"},{"id":"A2","reason":"### 1–5 五个主题连续，无倒序、无重复；条目按供应商管理、模型与检测、界面与托盘、构建发布、其他小调整组织，以用户可见行为为主。","result":"passed"},{"id":"A3","reason":"旧 README 第 1–14 节逐项映射到新主题，覆盖脚本 14/14 与关键词组 10/10 通过；跨应用导入按当前源码修正为六字段、来源为全部已启用应用。","result":"passed"},{"id":"A4","reason":"updater 依赖缺席、stream_check_provider 不可达、createUpdaterArtifacts=false、codegen-units=1、tunecc 仓库、CI/发布裁剪、macos-15-intel、agy 例外与 4.0.60-1 均在新 README 可见，并有源码/配置证据。","result":"passed"},{"id":"A5","reason":"HOW_TO 新增 §5「文档维护约定」，明确同步轮次只写 HOW_TO §4.x 与 CHANGELOG；README「与上游同步」段与之一致。","result":"passed"},{"id":"A6","reason":"相对链接存在；四处版本文件均为 4.0.60-1；git diff --check 通过；24 项源码断言、旧节覆盖与变更范围检查全部通过。","result":"passed"}],"attempt":1,"iteration":1,"requestReview":{"reason":"原始请求要求 README 只写与上游差异、去掉过乱过杂的内容，并参考外部项目写法；实现将差异按五个主题重排、把逐轮同步历史移到 HOW_TO/CHANGELOG，并写入维护规则，与请求一致。未缩减用户要求；非目标中的代码与上游多语言 README 均未改动。","result":"aligned"},"risks":[],"summary":"独立复核最终 README 与 HOW_TO：同步流水账已移除、主题分组连续、1–14 节差异全部保留、15–24 节长期边界可见、维护规则一致；链接、四处版本、空白检查与源码事实抽查均通过。范围仅两个文档，无代码与上游多语言 README 改动。","verdict":"pass"}},"verifierExecutionRef":"bda19f18-78cd-4275-9a18-8619af3f2ad3"}}},"proposalHash":"768522ced9e66909649f2f939def4a559ced5d198de5ce4cce3e24dcfa26a687","choices":["approved","rejected","reverify"],"results":{},"decision":{"id":"8e1832c9d56aa8b5e79af45e640f244147b14b2b0695ad0c581caf9be0887966","choice":"approved","proposalHash":"768522ced9e66909649f2f939def4a559ced5d198de5ce4cce3e24dcfa26a687","reason":"Project authorizes automatic Archive (native.archive_confirmation: automatic)."}}],"ready":[],"joins":{},"outputs":{},"children":[],"lineage":[]},"sourceRevision":16,"sourceHash":"44503480b3e572301f0d47b54c8db08bb300b57482e9107b4b5a6d958a2c667b","pool":{"version":3,"values":[{"choice":"approved","proposal":{"input":{"artifactRootRef":"docs","name":"readme-fork-diff-rewrite","task":"现在我们计划改写一下我们的 README 文件，我们只写与上游的差异，然后现在我感觉写的有点太乱太杂了，这个主要的可以 MCP 工具上网研究一下别人的。别人的服务项目是如何写，与上游的区别的，这样学习一下，我们来写会更好。"},"outputs":{"shape.prepare":{"acceptance":[{"id":"A1","source":"brief.md","text":"A1：`README.md` 不再包含逐轮同步记录（无「上游 v4.0.x–v4.0.y 终态 / 本轮同步」段落，无 15–24 编号章节），只保留差异、fork 定位、版本号与同步入口。"},{"id":"A2","source":"brief.md","text":"A2：差异按主题分组，条目以用户可见行为为主；编号连续无倒序、无重复。"},{"id":"A3","source":"brief.md","text":"A3：现有 1–14 节仍有效的 fork 差异逐项保留（构建标识/DevPanel、左键自定义右键预设、Claude 表单、可搜索模型、模型徽章与快捷切换含 Grok Build、侧栏显隐、关闭自动更新、打包范围、右键菜单与顶部插入、连通性测试、双官网、跨应用导入、托盘左键、其他小调整）。"},{"id":"A4","source":"brief.md","text":"A4：第 15–24 节中的长期边界仍可见（updater/`stream_check` 不可达、`createUpdaterArtifacts: false`、`codegen-units = 1`、tunecc 仓库、CI/发布裁剪、`macos-15-intel`、agy 例外、版本 `4.0.60-1`），归入相应主题，不丢失。"},{"id":"A5","source":"brief.md","text":"A5：`docs/HOW_TO_REBASE_UPSTREAM.md` 新增维护约定（同步轮次只记录在 HOW_TO §4.x 与 CHANGELOG），README 同步段与该约定一致。"},{"id":"A6","source":"brief.md","text":"A6：文档检查通过：相对链接目标存在、`git diff --check` 无空白错误、README 版本与四处版本文件一致；保留的差异断言与当前源码/测试一致（抽查取证）。"}],"children":null,"specChanges":[]}}}},{"acceptance":[{"id":"A1","source":"brief.md","text":"A1：`README.md` 不再包含逐轮同步记录（无「上游 v4.0.x–v4.0.y 终态 / 本轮同步」段落，无 15–24 编号章节），只保留差异、fork 定位、版本号与同步入口。"},{"id":"A2","source":"brief.md","text":"A2：差异按主题分组，条目以用户可见行为为主；编号连续无倒序、无重复。"},{"id":"A3","source":"brief.md","text":"A3：现有 1–14 节仍有效的 fork 差异逐项保留（构建标识/DevPanel、左键自定义右键预设、Claude 表单、可搜索模型、模型徽章与快捷切换含 Grok Build、侧栏显隐、关闭自动更新、打包范围、右键菜单与顶部插入、连通性测试、双官网、跨应用导入、托盘左键、其他小调整）。"},{"id":"A4","source":"brief.md","text":"A4：第 15–24 节中的长期边界仍可见（updater/`stream_check` 不可达、`createUpdaterArtifacts: false`、`codegen-units = 1`、tunecc 仓库、CI/发布裁剪、`macos-15-intel`、agy 例外、版本 `4.0.60-1`），归入相应主题，不丢失。"},{"id":"A5","source":"brief.md","text":"A5：`docs/HOW_TO_REBASE_UPSTREAM.md` 新增维护约定（同步轮次只记录在 HOW_TO §4.x 与 CHANGELOG），README 同步段与该约定一致。"},{"id":"A6","source":"brief.md","text":"A6：文档检查通过：相对链接目标存在、`git diff --check` 无空白错误、README 版本与四处版本文件一致；保留的差异断言与当前源码/测试一致（抽查取证）。"}],"children":null,"specChanges":[]},{"acceptanceReview":[{"evidence":["stale-sync-sections","relative-links"],"id":"A1","note":"README 无逐轮同步段落，仅保留差异、fork 定位、版本号、同步入口和维护规则一句话。","status":"implemented-with-evidence"},{"evidence":["theme-numbering"],"id":"A2","note":"五个主题编号连续，条目按用户可见行为组织，无重复。","status":"implemented-with-evidence"},{"evidence":["retained-differences-coverage","fact-spot-checks","cross-app-import-correction"],"id":"A3","note":"1–14 节仍有效的 fork 差异逐项保留；旧导入描述已按当前源码修正。","status":"implemented-with-evidence"},{"evidence":["retained-differences-coverage","version-consistency","fact-spot-checks"],"id":"A4","note":"updater/stream_check 不可达、createUpdaterArtifacts=false、codegen-units=1、tunecc 仓库、CI/发布裁剪、macos-15-intel、agy 例外与 4.0.60-1 均可见。","status":"implemented-with-evidence"},{"evidence":["maintenance-rule"],"id":"A5","note":"HOW_TO §5 维护约定与 README 同步段一致。","status":"implemented-with-evidence"},{"evidence":["git-diff-check","relative-links","version-consistency","fact-spot-checks"],"id":"A6","note":"空白、链接、版本与保留断言的事实抽查全部通过。","status":"implemented-with-evidence"}],"addressedAcceptanceIds":["A1","A2","A3","A4","A5","A6"],"checks":[{"acceptanceIds":["A6"],"name":"git-diff-check","note":"`git diff --check` exit 0；工作区仅 README.md 与 docs/HOW_TO_REBASE_UPSTREAM.md 变更（+80/−207）。","result":"passed"},{"acceptanceIds":["A1","A6"],"name":"relative-links","note":"README 唯一相对链接 docs/HOW_TO_REBASE_UPSTREAM.md 存在；其余为上游 README、fork Releases、Tauri 固定外链。","result":"passed"},{"acceptanceIds":["A1"],"name":"stale-sync-sections","note":"README 中无「终态与 fork 边界」「本轮同步」或 15–24 编号章节；只保留一句维护规则与同步入口。","result":"passed"},{"acceptanceIds":["A2"],"name":"theme-numbering","note":"主题编号 1–5 连续，无倒序、无重复；差异条目以用户可见行为为主。","result":"passed"},{"acceptanceIds":["A3","A4"],"name":"retained-differences-coverage","note":"逐项关键词核对 18 组全 PASS：DevPanel、左键自定义/右键预设、Claude 表单、可搜索模型、徽章与快捷切换、Grok Build、agy 例外、侧栏五开关、关闭自动更新、打包范围、右键菜单/顶部插入、连通性/stream_check、双官网、跨应用导入、托盘左键、其他小调整、CI 边界、版本。","result":"passed"},{"acceptanceIds":["A4","A6"],"name":"version-consistency","note":"package.json、src-tauri/Cargo.toml、src-tauri/tauri.conf.json、src-tauri/Cargo.lock 四处均为 4.0.60-1；README 声明一致。","result":"passed"},{"acceptanceIds":["A3","A4","A6"],"name":"fact-spot-checks","note":"24 项静态断言全 PASS：dev:fork、IS_FORK_BUILD、五侧栏开关、updater 依赖缺席、stream_check_provider 不可达、createUpdaterArtifacts=false、codegen-units=1、tunecc repository、release macos-15-intel、auto-rerun 最多 4 轮、右键置顶置底、sortIndex=0 顶部插入、导入六字段、agy 与 Grok 官方卡例外、README 无「10 个应用」旧说法。","result":"passed"},{"acceptanceIds":["A5"],"name":"maintenance-rule","note":"HOW_TO 新增 §5「文档维护约定」；README「与上游同步」段与之一致：同步轮次只写 HOW_TO §4.x 与 CHANGELOG，README 不再追加逐轮记录。","result":"passed"},{"acceptanceIds":["A3","A6"],"name":"cross-app-import-correction","note":"源码核对：导入字段为名称/备注/官网链接 1/2/API Key/请求地址六项，来源为全部已启用且有供应商的应用；README 已修正旧「10 个应用/默认模型迁移」描述。","result":"passed"}],"knownLimits":["仅文档改动，未运行前端/后端测试（代码未改）。","README.md 与 HOW_TO 不在项目 `format:check` 的 glob 覆盖范围；格式门禁使用 `git diff --check` 与相对链接检查。","Claude Desktop 的完整 URL 开关来自上游，未列入 fork 差异；相关同步记录保留在 HOW_TO §4.x。"],"requireIndependentReview":false,"summary":"重写 README.md 为按主题组织的 fork 差异文档：删除第 15–24 节逐轮同步记录，按供应商管理 / 模型与检测 / 界面与托盘 / 构建发布与边界 / 其他小调整五组重排，条目前置用户可见行为；修正跨应用导入的过时描述（六字段、来源为全部已启用应用）；保留版本号 4.0.60-1、上游同步入口与长期边界。在 docs/HOW_TO_REBASE_UPSTREAM.md 新增 §5「文档维护约定」，固化同步轮次只写 HOW_TO §4.x 与 CHANGELOG、README 不再追加逐轮记录。"},{"choice":"approved","proposal":{"activation":{"report":{"attempt":1,"candidateId":"readme-fork-diff-rewrite:3","iteration":1,"reportRef":"docs/comet/changes/readme-fork-diff-rewrite/verification.md","stateVersion":6}},"input":{"artifactRootRef":"docs","name":"readme-fork-diff-rewrite","task":"现在我们计划改写一下我们的 README 文件，我们只写与上游的差异，然后现在我感觉写的有点太乱太杂了，这个主要的可以 MCP 工具上网研究一下别人的。别人的服务项目是如何写，与上游的区别的，这样学习一下，我们来写会更好。"},"outputs":{"verify.verifier":{"candidateId":"readme-fork-diff-rewrite:3","checks":[{"acceptanceIds":["A6"],"buildCheckIndex":0,"name":"git-diff-check","note":"Verifier 独立重跑 `git diff --check` exit 0；`git diff --name-only` 仅 README.md 与 docs/HOW_TO_REBASE_UPSTREAM.md。","result":"passed","usage":"rerun"},{"acceptanceIds":["A1","A6"],"buildCheckIndex":1,"name":"relative-links","note":"Verifier 独立解析 README 链接：唯一相对链接 docs/HOW_TO_REBASE_UPSTREAM.md 存在；其余为固定外部地址。","result":"passed","usage":"rerun"},{"acceptanceIds":["A1"],"buildCheckIndex":2,"name":"stale-sync-sections","note":"Verifier 独立 grep：README 无「终态与 fork 边界」「本轮同步」或 15–24 编号章节。","result":"passed","usage":"rerun"},{"acceptanceIds":["A2"],"buildCheckIndex":3,"name":"theme-numbering","note":"Verifier 独立解析：### 1–5 主题编号连续，无倒序、无重复。","result":"passed","usage":"rerun"},{"acceptanceIds":["A3","A4"],"buildCheckIndex":4,"name":"retained-differences-coverage","note":"Verifier 独立映射旧 README 第 1–14 节到新 README，14/14 节与 10/10 关键词组全覆盖；旧导入描述已按源码修正。","result":"passed","usage":"rerun"},{"acceptanceIds":["A4","A6"],"buildCheckIndex":5,"name":"version-consistency","note":"Verifier 独立读取 package.json、src-tauri/Cargo.toml、src-tauri/tauri.conf.json、src-tauri/Cargo.lock，均为 4.0.60-1。","result":"passed","usage":"rerun"},{"acceptanceIds":["A3","A4","A6"],"buildCheckIndex":6,"name":"fact-spot-checks","note":"Verifier 独立复核源码/配置：dev:fork、五侧栏开关、updater 缺席、stream_check_provider 不可达、createUpdaterArtifacts=false、codegen-units=1、tunecc、macos-15-intel、auto-rerun、sortIndex=0、agy/Grok 例外、website_url_2 迁移、apiFormat 端点行均属实。","result":"passed","usage":"rerun"},{"acceptanceIds":["A5"],"buildCheckIndex":7,"name":"maintenance-rule","note":"Verifier 读取 HOW_TO §5 与 README 同步段，维护约定一致：同步轮次只写 HOW_TO §4.x 与 CHANGELOG。","result":"passed","usage":"rerun"},{"acceptanceIds":["A3","A6"],"buildCheckIndex":8,"name":"cross-app-import-correction","note":"Verifier 复核导入实现：六字段、来源为全部已启用且有供应商的应用；README 无「10 个应用/默认模型迁移」旧说法。","result":"passed","usage":"rerun"},{"acceptanceIds":["A6"],"name":"verify-scope","note":"独立范围核对：README_ZH/DE/KO/TR 未改动，无代码或 CI 变更；未跟踪项仅为 Comet 正式产物与既有 scripts/clean-target.sh。","result":"passed","usage":"new"}],"response":{"kind":"final-result","result":{"acceptance":[{"id":"A1","reason":"README 135 行；独立 grep 无「终态与 fork 边界」「本轮同步」或 15–24 编号章节，只保留差异、fork 定位、版本号、同步入口与维护规则一句话。","result":"passed"},{"id":"A2","reason":"### 1–5 五个主题连续，无倒序、无重复；条目按供应商管理、模型与检测、界面与托盘、构建发布、其他小调整组织，以用户可见行为为主。","result":"passed"},{"id":"A3","reason":"旧 README 第 1–14 节逐项映射到新主题，覆盖脚本 14/14 与关键词组 10/10 通过；跨应用导入按当前源码修正为六字段、来源为全部已启用应用。","result":"passed"},{"id":"A4","reason":"updater 依赖缺席、stream_check_provider 不可达、createUpdaterArtifacts=false、codegen-units=1、tunecc 仓库、CI/发布裁剪、macos-15-intel、agy 例外与 4.0.60-1 均在新 README 可见，并有源码/配置证据。","result":"passed"},{"id":"A5","reason":"HOW_TO 新增 §5「文档维护约定」，明确同步轮次只写 HOW_TO §4.x 与 CHANGELOG；README「与上游同步」段与之一致。","result":"passed"},{"id":"A6","reason":"相对链接存在；四处版本文件均为 4.0.60-1；git diff --check 通过；24 项源码断言、旧节覆盖与变更范围检查全部通过。","result":"passed"}],"attempt":1,"iteration":1,"requestReview":{"reason":"原始请求要求 README 只写与上游差异、去掉过乱过杂的内容，并参考外部项目写法；实现将差异按五个主题重排、把逐轮同步历史移到 HOW_TO/CHANGELOG，并写入维护规则，与请求一致。未缩减用户要求；非目标中的代码与上游多语言 README 均未改动。","result":"aligned"},"risks":[],"summary":"独立复核最终 README 与 HOW_TO：同步流水账已移除、主题分组连续、1–14 节差异全部保留、15–24 节长期边界可见、维护规则一致；链接、四处版本、空白检查与源码事实抽查均通过。范围仅两个文档，无代码与上游多语言 README 改动。","verdict":"pass"}},"verifierExecutionRef":"bda19f18-78cd-4275-9a18-8619af3f2ad3"}}}},{"candidateId":"readme-fork-diff-rewrite:3","checks":[{"acceptanceIds":["A6"],"buildCheckIndex":0,"name":"git-diff-check","note":"Verifier 独立重跑 `git diff --check` exit 0；`git diff --name-only` 仅 README.md 与 docs/HOW_TO_REBASE_UPSTREAM.md。","result":"passed","usage":"rerun"},{"acceptanceIds":["A1","A6"],"buildCheckIndex":1,"name":"relative-links","note":"Verifier 独立解析 README 链接：唯一相对链接 docs/HOW_TO_REBASE_UPSTREAM.md 存在；其余为固定外部地址。","result":"passed","usage":"rerun"},{"acceptanceIds":["A1"],"buildCheckIndex":2,"name":"stale-sync-sections","note":"Verifier 独立 grep：README 无「终态与 fork 边界」「本轮同步」或 15–24 编号章节。","result":"passed","usage":"rerun"},{"acceptanceIds":["A2"],"buildCheckIndex":3,"name":"theme-numbering","note":"Verifier 独立解析：### 1–5 主题编号连续，无倒序、无重复。","result":"passed","usage":"rerun"},{"acceptanceIds":["A3","A4"],"buildCheckIndex":4,"name":"retained-differences-coverage","note":"Verifier 独立映射旧 README 第 1–14 节到新 README，14/14 节与 10/10 关键词组全覆盖；旧导入描述已按源码修正。","result":"passed","usage":"rerun"},{"acceptanceIds":["A4","A6"],"buildCheckIndex":5,"name":"version-consistency","note":"Verifier 独立读取 package.json、src-tauri/Cargo.toml、src-tauri/tauri.conf.json、src-tauri/Cargo.lock，均为 4.0.60-1。","result":"passed","usage":"rerun"},{"acceptanceIds":["A3","A4","A6"],"buildCheckIndex":6,"name":"fact-spot-checks","note":"Verifier 独立复核源码/配置：dev:fork、五侧栏开关、updater 缺席、stream_check_provider 不可达、createUpdaterArtifacts=false、codegen-units=1、tunecc、macos-15-intel、auto-rerun、sortIndex=0、agy/Grok 例外、website_url_2 迁移、apiFormat 端点行均属实。","result":"passed","usage":"rerun"},{"acceptanceIds":["A5"],"buildCheckIndex":7,"name":"maintenance-rule","note":"Verifier 读取 HOW_TO §5 与 README 同步段，维护约定一致：同步轮次只写 HOW_TO §4.x 与 CHANGELOG。","result":"passed","usage":"rerun"},{"acceptanceIds":["A3","A6"],"buildCheckIndex":8,"name":"cross-app-import-correction","note":"Verifier 复核导入实现：六字段、来源为全部已启用且有供应商的应用；README 无「10 个应用/默认模型迁移」旧说法。","result":"passed","usage":"rerun"},{"acceptanceIds":["A6"],"name":"verify-scope","note":"独立范围核对：README_ZH/DE/KO/TR 未改动，无代码或 CI 变更；未跟踪项仅为 Comet 正式产物与既有 scripts/clean-target.sh。","result":"passed","usage":"new"}],"response":{"kind":"final-result","result":{"acceptance":[{"id":"A1","reason":"README 135 行；独立 grep 无「终态与 fork 边界」「本轮同步」或 15–24 编号章节，只保留差异、fork 定位、版本号、同步入口与维护规则一句话。","result":"passed"},{"id":"A2","reason":"### 1–5 五个主题连续，无倒序、无重复；条目按供应商管理、模型与检测、界面与托盘、构建发布、其他小调整组织，以用户可见行为为主。","result":"passed"},{"id":"A3","reason":"旧 README 第 1–14 节逐项映射到新主题，覆盖脚本 14/14 与关键词组 10/10 通过；跨应用导入按当前源码修正为六字段、来源为全部已启用应用。","result":"passed"},{"id":"A4","reason":"updater 依赖缺席、stream_check_provider 不可达、createUpdaterArtifacts=false、codegen-units=1、tunecc 仓库、CI/发布裁剪、macos-15-intel、agy 例外与 4.0.60-1 均在新 README 可见，并有源码/配置证据。","result":"passed"},{"id":"A5","reason":"HOW_TO 新增 §5「文档维护约定」，明确同步轮次只写 HOW_TO §4.x 与 CHANGELOG；README「与上游同步」段与之一致。","result":"passed"},{"id":"A6","reason":"相对链接存在；四处版本文件均为 4.0.60-1；git diff --check 通过；24 项源码断言、旧节覆盖与变更范围检查全部通过。","result":"passed"}],"attempt":1,"iteration":1,"requestReview":{"reason":"原始请求要求 README 只写与上游差异、去掉过乱过杂的内容，并参考外部项目写法；实现将差异按五个主题重排、把逐轮同步历史移到 HOW_TO/CHANGELOG，并写入维护规则，与请求一致。未缩减用户要求；非目标中的代码与上游多语言 README 均未改动。","result":"aligned"},"risks":[],"summary":"独立复核最终 README 与 HOW_TO：同步流水账已移除、主题分组连续、1–14 节差异全部保留、15–24 节长期边界可见、维护规则一致；链接、四处版本、空白检查与源码事实抽查均通过。范围仅两个文档，无代码与上游多语言 README 改动。","verdict":"pass"}},"verifierExecutionRef":"bda19f18-78cd-4275-9a18-8619af3f2ad3"},{"archiveDirRef":"docs/comet/archive/2026-12-22-readme-fork-diff-rewrite","blockers":[],"candidateId":"readme-fork-diff-rewrite:3","capabilityPeers":[],"ready":true,"reportRef":"docs/comet/changes/readme-fork-diff-rewrite/verification.md","reportStateVersion":6,"requiresReverification":false,"specPreview":[],"stateVersion":7},{"archiveRef":"2026-12-22-readme-fork-diff-rewrite","specCount":0,"stateVersion":7,"transactionId":"c7e4881a-b5e3-415c-aefc-76100f4a3057"},{"sequence":2,"value":{"choice":"approved","proposal":{"input":{"artifactRootRef":"docs","name":"readme-fork-diff-rewrite","task":"现在我们计划改写一下我们的 README 文件，我们只写与上游的差异，然后现在我感觉写的有点太乱太杂了，这个主要的可以 MCP 工具上网研究一下别人的。别人的服务项目是如何写，与上游的区别的，这样学习一下，我们来写会更好。"},"outputs":{"shape.prepare":{"acceptance":[{"id":"A1","source":"brief.md","text":"A1：`README.md` 不再包含逐轮同步记录（无「上游 v4.0.x–v4.0.y 终态 / 本轮同步」段落，无 15–24 编号章节），只保留差异、fork 定位、版本号与同步入口。"},{"id":"A2","source":"brief.md","text":"A2：差异按主题分组，条目以用户可见行为为主；编号连续无倒序、无重复。"},{"id":"A3","source":"brief.md","text":"A3：现有 1–14 节仍有效的 fork 差异逐项保留（构建标识/DevPanel、左键自定义右键预设、Claude 表单、可搜索模型、模型徽章与快捷切换含 Grok Build、侧栏显隐、关闭自动更新、打包范围、右键菜单与顶部插入、连通性测试、双官网、跨应用导入、托盘左键、其他小调整）。"},{"id":"A4","source":"brief.md","text":"A4：第 15–24 节中的长期边界仍可见（updater/`stream_check` 不可达、`createUpdaterArtifacts: false`、`codegen-units = 1`、tunecc 仓库、CI/发布裁剪、`macos-15-intel`、agy 例外、版本 `4.0.60-1`），归入相应主题，不丢失。"},{"id":"A5","source":"brief.md","text":"A5：`docs/HOW_TO_REBASE_UPSTREAM.md` 新增维护约定（同步轮次只记录在 HOW_TO §4.x 与 CHANGELOG），README 同步段与该约定一致。"},{"id":"A6","source":"brief.md","text":"A6：文档检查通过：相对链接目标存在、`git diff --check` 无空白错误、README 版本与四处版本文件一致；保留的差异断言与当前源码/测试一致（抽查取证）。"}],"children":null,"specChanges":[]}}}}},{"sequence":1,"value":{"acceptance":[{"id":"A1","source":"brief.md","text":"A1：`README.md` 不再包含逐轮同步记录（无「上游 v4.0.x–v4.0.y 终态 / 本轮同步」段落，无 15–24 编号章节），只保留差异、fork 定位、版本号与同步入口。"},{"id":"A2","source":"brief.md","text":"A2：差异按主题分组，条目以用户可见行为为主；编号连续无倒序、无重复。"},{"id":"A3","source":"brief.md","text":"A3：现有 1–14 节仍有效的 fork 差异逐项保留（构建标识/DevPanel、左键自定义右键预设、Claude 表单、可搜索模型、模型徽章与快捷切换含 Grok Build、侧栏显隐、关闭自动更新、打包范围、右键菜单与顶部插入、连通性测试、双官网、跨应用导入、托盘左键、其他小调整）。"},{"id":"A4","source":"brief.md","text":"A4：第 15–24 节中的长期边界仍可见（updater/`stream_check` 不可达、`createUpdaterArtifacts: false`、`codegen-units = 1`、tunecc 仓库、CI/发布裁剪、`macos-15-intel`、agy 例外、版本 `4.0.60-1`），归入相应主题，不丢失。"},{"id":"A5","source":"brief.md","text":"A5：`docs/HOW_TO_REBASE_UPSTREAM.md` 新增维护约定（同步轮次只记录在 HOW_TO §4.x 与 CHANGELOG），README 同步段与该约定一致。"},{"id":"A6","source":"brief.md","text":"A6：文档检查通过：相对链接目标存在、`git diff --check` 无空白错误、README 版本与四处版本文件一致；保留的差异断言与当前源码/测试一致（抽查取证）。"}],"children":null,"specChanges":[]}},{"sequence":3,"value":{"acceptanceReview":[{"evidence":["stale-sync-sections","relative-links"],"id":"A1","note":"README 无逐轮同步段落，仅保留差异、fork 定位、版本号、同步入口和维护规则一句话。","status":"implemented-with-evidence"},{"evidence":["theme-numbering"],"id":"A2","note":"五个主题编号连续，条目按用户可见行为组织，无重复。","status":"implemented-with-evidence"},{"evidence":["retained-differences-coverage","fact-spot-checks","cross-app-import-correction"],"id":"A3","note":"1–14 节仍有效的 fork 差异逐项保留；旧导入描述已按当前源码修正。","status":"implemented-with-evidence"},{"evidence":["retained-differences-coverage","version-consistency","fact-spot-checks"],"id":"A4","note":"updater/stream_check 不可达、createUpdaterArtifacts=false、codegen-units=1、tunecc 仓库、CI/发布裁剪、macos-15-intel、agy 例外与 4.0.60-1 均可见。","status":"implemented-with-evidence"},{"evidence":["maintenance-rule"],"id":"A5","note":"HOW_TO §5 维护约定与 README 同步段一致。","status":"implemented-with-evidence"},{"evidence":["git-diff-check","relative-links","version-consistency","fact-spot-checks"],"id":"A6","note":"空白、链接、版本与保留断言的事实抽查全部通过。","status":"implemented-with-evidence"}],"addressedAcceptanceIds":["A1","A2","A3","A4","A5","A6"],"checks":[{"acceptanceIds":["A6"],"name":"git-diff-check","note":"`git diff --check` exit 0；工作区仅 README.md 与 docs/HOW_TO_REBASE_UPSTREAM.md 变更（+80/−207）。","result":"passed"},{"acceptanceIds":["A1","A6"],"name":"relative-links","note":"README 唯一相对链接 docs/HOW_TO_REBASE_UPSTREAM.md 存在；其余为上游 README、fork Releases、Tauri 固定外链。","result":"passed"},{"acceptanceIds":["A1"],"name":"stale-sync-sections","note":"README 中无「终态与 fork 边界」「本轮同步」或 15–24 编号章节；只保留一句维护规则与同步入口。","result":"passed"},{"acceptanceIds":["A2"],"name":"theme-numbering","note":"主题编号 1–5 连续，无倒序、无重复；差异条目以用户可见行为为主。","result":"passed"},{"acceptanceIds":["A3","A4"],"name":"retained-differences-coverage","note":"逐项关键词核对 18 组全 PASS：DevPanel、左键自定义/右键预设、Claude 表单、可搜索模型、徽章与快捷切换、Grok Build、agy 例外、侧栏五开关、关闭自动更新、打包范围、右键菜单/顶部插入、连通性/stream_check、双官网、跨应用导入、托盘左键、其他小调整、CI 边界、版本。","result":"passed"},{"acceptanceIds":["A4","A6"],"name":"version-consistency","note":"package.json、src-tauri/Cargo.toml、src-tauri/tauri.conf.json、src-tauri/Cargo.lock 四处均为 4.0.60-1；README 声明一致。","result":"passed"},{"acceptanceIds":["A3","A4","A6"],"name":"fact-spot-checks","note":"24 项静态断言全 PASS：dev:fork、IS_FORK_BUILD、五侧栏开关、updater 依赖缺席、stream_check_provider 不可达、createUpdaterArtifacts=false、codegen-units=1、tunecc repository、release macos-15-intel、auto-rerun 最多 4 轮、右键置顶置底、sortIndex=0 顶部插入、导入六字段、agy 与 Grok 官方卡例外、README 无「10 个应用」旧说法。","result":"passed"},{"acceptanceIds":["A5"],"name":"maintenance-rule","note":"HOW_TO 新增 §5「文档维护约定」；README「与上游同步」段与之一致：同步轮次只写 HOW_TO §4.x 与 CHANGELOG，README 不再追加逐轮记录。","result":"passed"},{"acceptanceIds":["A3","A6"],"name":"cross-app-import-correction","note":"源码核对：导入字段为名称/备注/官网链接 1/2/API Key/请求地址六项，来源为全部已启用且有供应商的应用；README 已修正旧「10 个应用/默认模型迁移」描述。","result":"passed"}],"knownLimits":["仅文档改动，未运行前端/后端测试（代码未改）。","README.md 与 HOW_TO 不在项目 `format:check` 的 glob 覆盖范围；格式门禁使用 `git diff --check` 与相对链接检查。","Claude Desktop 的完整 URL 开关来自上游，未列入 fork 差异；相关同步记录保留在 HOW_TO §4.x。"],"requireIndependentReview":false,"summary":"重写 README.md 为按主题组织的 fork 差异文档：删除第 15–24 节逐轮同步记录，按供应商管理 / 模型与检测 / 界面与托盘 / 构建发布与边界 / 其他小调整五组重排，条目前置用户可见行为；修正跨应用导入的过时描述（六字段、来源为全部已启用应用）；保留版本号 4.0.60-1、上游同步入口与长期边界。在 docs/HOW_TO_REBASE_UPSTREAM.md 新增 §5「文档维护约定」，固化同步轮次只写 HOW_TO §4.x 与 CHANGELOG、README 不再追加逐轮记录。"}},{"sequence":5,"value":{"choice":"approved","proposal":{"activation":{"report":{"attempt":1,"candidateId":"readme-fork-diff-rewrite:3","iteration":1,"reportRef":"docs/comet/changes/readme-fork-diff-rewrite/verification.md","stateVersion":6}},"input":{"artifactRootRef":"docs","name":"readme-fork-diff-rewrite","task":"现在我们计划改写一下我们的 README 文件，我们只写与上游的差异，然后现在我感觉写的有点太乱太杂了，这个主要的可以 MCP 工具上网研究一下别人的。别人的服务项目是如何写，与上游的区别的，这样学习一下，我们来写会更好。"},"outputs":{"verify.verifier":{"candidateId":"readme-fork-diff-rewrite:3","checks":[{"acceptanceIds":["A6"],"buildCheckIndex":0,"name":"git-diff-check","note":"Verifier 独立重跑 `git diff --check` exit 0；`git diff --name-only` 仅 README.md 与 docs/HOW_TO_REBASE_UPSTREAM.md。","result":"passed","usage":"rerun"},{"acceptanceIds":["A1","A6"],"buildCheckIndex":1,"name":"relative-links","note":"Verifier 独立解析 README 链接：唯一相对链接 docs/HOW_TO_REBASE_UPSTREAM.md 存在；其余为固定外部地址。","result":"passed","usage":"rerun"},{"acceptanceIds":["A1"],"buildCheckIndex":2,"name":"stale-sync-sections","note":"Verifier 独立 grep：README 无「终态与 fork 边界」「本轮同步」或 15–24 编号章节。","result":"passed","usage":"rerun"},{"acceptanceIds":["A2"],"buildCheckIndex":3,"name":"theme-numbering","note":"Verifier 独立解析：### 1–5 主题编号连续，无倒序、无重复。","result":"passed","usage":"rerun"},{"acceptanceIds":["A3","A4"],"buildCheckIndex":4,"name":"retained-differences-coverage","note":"Verifier 独立映射旧 README 第 1–14 节到新 README，14/14 节与 10/10 关键词组全覆盖；旧导入描述已按源码修正。","result":"passed","usage":"rerun"},{"acceptanceIds":["A4","A6"],"buildCheckIndex":5,"name":"version-consistency","note":"Verifier 独立读取 package.json、src-tauri/Cargo.toml、src-tauri/tauri.conf.json、src-tauri/Cargo.lock，均为 4.0.60-1。","result":"passed","usage":"rerun"},{"acceptanceIds":["A3","A4","A6"],"buildCheckIndex":6,"name":"fact-spot-checks","note":"Verifier 独立复核源码/配置：dev:fork、五侧栏开关、updater 缺席、stream_check_provider 不可达、createUpdaterArtifacts=false、codegen-units=1、tunecc、macos-15-intel、auto-rerun、sortIndex=0、agy/Grok 例外、website_url_2 迁移、apiFormat 端点行均属实。","result":"passed","usage":"rerun"},{"acceptanceIds":["A5"],"buildCheckIndex":7,"name":"maintenance-rule","note":"Verifier 读取 HOW_TO §5 与 README 同步段，维护约定一致：同步轮次只写 HOW_TO §4.x 与 CHANGELOG。","result":"passed","usage":"rerun"},{"acceptanceIds":["A3","A6"],"buildCheckIndex":8,"name":"cross-app-import-correction","note":"Verifier 复核导入实现：六字段、来源为全部已启用且有供应商的应用；README 无「10 个应用/默认模型迁移」旧说法。","result":"passed","usage":"rerun"},{"acceptanceIds":["A6"],"name":"verify-scope","note":"独立范围核对：README_ZH/DE/KO/TR 未改动，无代码或 CI 变更；未跟踪项仅为 Comet 正式产物与既有 scripts/clean-target.sh。","result":"passed","usage":"new"}],"response":{"kind":"final-result","result":{"acceptance":[{"id":"A1","reason":"README 135 行；独立 grep 无「终态与 fork 边界」「本轮同步」或 15–24 编号章节，只保留差异、fork 定位、版本号、同步入口与维护规则一句话。","result":"passed"},{"id":"A2","reason":"### 1–5 五个主题连续，无倒序、无重复；条目按供应商管理、模型与检测、界面与托盘、构建发布、其他小调整组织，以用户可见行为为主。","result":"passed"},{"id":"A3","reason":"旧 README 第 1–14 节逐项映射到新主题，覆盖脚本 14/14 与关键词组 10/10 通过；跨应用导入按当前源码修正为六字段、来源为全部已启用应用。","result":"passed"},{"id":"A4","reason":"updater 依赖缺席、stream_check_provider 不可达、createUpdaterArtifacts=false、codegen-units=1、tunecc 仓库、CI/发布裁剪、macos-15-intel、agy 例外与 4.0.60-1 均在新 README 可见，并有源码/配置证据。","result":"passed"},{"id":"A5","reason":"HOW_TO 新增 §5「文档维护约定」，明确同步轮次只写 HOW_TO §4.x 与 CHANGELOG；README「与上游同步」段与之一致。","result":"passed"},{"id":"A6","reason":"相对链接存在；四处版本文件均为 4.0.60-1；git diff --check 通过；24 项源码断言、旧节覆盖与变更范围检查全部通过。","result":"passed"}],"attempt":1,"iteration":1,"requestReview":{"reason":"原始请求要求 README 只写与上游差异、去掉过乱过杂的内容，并参考外部项目写法；实现将差异按五个主题重排、把逐轮同步历史移到 HOW_TO/CHANGELOG，并写入维护规则，与请求一致。未缩减用户要求；非目标中的代码与上游多语言 README 均未改动。","result":"aligned"},"risks":[],"summary":"独立复核最终 README 与 HOW_TO：同步流水账已移除、主题分组连续、1–14 节差异全部保留、15–24 节长期边界可见、维护规则一致；链接、四处版本、空白检查与源码事实抽查均通过。范围仅两个文档，无代码与上游多语言 README 改动。","verdict":"pass"}},"verifierExecutionRef":"bda19f18-78cd-4275-9a18-8619af3f2ad3"}}}}},{"sequence":4,"value":{"candidateId":"readme-fork-diff-rewrite:3","checks":[{"acceptanceIds":["A6"],"buildCheckIndex":0,"name":"git-diff-check","note":"Verifier 独立重跑 `git diff --check` exit 0；`git diff --name-only` 仅 README.md 与 docs/HOW_TO_REBASE_UPSTREAM.md。","result":"passed","usage":"rerun"},{"acceptanceIds":["A1","A6"],"buildCheckIndex":1,"name":"relative-links","note":"Verifier 独立解析 README 链接：唯一相对链接 docs/HOW_TO_REBASE_UPSTREAM.md 存在；其余为固定外部地址。","result":"passed","usage":"rerun"},{"acceptanceIds":["A1"],"buildCheckIndex":2,"name":"stale-sync-sections","note":"Verifier 独立 grep：README 无「终态与 fork 边界」「本轮同步」或 15–24 编号章节。","result":"passed","usage":"rerun"},{"acceptanceIds":["A2"],"buildCheckIndex":3,"name":"theme-numbering","note":"Verifier 独立解析：### 1–5 主题编号连续，无倒序、无重复。","result":"passed","usage":"rerun"},{"acceptanceIds":["A3","A4"],"buildCheckIndex":4,"name":"retained-differences-coverage","note":"Verifier 独立映射旧 README 第 1–14 节到新 README，14/14 节与 10/10 关键词组全覆盖；旧导入描述已按源码修正。","result":"passed","usage":"rerun"},{"acceptanceIds":["A4","A6"],"buildCheckIndex":5,"name":"version-consistency","note":"Verifier 独立读取 package.json、src-tauri/Cargo.toml、src-tauri/tauri.conf.json、src-tauri/Cargo.lock，均为 4.0.60-1。","result":"passed","usage":"rerun"},{"acceptanceIds":["A3","A4","A6"],"buildCheckIndex":6,"name":"fact-spot-checks","note":"Verifier 独立复核源码/配置：dev:fork、五侧栏开关、updater 缺席、stream_check_provider 不可达、createUpdaterArtifacts=false、codegen-units=1、tunecc、macos-15-intel、auto-rerun、sortIndex=0、agy/Grok 例外、website_url_2 迁移、apiFormat 端点行均属实。","result":"passed","usage":"rerun"},{"acceptanceIds":["A5"],"buildCheckIndex":7,"name":"maintenance-rule","note":"Verifier 读取 HOW_TO §5 与 README 同步段，维护约定一致：同步轮次只写 HOW_TO §4.x 与 CHANGELOG。","result":"passed","usage":"rerun"},{"acceptanceIds":["A3","A6"],"buildCheckIndex":8,"name":"cross-app-import-correction","note":"Verifier 复核导入实现：六字段、来源为全部已启用且有供应商的应用；README 无「10 个应用/默认模型迁移」旧说法。","result":"passed","usage":"rerun"},{"acceptanceIds":["A6"],"name":"verify-scope","note":"独立范围核对：README_ZH/DE/KO/TR 未改动，无代码或 CI 变更；未跟踪项仅为 Comet 正式产物与既有 scripts/clean-target.sh。","result":"passed","usage":"new"}],"response":{"kind":"final-result","result":{"acceptance":[{"id":"A1","reason":"README 135 行；独立 grep 无「终态与 fork 边界」「本轮同步」或 15–24 编号章节，只保留差异、fork 定位、版本号、同步入口与维护规则一句话。","result":"passed"},{"id":"A2","reason":"### 1–5 五个主题连续，无倒序、无重复；条目按供应商管理、模型与检测、界面与托盘、构建发布、其他小调整组织，以用户可见行为为主。","result":"passed"},{"id":"A3","reason":"旧 README 第 1–14 节逐项映射到新主题，覆盖脚本 14/14 与关键词组 10/10 通过；跨应用导入按当前源码修正为六字段、来源为全部已启用应用。","result":"passed"},{"id":"A4","reason":"updater 依赖缺席、stream_check_provider 不可达、createUpdaterArtifacts=false、codegen-units=1、tunecc 仓库、CI/发布裁剪、macos-15-intel、agy 例外与 4.0.60-1 均在新 README 可见，并有源码/配置证据。","result":"passed"},{"id":"A5","reason":"HOW_TO 新增 §5「文档维护约定」，明确同步轮次只写 HOW_TO §4.x 与 CHANGELOG；README「与上游同步」段与之一致。","result":"passed"},{"id":"A6","reason":"相对链接存在；四处版本文件均为 4.0.60-1；git diff --check 通过；24 项源码断言、旧节覆盖与变更范围检查全部通过。","result":"passed"}],"attempt":1,"iteration":1,"requestReview":{"reason":"原始请求要求 README 只写与上游差异、去掉过乱过杂的内容，并参考外部项目写法；实现将差异按五个主题重排、把逐轮同步历史移到 HOW_TO/CHANGELOG，并写入维护规则，与请求一致。未缩减用户要求；非目标中的代码与上游多语言 README 均未改动。","result":"aligned"},"risks":[],"summary":"独立复核最终 README 与 HOW_TO：同步流水账已移除、主题分组连续、1–14 节差异全部保留、15–24 节长期边界可见、维护规则一致；链接、四处版本、空白检查与源码事实抽查均通过。范围仅两个文档，无代码与上游多语言 README 改动。","verdict":"pass"}},"verifierExecutionRef":"bda19f18-78cd-4275-9a18-8619af3f2ad3"}},{"sequence":6,"value":{"archiveDirRef":"docs/comet/archive/2026-12-22-readme-fork-diff-rewrite","blockers":[],"candidateId":"readme-fork-diff-rewrite:3","capabilityPeers":[],"ready":true,"reportRef":"docs/comet/changes/readme-fork-diff-rewrite/verification.md","reportStateVersion":6,"requiresReverification":false,"specPreview":[],"stateVersion":7}},{"sequence":7,"value":{"archiveRef":"2026-12-22-readme-fork-diff-rewrite","specCount":0,"stateVersion":7,"transactionId":"c7e4881a-b5e3-415c-aefc-76100f4a3057"}},{"sequence":8,"value":{"archiveRef":"2026-12-22-readme-fork-diff-rewrite","change":"readme-fork-diff-rewrite","runId":"readme-fork-diff-rewrite","specs":[],"stateVersion":8,"transactionId":"c7e4881a-b5e3-415c-aefc-76100f4a3057"}}],"nodes":[{"key":"shape.prepare","value":1,"left":null,"right":null,"height":1},{"key":"shape.confirm","value":0,"left":null,"right":0,"height":2},{"key":"build.builder","value":2,"left":null,"right":null,"height":1},{"key":"shape.confirm","value":0,"left":2,"right":0,"height":2},{"key":"shape.prepare","value":1,"left":null,"right":null,"height":1},{"key":"verify.verifier","value":4,"left":null,"right":null,"height":1},{"key":"verify.confirm","value":3,"left":4,"right":5,"height":2},{"key":"shape.confirm","value":0,"left":2,"right":6,"height":3},{"key":"archive.prepare","value":5,"left":null,"right":null,"height":1},{"key":"build.builder","value":2,"left":8,"right":null,"height":2},{"key":"shape.confirm","value":0,"left":9,"right":6,"height":3},{"key":"archive.execute","value":6,"left":null,"right":null,"height":1},{"key":"build.builder","value":2,"left":null,"right":null,"height":1},{"key":"archive.prepare","value":5,"left":11,"right":12,"height":2},{"key":"shape.confirm","value":0,"left":13,"right":6,"height":3},{"key":"shape.prepare","value":8,"left":null,"right":null,"height":1},{"key":"shape.confirm","value":7,"left":null,"right":15,"height":2},{"key":"build.builder","value":9,"left":null,"right":null,"height":1},{"key":"shape.confirm","value":7,"left":17,"right":15,"height":2},{"key":"shape.prepare","value":8,"left":null,"right":null,"height":1},{"key":"verify.verifier","value":11,"left":null,"right":null,"height":1},{"key":"verify.confirm","value":10,"left":19,"right":20,"height":2},{"key":"shape.confirm","value":7,"left":17,"right":21,"height":3},{"key":"archive.prepare","value":12,"left":null,"right":null,"height":1},{"key":"build.builder","value":9,"left":23,"right":null,"height":2},{"key":"shape.confirm","value":7,"left":24,"right":21,"height":3},{"key":"archive.execute","value":13,"left":null,"right":null,"height":1},{"key":"build.builder","value":9,"left":null,"right":null,"height":1},{"key":"archive.prepare","value":12,"left":26,"right":27,"height":2},{"key":"shape.confirm","value":7,"left":28,"right":21,"height":3},{"key":"archive.finalize","value":14,"left":null,"right":null,"height":1},{"key":"archive.execute","value":13,"left":null,"right":30,"height":2},{"key":"archive.prepare","value":12,"left":31,"right":27,"height":3},{"key":"shape.confirm","value":7,"left":32,"right":21,"height":4},{"key":"shape.prepare","value":8,"left":null,"right":null,"height":1},{"key":"build.builder","value":9,"left":null,"right":null,"height":1},{"key":"verify.verifier","value":11,"left":null,"right":null,"height":1},{"key":"shape.prepare","value":8,"left":null,"right":36,"height":2},{"key":"shape.confirm","value":7,"left":35,"right":37,"height":3}],"maps":[null,1,3,7,10,14,16,18,22,25,29,33,34,38],"bindings":[{"path":["actions","0","input","outputs"],"map":0},{"path":["actions","1","input","outputs"],"map":1},{"path":["actions","2","input","outputs"],"map":2},{"path":["actions","3","input","outputs"],"map":3},{"path":["actions","4","input","outputs"],"map":4},{"path":["actions","5","input","outputs"],"map":5},{"path":["actionContexts","readme-fork-diff-rewrite:1","results"],"map":0},{"path":["actionContexts","readme-fork-diff-rewrite:3","results"],"map":6},{"path":["actionContexts","readme-fork-diff-rewrite:4","results"],"map":7},{"path":["actionContexts","readme-fork-diff-rewrite:6","results"],"map":8},{"path":["actionContexts","readme-fork-diff-rewrite:7","results"],"map":9},{"path":["actionContexts","readme-fork-diff-rewrite:8","results"],"map":10},{"path":["outputs"],"map":11},{"path":["waits","0","results"],"map":12},{"path":["waits","1","results"],"map":13}]},"storageHash":"ef4fb4f8b248a7df819f7c4d1cceb02e31e45aeac043af43837c122aa9cd0767"}
