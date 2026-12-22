@@ -724,3 +724,11 @@ rebase 时需 **保留 fork 侧改动** 的文件清单：
 - **更新器 / stream_check 边界不变**：不恢复 `app_update.rs` 与 `linux_rpm_update.rs`，不把自动下载按钮修复重新打开应用内更新。
 - **保真复算口径**：新增 `scripts/fidelity-v460.py`，四 ref 为 `v4.0.60` / `v4.0.59` / `pre-sync-v460` / `HEAD`。正式产物目录、脚本自身与 `scripts/__pycache__/` 不计入 fork 差异面。
 - **验证结果（Build 终态）**：在项目固定 `rustc/cargo 1.95`（PATH 把 rustup 的 1.95 放在 Homebrew 之前，避免 clippy 版本漂移）与 `node@24` 下，`pnpm install --frozen-lockfile`、`pnpm typecheck`、`pnpm format:check`、`pnpm knip` 通过；`pnpm exec vitest run` 按 424 个文件拆 11 批低并发执行（每批 `--maxWorkers=2 --minWorkers=1 --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2`，`NODE_OPTIONS=--max-old-space-size=3072`），**424 文件 / 6122 用例**全部通过，未整跑一次。`cargo fmt --check`、`cargo check --all-targets`（无锁）、`cargo check --locked --all-targets`、`cargo clippy --locked --all-targets -- -D warnings`、`cargo test --locked --all-targets -- --test-threads=4` 全部通过（lib **6055 passed / 14 ignored**，集成 **257 passed**，合计 **6312 passed / 14 ignored / 0 failed**）；无锁检查与锁定检查前后 `Cargo.lock` 差异仅为版本行进位（`4.0.59-1` → `4.0.60-1`）。`python3 scripts/fidelity-v460.py` PASS（方向 A 残差 0，方向 B 5 行为预期版本/文案流转）；`git diff --check` 无空白错误。前后端重负载检查串行执行。
+
+## 5. 文档维护约定
+
+- `README.md` 只记录 fork 与上游之间仍然生效的稳定差异，按主题组织；不写逐轮同步过程、提交数、locale 键数等易漂移的过程数据。
+- 每轮上游同步的落地要点、冲突处理、版本流转与验证结果，只追加到本文 §4.x 与 `CHANGELOG.md`。
+- 同步使某项 fork 差异新增、变化或消失时，在同一轮直接修改 README 的对应主题；不要在 README 新增「本轮同步」章节。
+- README 末尾只保留当前版本号、上游同步入口和维护约定的一句话说明。
+- 本文 §4.x 中「README 新增第 N 节」等记载是当轮同步的历史记录；2026-12-22 起 README 已改为按主题组织的差异文档，不再维护逐轮章节。
