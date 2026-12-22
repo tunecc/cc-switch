@@ -25,6 +25,8 @@
  * cross-app-import-minimal-fields 轮按 v4.0.58 en.json 重算：移除 4 个 apiFormat 键
  * 和 providerImport.field.model，新增 providerImport.field.websiteUrl2；fork 专属 397 个、
  * fork 已移除仍为 5 个。
+ * v4.0.60 轮按上游 en.json 重算：fork 专属仍为 397 个、fork 已移除仍为 5 个；
+ * 上游新增与改写键（含 autoUpdate.downloadingInline、桌面重启文案）全部按上游落地，清单零增删。
  * 生成方法见 docs/HOW_TO_REBASE_UPSTREAM.md §4.17。
  */
 export const FORK_ONLY_LOCALE_KEYS: ReadonlySet<string> = new Set([

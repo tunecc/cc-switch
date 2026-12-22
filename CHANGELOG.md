@@ -5,6 +5,13 @@ All notable changes to CC Switch will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.60-1] - 2026-12-22
+
+### Changed
+
+- **Upstream Sync**: Rebased the fork onto upstream `v4.0.60`, including one-click Codex / Claude Desktop / Antigravity restart, the collapsed-install update count on the Apps page, Node version checks for npm and pnpm installs, Antigravity/OpenClaw/session fixes, Codex TOML and MCP timeout handling, zstd request compression to the ChatGPT backend, and the presets refresh (Anthropic API, Gemini API, APIKEY.FUN endpoints, Gemini 4 Argon retirement). The 24 commits released in `v4.0.60` all landed, including the three that were unpublished at the previous sync. The upstream update-button fix did not reopen the disabled in-app updater.
+- **Fork preservation**: Kept fork-specific model badges and quick switching, Claude auto-review model sync, per-model connectivity tests, six-field cross-app import, dual website links, provider menus and ordering, add-provider mouse-button behavior, sidebar visibility, tray left-click behavior, and the updater/`stream_check` removals. No user-visible feature required choosing only one side.
+
 ## [4.0.60] - 2026-12-21
 
 Switching providers or modes can restart the Codex, Claude Desktop and Antigravity desktop apps from the success message. Codex compaction works on strict native Responses upstreams that reject `tool_choice` without tools, and large requests to the ChatGPT backend are compressed. The Sessions page reads OpenClaw's per-agent SQLite store, and images in the session reader show in packaged builds. Editing Codex context limits no longer adds duplicate keys or changes instruction text. Other changes complete Antigravity's model list in aggregation mode, stop its official cards from polling after saving usage settings, check the Node version for npm and pnpm installs on every platform, add the Anthropic API and Gemini API presets, and replace the retired Gemini 4 Argon.

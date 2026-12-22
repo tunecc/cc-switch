@@ -518,7 +518,9 @@ describe("ConnectivityTestDialog behaviors", () => {
   });
 
   it("saves params through providersApi.update with merged settingsConfig", async () => {
-    vi.mocked(providersApi.update).mockResolvedValue(true);
+    vi.mocked(providersApi.update).mockResolvedValue({
+      clientConfigChanged: false,
+    });
 
     openDialog();
 
