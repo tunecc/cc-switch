@@ -100,6 +100,12 @@ Aggregation mode binds a model to each Claude Code tier, and unbound tiers follo
 
 - No schema migration.
 - Send one message in aggregation mode before switching older aggregated GPT sessions back to direct mode.
+## [4.0.60-1] - 2026-12-22
+
+### Changed
+
+- **Upstream Sync**: Rebased the fork onto upstream `v4.0.60`, including one-click Codex / Claude Desktop / Antigravity restart, the collapsed-install update count on the Apps page, Node version checks for npm and pnpm installs, Antigravity/OpenClaw/session fixes, Codex TOML and MCP timeout handling, zstd request compression to the ChatGPT backend, and the presets refresh (Anthropic API, Gemini API, APIKEY.FUN endpoints, Gemini 4 Argon retirement). The 24 commits released in `v4.0.60` all landed, including the three that were unpublished at the previous sync. The upstream update-button fix did not reopen the disabled in-app updater.
+- **Fork preservation**: Kept fork-specific model badges and quick switching, Claude auto-review model sync, per-model connectivity tests, six-field cross-app import, dual website links, provider menus and ordering, add-provider mouse-button behavior, sidebar visibility, tray left-click behavior, and the updater/`stream_check` removals. No user-visible feature required choosing only one side.
 
 ## [4.0.60] - 2026-12-21
 

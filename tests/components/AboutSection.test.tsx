@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AboutSection } from "@/components/settings/AboutSection";
@@ -10,19 +10,9 @@ const update = vi.hoisted(() => ({
     availableVersion: string;
   } | null,
   isChecking: false,
-  autoUpdateSupported: true,
-  autoUpdateDownloading: false,
-  readyUpdate: null as { version: string } | null,
-  checkUpdate: vi.fn(async () => false),
-  resetDismiss: vi.fn(),
-  refreshAutoUpdate: vi.fn(async () => {}),
-  startAutoDownload: vi.fn(async () => {}),
 }));
 
 const api = vi.hoisted(() => ({
-  installUpdateAndRestart: vi.fn(async () => true),
-  openPortableUpdateDownload: vi.fn(async () => {}),
-  checkUpdates: vi.fn(async () => {}),
   openExternal: vi.fn(async () => {}),
 }));
 
@@ -39,7 +29,6 @@ vi.mock("@/contexts/UpdateContext", () => ({
 
 vi.mock("@/lib/api", () => ({
   settingsApi: api,
-  providersApi: { updateTrayMenu: vi.fn(async () => {}) },
 }));
 
 vi.mock("@/lib/toast", () => ({
@@ -59,10 +48,10 @@ const AVAILABLE = {
   availableVersion: "9.9.9",
 };
 
-async function renderAbout(autoUpdateEnabled = false) {
-  render(
-    <AboutSection isPortable={false} autoUpdateEnabled={autoUpdateEnabled} />,
-  );
+const FORK_RELEASES = "https://github.com/tunecc/cc-switch/releases";
+
+async function renderAbout() {
+  render(<AboutSection isPortable={false} />);
   await screen.findByText("common.version v4.0.59");
 }
 
@@ -71,31 +60,10 @@ describe("AboutSection update button", () => {
     update.hasUpdate = false;
     update.updateInfo = null;
     update.isChecking = false;
-    update.autoUpdateSupported = true;
-    update.autoUpdateDownloading = false;
-    update.readyUpdate = null;
-    update.checkUpdate.mockResolvedValue(false);
+    api.openExternal.mockClear();
   });
 
-  it("disables the button and shows download status during auto download", async () => {
-    update.hasUpdate = true;
-    update.updateInfo = AVAILABLE;
-    update.autoUpdateDownloading = true;
-    await renderAbout(true);
-
-    const button = screen.getByRole("button", {
-      name: "autoUpdate.downloadingInline",
-    });
-    expect(button).toBeDisabled();
-    // 按钮和说明行显示同一句文案
-    expect(screen.getAllByText("autoUpdate.downloadingInline")).toHaveLength(2);
-
-    fireEvent.click(button);
-    expect(api.installUpdateAndRestart).not.toHaveBeenCalled();
-    expect(update.checkUpdate).not.toHaveBeenCalled();
-  });
-
-  it("keeps the button clickable to install once an update is available", async () => {
+  it("opens the fork releases page when an update is available", async () => {
     update.hasUpdate = true;
     update.updateInfo = AVAILABLE;
     await renderAbout();
@@ -106,8 +74,16 @@ describe("AboutSection update button", () => {
     expect(button).toBeEnabled();
 
     await userEvent.click(button);
-    expect(api.installUpdateAndRestart).toHaveBeenCalledTimes(1);
-    expect(update.resetDismiss).toHaveBeenCalled();
+    expect(api.openExternal).toHaveBeenCalledWith(FORK_RELEASES);
+  });
+
+  it("opens the fork releases page when no update is pending", async () => {
+    await renderAbout();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "settings.checkForUpdates" }),
+    );
+    expect(api.openExternal).toHaveBeenCalledWith(FORK_RELEASES);
   });
 
   it("disables the button while checking for updates", async () => {
@@ -117,14 +93,5 @@ describe("AboutSection update button", () => {
     expect(
       screen.getByRole("button", { name: "settings.checking" }),
     ).toBeDisabled();
-  });
-
-  it("runs an update check when no update is pending", async () => {
-    await renderAbout();
-
-    await userEvent.click(
-      screen.getByRole("button", { name: "settings.checkForUpdates" }),
-    );
-    expect(update.checkUpdate).toHaveBeenCalledTimes(1);
   });
 });
