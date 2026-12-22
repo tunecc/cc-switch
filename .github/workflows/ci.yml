@@ -375,9 +375,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 显式固定镜像版本（与 release.yml 的 macos-15、wsl2-nightly.yml 的 windows-2025 对齐），
+        # 显式固定镜像版本（与 release.yml 的 macos-15-intel、wsl2-nightly.yml 的 windows-2025 对齐），
         # 避免 *-latest 静默滚动引入性能或环境回归。
-        os: [ubuntu-22.04, windows-2025, macos-15]
+        # 2026-12-22：macos-15 arm64 runner 持续容量不足，job 排队后被 GitHub 直接取消
+        # （runner_name 为空、steps 为空），改用 macos-15-intel 跑后端检查。
+        os: [ubuntu-22.04, windows-2025, macos-15-intel]
     steps:
       - name: Determine backend check scope
         id: scope
