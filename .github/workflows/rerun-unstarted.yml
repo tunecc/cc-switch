@@ -1,0 +1,40 @@
+name: Rerun Unstarted Jobs
+
+# GitHub 托管 macOS runner 持续容量不足（actions/runner-images#15291）：
+# job 排队约 15 分钟拿不到机器就被自动取消，runner_name 为空、steps 为空，
+# CI gate 因此变红。本 workflow 只在「存在零步骤被取消的 job」时自动重跑，
+# 最多 4 轮；真实的代码失败不会触发重跑。
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  actions: write
+
+jobs:
+  rerun:
+    if: >-
+      github.repository == 'tunecc/cc-switch' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.conclusion != 'success' &&
+      github.event.workflow_run.run_attempt < 4
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Rerun when a job was cancelled before acquiring a runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          set -euo pipefail
+          jobs=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID/jobs")
+          unstarted=$(echo "$jobs" | jq '[.jobs[] | select(.conclusion == "cancelled" and ((.steps // []) | length) == 0)] | length')
+          if [ "$unstarted" -eq 0 ]; then
+            echo "No cancelled-before-start jobs; nothing to do."
+            exit 0
+          fi
+          echo "Attempt $RUN_ATTEMPT: $unstarted job(s) cancelled before start; rerunning failed jobs."
+          gh run rerun "$RUN_ID" --failed
