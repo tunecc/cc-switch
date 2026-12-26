@@ -9,8 +9,8 @@ import {
   extractForkSection,
   normalizeVersion,
   parseChangelog,
+  renderFallbackBody,
   renderReleaseBody,
-  renderTemplateBody,
 } from "../../scripts/release-notes.mjs";
 
 interface Step {
@@ -30,22 +30,10 @@ const currentVersion: string = JSON.parse(
   readFileSync(path.join(root, "package.json"), "utf8"),
 ).version;
 
-// The body the Release workflow published before it read CHANGELOG.md;
-// `--template` must keep producing it byte for byte.
-const LEGACY_BODY = `## CC Switch v4.0.62-1
-
-🌐 **Only Official Website / 唯一官方网站 / 唯一の公式サイト**: [ccswitch.io](https://ccswitch.io)
-
-Claude Code 供应商切换工具
-
-### 下载
-
-- **macOS**: \`CC-Switch-v4.0.62-1-macOS.dmg\`（推荐）或 \`CC-Switch-v4.0.62-1-macOS.zip\`（解压即用）
-- **Windows (x86_64)**: \`CC-Switch-v4.0.62-1-Windows.msi\`（安装版）或 \`CC-Switch-v4.0.62-1-Windows-Portable.zip\`（绿色版）
-
----
-macOS 版本为未签名构建（需右键打开绕过 Gatekeeper）。
-`;
+// Published when a tag has no section in CHANGELOG.md; `--fallback` must keep
+// producing it byte for byte.
+const FALLBACK_BODY =
+  "本版本的公告尚未录入，更新内容请先看 [CHANGELOG.md](https://github.com/tunecc/cc-switch/blob/main/CHANGELOG.md)。\n";
 
 // 3.9.0-1/2/3 predate the fork's GitHub release history. They sit below
 // upstream 3.9.0, which is the one place the "newest first" order is broken,
@@ -276,19 +264,11 @@ describe("release-notes script", () => {
     for (const version of versions()) {
       if (!isForkVersion(version)) continue;
       const section = extractForkSection(changelog, `v${version}`)!;
-      const body = renderReleaseBody(`v${version}`, section.body);
-      expect(body.startsWith(`## CC Switch v${version}\n\n`), version).toBe(
-        true,
+      // The section and nothing else: GitHub itself shows the release title
+      // and lists the assets.
+      expect(renderReleaseBody(section.body), version).toBe(
+        `${section.body}\n`,
       );
-      expect(body, version).toContain(`\n${section.body}\n`);
-      expect(body, version).toContain(
-        `\`CC-Switch-v${version}-macOS.dmg\`（推荐）或 \`CC-Switch-v${version}-macOS.zip\`（解压即用）`,
-      );
-      expect(
-        body.endsWith(
-          "\n---\nmacOS 版本为未签名构建（需右键打开绕过 Gatekeeper）。\n",
-        ),
-      ).toBe(true);
     }
   });
 
@@ -328,19 +308,18 @@ describe("release-notes script", () => {
       const hit = runScript(["v4.0.62-1", "--changelog", file]);
       expect(hit.status).toBe(0);
       expect(hit.stdout).toBe(
-        renderReleaseBody(
-          "v4.0.62-1",
-          "### 上游更新\n\n- a\n\n### Fork 改动\n\n- b",
-        ),
+        renderReleaseBody("### 上游更新\n\n- a\n\n### Fork 改动\n\n- b"),
       );
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
   });
 
-  it("keeps the template byte-identical to the previous workflow body", () => {
-    expect(renderTemplateBody("v4.0.62-1")).toBe(LEGACY_BODY);
-    expect(runScript(["--template", "v4.0.62-1"]).stdout).toBe(LEGACY_BODY);
+  it("keeps the fallback to one sentence that names no version", () => {
+    expect(renderFallbackBody()).toBe(FALLBACK_BODY);
+    expect(runScript(["--fallback"]).stdout).toBe(FALLBACK_BODY);
+    expect(FALLBACK_BODY).toMatch(/^\S[^\n]*\n$/);
+    expect(FALLBACK_BODY).not.toMatch(/\d+\.\d+\.\d+/);
   });
 
   it("orders X.Y.Z-N above X.Y.Z and below the next upstream version", () => {
@@ -417,17 +396,14 @@ describe("Release workflow", () => {
       expect(hit.status).toBe(0);
       expect(hit.stderr).not.toContain("::warning::");
       expect(readFileSync(out, "utf8")).toBe(
-        renderReleaseBody(
-          `v${currentVersion}`,
-          extractForkSection(changelog, currentVersion)!.body,
-        ),
+        renderReleaseBody(extractForkSection(changelog, currentVersion)!.body),
       );
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
   });
 
-  it("falls back to the template, with a warning, when the section is missing", () => {
+  it("falls back to the one-line fallback, with a warning, when the section is missing", () => {
     const dir = mkdtempSync(path.join(tmpdir(), "cc-switch-release-body-"));
     try {
       const out = path.join(dir, "release-body.md");
@@ -436,7 +412,7 @@ describe("Release workflow", () => {
       // Workflow commands are read from stdout.
       expect(miss.stdout).toContain("::warning::");
       expect(miss.stdout).toContain("v9.9.9-1");
-      expect(readFileSync(out, "utf8")).toBe(renderTemplateBody("v9.9.9-1"));
+      expect(readFileSync(out, "utf8")).toBe(renderFallbackBody());
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

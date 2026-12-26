@@ -5,11 +5,12 @@
 //
 // Usage:
 //   node scripts/release-notes.mjs <tag> [--changelog <path>]
-//   node scripts/release-notes.mjs --template <tag>
+//   node scripts/release-notes.mjs --fallback
 //
 // <tag> is a fork release tag (vX.Y.Z-N); its section is the `## [X.Y.Z-N]`
-// heading in CHANGELOG.md. --template prints the body the workflow published
-// before it read CHANGELOG.md, for tags that have no section.
+// heading in CHANGELOG.md. The body is that section and nothing else: GitHub
+// shows the release title and lists the assets itself. --fallback prints the
+// one-line body for tags that have no section.
 
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -67,44 +68,29 @@ export function extractForkSection(text, tag) {
   return matches.length === 1 ? matches[0] : null;
 }
 
-const header = (tag) => `## CC Switch ${tag}
+const FALLBACK_BODY =
+  '本版本的公告尚未录入，更新内容请先看 [CHANGELOG.md](https://github.com/tunecc/cc-switch/blob/main/CHANGELOG.md)。\n';
 
-🌐 **Only Official Website / 唯一官方网站 / 唯一の公式サイト**: [ccswitch.io](https://ccswitch.io)
-
-Claude Code 供应商切换工具
-
-`;
-
-const downloads = (tag) => `### 下载
-
-- **macOS**: \`CC-Switch-${tag}-macOS.dmg\`（推荐）或 \`CC-Switch-${tag}-macOS.zip\`（解压即用）
-- **Windows (x86_64)**: \`CC-Switch-${tag}-Windows.msi\`（安装版）或 \`CC-Switch-${tag}-Windows-Portable.zip\`（绿色版）
-
----
-macOS 版本为未签名构建（需右键打开绕过 Gatekeeper）。
-`;
-
-export function renderTemplateBody(tag) {
-  return header(tag) + downloads(tag);
+export function renderReleaseBody(sectionBody) {
+  return `${sectionBody.trim()}\n`;
 }
 
-export function renderReleaseBody(tag, sectionBody) {
-  return header(tag) + `${sectionBody.trim()}\n\n` + downloads(tag);
+export function renderFallbackBody() {
+  return FALLBACK_BODY;
 }
 
 function usage() {
   process.stderr.write(
     'Usage: node scripts/release-notes.mjs <tag> [--changelog <path>]\n' +
-      '       node scripts/release-notes.mjs --template <tag>\n',
+      '       node scripts/release-notes.mjs --fallback\n',
   );
   return 2;
 }
 
 function main(argv) {
-  if (argv[0] === '--template') {
-    const tag = argv[1];
-    if (!tag || /\s/.test(tag) || argv.length !== 2) return usage();
-    process.stdout.write(renderTemplateBody(tag));
+  if (argv[0] === '--fallback') {
+    if (argv.length !== 1) return usage();
+    process.stdout.write(renderFallbackBody());
     return 0;
   }
 
@@ -142,7 +128,7 @@ function main(argv) {
     );
     return 1;
   }
-  process.stdout.write(renderReleaseBody(tag, extractForkSection(text, tag).body));
+  process.stdout.write(renderReleaseBody(extractForkSection(text, tag).body));
   return 0;
 }
 

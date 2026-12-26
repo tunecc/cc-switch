@@ -25,7 +25,8 @@ export function parseChangelog(text: string): ChangelogSection[];
 /** The single `## [X.Y.Z-N]` section for a fork release tag, or null. */
 export function extractForkSection(text: string, tag: string): ChangelogSection | null;
 
-/** The body the Release workflow published before it read CHANGELOG.md. */
-export function renderTemplateBody(tag: string): string;
+/** The Release body: the section text below its heading, with a trailing newline. */
+export function renderReleaseBody(sectionBody: string): string;
 
-export function renderReleaseBody(tag: string, sectionBody: string): string;
+/** The one-line body published when a tag has no section in CHANGELOG.md. */
+export function renderFallbackBody(): string;

@@ -42,40 +42,40 @@
 
 ## Requirement: Release 正文生成
 
-`scripts/release-notes.mjs <tag> [--changelog <path>]` 从 `CHANGELOG.md` 提取 `<tag>` 的 fork 段落，向 stdout 输出完整 Release 正文：`## CC Switch <版本>` 标题、官网提示、一句简介、该段落的正文（不含段落标题）、下载列表、未签名说明。找不到段落时向 stderr 说明并以非零状态退出。`node scripts/release-notes.mjs --template <tag>` 输出与本 change 之前 workflow 完全一致的模板正文。脚本只依赖 Node 内置模块，无需安装依赖；导出提取与渲染函数并附带类型声明供测试使用，类型声明文件登记在 `knip.json` 的 `ignore` 列表里，`pnpm knip` 不因它失败。
+`scripts/release-notes.mjs <tag> [--changelog <path>]` 从 `CHANGELOG.md` 提取 `<tag>` 的 fork 段落，向 stdout 输出 Release 正文：只有该段落的正文（不含段落标题），不带版本标题、官网提示、简介、下载列表与未签名说明——Release 标题由 GitHub 显示，安装包由 GitHub 列在正文下方（2026-12-26 用户决定去掉这几段）。找不到段落时向 stderr 说明并以非零状态退出。`node scripts/release-notes.mjs --fallback` 输出一句占位提示，不含版本号。脚本只依赖 Node 内置模块，无需安装依赖；导出提取与渲染函数并附带类型声明供测试使用，类型声明文件登记在 `knip.json` 的 `ignore` 列表里，`pnpm knip` 不因它失败。
 
 #### Scenario: 命中段落
 
 - 当 `CHANGELOG.md` 含该 tag 的段落
-- 则输出以 `## CC Switch <版本>` 开头、以未签名说明结尾的正文，中间为该段落的两个小节
+- 则输出的正文与该段落标题下的正文完全相同，只在末尾补一个换行
 
 #### Scenario: 段落缺失
 
 - 当 `CHANGELOG.md` 不含该 tag 的段落
 - 则 stdout 无正文，退出状态非零
 
-#### Scenario: 模板回退
+#### Scenario: 占位回退
 
-- 当以 `--template <tag>` 运行
-- 则输出与本 change 之前 `release.yml` 的 `body` 逐字一致的内容（tag 名代入）
+- 当以 `--fallback` 运行
+- 则输出一句占位提示（公告尚未录入，指向 `CHANGELOG.md`），不含任何版本号
 
 ## Requirement: Release CI 自动读取
 
-`.github/workflows/release.yml` 的 `publish-release` 任务在上传 Release 前检出仓库（至少包含 `CHANGELOG.md` 与 `scripts/release-notes.mjs`），运行 `node scripts/release-notes.mjs <tag>` 把正文写入文件，并以 `body_path` 发布。脚本失败时输出 `::warning::`，改用 `--template <tag>` 的输出，发版不中断。Release 名称、资产上传、`prerelease: false`、任务触发条件与其余任务保持不变。
+`.github/workflows/release.yml` 的 `publish-release` 任务在上传 Release 前检出仓库（至少包含 `CHANGELOG.md` 与 `scripts/release-notes.mjs`），运行 `node scripts/release-notes.mjs <tag>` 把正文写入文件，并以 `body_path` 发布。脚本失败时输出 `::warning::`，改用 `--fallback` 的输出，发版不中断。Release 名称、资产上传、`prerelease: false`、任务触发条件与其余任务保持不变。
 
 #### Scenario: 正常发版
 
 - 当推送的 tag 在 `CHANGELOG.md` 中有段落
-- 则发布的 Release 正文为该段落生成的完整正文
+- 则发布的 Release 正文为该段落生成的正文
 
 #### Scenario: 漏写段落时发版不中断
 
 - 当推送的 tag 在 `CHANGELOG.md` 中没有段落
-- 则工作流输出 warning，Release 正文为原有模板，资产照常上传
+- 则工作流输出 warning，Release 正文为一句占位提示，资产照常上传
 
 ## Requirement: 历史公告补全与一致性
 
-GitHub `tunecc/cc-switch` 上全部 54 个 Release（`v3.20.0-1` 至 `v4.0.62-1`）的正文与交付时 `CHANGELOG.md` 对应段落渲染出的正文逐字一致。补写只改正文字段：Release 名称、tag、附件、预发布标记与补写前相同。补写在验收通过后的交付步骤执行，先为全部 Release 生成预期正文并做结构校验，再逐个改写。
+GitHub `tunecc/cc-switch` 上全部 54 个 Release（`v3.20.0-1` 至 `v4.0.62-1`）的正文与 `CHANGELOG.md` 对应段落渲染出的正文逐字一致（2026-12-26 先补全公告，同日再去掉每个正文里的版本标题、官网提示、简介、下载列表与未签名说明，现在正文只有公告段落）。补写只改正文字段：Release 名称、tag、附件、预发布标记与补写前相同。补写在验收通过后的交付步骤执行，先为全部 Release 生成预期正文并做结构校验，再逐个改写。
 
 #### Scenario: 补写后核对
 

@@ -257,8 +257,9 @@ jobs:
           ls -la release-assets
 
       # Release 正文来自 CHANGELOG.md 里该版本的 fork 段落（写法见
-      # docs/HOW_TO_REBASE_UPSTREAM.md §5）。段落缺失或 tag 不是 fork 版本号时
-      # 回退到脚本内的旧模板并发 warning，发版不中断。
+      # docs/HOW_TO_REBASE_UPSTREAM.md §5），只有这一段：标题和安装包由 GitHub
+      # 自己展示。段落缺失或 tag 不是 fork 版本号时回退为一句占位提示并发
+      # warning，发版不中断。
       - name: Write release body
         id: release-notes
         shell: bash
@@ -270,8 +271,8 @@ jobs:
           if node scripts/release-notes.mjs "$RELEASE_TAG" > "$out"; then
             echo "Release body rendered from CHANGELOG.md"
           else
-            echo "::warning::CHANGELOG.md has no section for $RELEASE_TAG; publishing the template body"
-            node scripts/release-notes.mjs --template "$RELEASE_TAG" > "$out"
+            echo "::warning::CHANGELOG.md has no section for $RELEASE_TAG; publishing the fallback body"
+            node scripts/release-notes.mjs --fallback > "$out"
           fi
 
       - name: Upload Release Assets
