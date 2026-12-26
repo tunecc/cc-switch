@@ -537,3 +537,178 @@ describe("Codex add form: cross-app import", () => {
     expect(parsed.env?.GEMINI_MODEL).toBeUndefined();
   });
 });
+
+const renderZcodeForm = (
+  props: {
+    providerId?: string;
+    initialData?: {
+      name: string;
+      notes?: string;
+      websiteUrl?: string;
+      websiteUrl2?: string;
+      settingsConfig: Record<string, unknown>;
+    };
+  } = {},
+) => {
+  const queryClient = createTestQueryClient();
+  const onSubmit = vi.fn();
+  render(
+    <QueryClientProvider client={queryClient}>
+      <ProviderForm
+        appId="zcode"
+        providerId={props.providerId}
+        submitLabel={props.initialData ? "保存" : "添加"}
+        onSubmit={onSubmit}
+        onCancel={vi.fn()}
+        initialData={props.initialData}
+      />
+    </QueryClientProvider>,
+  );
+  return { onSubmit };
+};
+
+describe("ZCode form: cross-app import", () => {
+  beforeEach(() => {
+    setProviders("claude", { [claudeProvider.id]: claudeProvider });
+    setProviders("gemini", {});
+    setProviders("zcode", {});
+    setSettings({ commonConfigConfirmed: true, visibleApps: allAppsVisible });
+  });
+
+  it("add mode fills ZCode fields, keeps providerKey and submits a valid config", async () => {
+    const user = userEvent.setup();
+    const { onSubmit } = renderZcodeForm();
+
+    const providerKey = await screen.findByLabelText("供应商标识");
+    await user.type(providerKey, "my-relay");
+
+    await user.click(
+      await screen.findByRole("button", { name: "从 Claude 导入" }),
+    );
+    await user.click(await screen.findByText("Relay One"));
+    await user.click(screen.getByRole("button", { name: "导入" }));
+
+    const name = await screen.findByLabelText("名称");
+    await waitFor(() => expect(name).toHaveValue("Relay One"));
+    expect(screen.getByLabelText("备注")).toHaveValue("主力通道");
+    expect(screen.getByLabelText("官网链接")).toHaveValue(
+      "https://relay.example.com",
+    );
+    expect(screen.getByLabelText("官网链接 2")).toHaveValue(
+      "https://relay.example.com/docs",
+    );
+    expect(screen.getByLabelText("供应商名称")).toHaveValue("Relay One");
+    expect(document.getElementById("zcode-baseurl")).toHaveValue(
+      "https://relay.example.com/api",
+    );
+    expect(screen.getByLabelText("API Key")).toHaveValue(
+      "sk-secret-should-not-leak",
+    );
+    expect(screen.getByLabelText("供应商标识")).toHaveValue("my-relay");
+
+    await user.click(screen.getByRole("button", { name: "添加" }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    const submitted = onSubmit.mock.calls[0][0] as {
+      name: string;
+      notes?: string;
+      websiteUrl?: string;
+      websiteUrl2?: string;
+      settingsConfig: string;
+    };
+    expect(submitted.name).toBe("Relay One");
+    expect(submitted.notes).toBe("主力通道");
+    expect(submitted.websiteUrl).toBe("https://relay.example.com");
+    expect(submitted.websiteUrl2).toBe("https://relay.example.com/docs");
+    expect(JSON.parse(submitted.settingsConfig)).toEqual({
+      name: "Relay One",
+      kind: "anthropic",
+      enabled: true,
+      source: "custom",
+      options: {
+        baseURL: "https://relay.example.com/api",
+        apiKey: "sk-secret-should-not-leak",
+      },
+      models: {},
+    });
+  });
+
+  it("edit mode overwrites address, key and identity but preserves kind, models and extras", async () => {
+    const user = userEvent.setup();
+    const existingConfig = {
+      name: "Old ZCode Relay",
+      kind: "openai-compatible",
+      enabled: false,
+      source: "manual",
+      options: {
+        baseURL: "https://old.example.com",
+        apiKey: "sk-old",
+        extraOption: "keep-me",
+      },
+      models: { "glm-5.4": { name: "GLM-5.4", limit: { context: 128000 } } },
+      extraTopLevel: { keep: true },
+    };
+    setProviders("zcode", {
+      "zcode-relay": {
+        id: "zcode-relay",
+        name: "Old ZCode Relay",
+        settingsConfig: existingConfig,
+        sortIndex: 0,
+        createdAt: 1,
+      },
+    });
+    const { onSubmit } = renderZcodeForm({
+      providerId: "zcode-relay",
+      initialData: {
+        name: "Old ZCode Relay",
+        notes: "旧备注",
+        websiteUrl: "https://old.example.com",
+        websiteUrl2: "https://old.example.com/docs",
+        settingsConfig: existingConfig,
+      },
+    });
+
+    await user.click(
+      await screen.findByRole("button", { name: "从 Claude 导入" }),
+    );
+    await user.click(await screen.findByText("Relay One"));
+    await user.click(screen.getByRole("button", { name: "导入" }));
+
+    await waitFor(() =>
+      expect(screen.getByLabelText("名称")).toHaveValue("Relay One"),
+    );
+    expect(screen.getByLabelText("供应商名称")).toHaveValue("Relay One");
+    expect(document.getElementById("zcode-baseurl")).toHaveValue(
+      "https://relay.example.com/api",
+    );
+    expect(screen.getByLabelText("API Key")).toHaveValue(
+      "sk-secret-should-not-leak",
+    );
+
+    await user.click(screen.getByRole("button", { name: "保存" }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    const submitted = onSubmit.mock.calls[0][0] as {
+      name: string;
+      notes?: string;
+      websiteUrl?: string;
+      websiteUrl2?: string;
+      settingsConfig: string;
+    };
+    expect(submitted.name).toBe("Relay One");
+    expect(submitted.notes).toBe("主力通道");
+    expect(submitted.websiteUrl).toBe("https://relay.example.com");
+    expect(submitted.websiteUrl2).toBe("https://relay.example.com/docs");
+    expect(JSON.parse(submitted.settingsConfig)).toEqual({
+      name: "Relay One",
+      kind: "openai-compatible",
+      enabled: false,
+      source: "manual",
+      options: {
+        baseURL: "https://relay.example.com/api",
+        apiKey: "sk-secret-should-not-leak",
+        extraOption: "keep-me",
+      },
+      models: { "glm-5.4": { name: "GLM-5.4", limit: { context: 128000 } } },
+      extraTopLevel: { keep: true },
+    });
+  });
+});

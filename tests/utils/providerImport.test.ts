@@ -4,8 +4,10 @@ import type { Provider } from "@/types";
 import { extractCodexModelName } from "@/utils/codexConfigUtils";
 import {
   buildImportedSettingsConfig,
+  isProviderImportSupported,
   patchImportedSettingsConfig,
   readImportableProviderFields,
+  type ProviderImportSupportedAppId,
 } from "@/utils/providerImport";
 import * as providerImport from "@/utils/providerImport";
 
@@ -27,7 +29,7 @@ const importable = {
   apiKey: "sk-test-import-key",
 };
 
-const allTargetApps: AppId[] = [
+const allTargetApps: ProviderImportSupportedAppId[] = [
   "claude",
   "claude-desktop",
   "codex",
@@ -40,6 +42,7 @@ const allTargetApps: AppId[] = [
   "hermes",
   "pi",
   "omp",
+  "zcode",
 ];
 
 describe("readImportableProviderFields", () => {
@@ -195,6 +198,21 @@ describe("readImportableProviderFields", () => {
         },
       },
       {
+        appId: "zcode",
+        settingsConfig: {
+          name: "Relay One",
+          kind: "openai-compatible",
+          enabled: true,
+          source: "custom",
+          options: { baseURL: "https://zc.example.com", apiKey: "sk-zc" },
+          models: { "kept-model": { name: "kept" } },
+        },
+        expected: {
+          baseUrl: "https://zc.example.com",
+          apiKey: "sk-zc",
+        },
+      },
+      {
         appId: "openclaw",
         settingsConfig: {
           baseUrl: "https://claw.example.com",
@@ -331,6 +349,73 @@ describe("buildImportedSettingsConfig", () => {
     expect(toml).toContain('base_url = "https://relay.example.com/api"');
     expect(toml).toContain('api_key = "sk-test-import-key"');
     expect(toml).not.toContain("claude-sonnet-4-5");
+  });
+
+  it("writes the ZCode custom template shape with address and key", () => {
+    expect(buildImportedSettingsConfig("zcode", importable)).toEqual({
+      name: "",
+      kind: "anthropic",
+      enabled: true,
+      source: "custom",
+      options: {
+        baseURL: "https://relay.example.com/api",
+        apiKey: "sk-test-import-key",
+      },
+      models: {},
+    });
+  });
+
+  it("returns null for apps without an explicit import mapping", () => {
+    expect(buildImportedSettingsConfig("dsh" as AppId, importable)).toBeNull();
+    expect(buildImportedSettingsConfig("kimi" as AppId, importable)).toBeNull();
+    expect(
+      patchImportedSettingsConfig("dsh" as AppId, { foo: 1 }, importable),
+    ).toBeNull();
+    expect(
+      patchImportedSettingsConfig(
+        "kimi" as AppId,
+        { provider: {} },
+        importable,
+      ),
+    ).toBeNull();
+    expect(isProviderImportSupported("zcode")).toBe(true);
+    expect(isProviderImportSupported("dsh")).toBe(false);
+    expect(isProviderImportSupported("kimi")).toBe(false);
+  });
+
+  it("maps every app routed to ProviderFormFull and rejects the rest", () => {
+    // 与 ProviderForm 的 dispatch 保持一致：未走自己表单的应用都落到 ProviderFormFull。
+    const providerFormFullApps: AppId[] = [
+      "claude",
+      "codex",
+      "gemini",
+      "agy",
+      "opencode",
+      "openclaw",
+      "hermes",
+      "zcode",
+    ];
+    for (const appId of providerFormFullApps) {
+      expect(isProviderImportSupported(appId)).toBe(true);
+      expect(buildImportedSettingsConfig(appId, importable)).not.toBeNull();
+      expect(patchImportedSettingsConfig(appId, {}, importable)).not.toBeNull();
+    }
+
+    const unsupportedApps: AppId[] = [
+      "kimi",
+      "dsh",
+      "qoder",
+      "copilot",
+      "workbuddy",
+      "codebuddy",
+    ];
+    for (const appId of unsupportedApps) {
+      expect(isProviderImportSupported(appId)).toBe(false);
+      expect(buildImportedSettingsConfig(appId, importable)).toBeNull();
+      expect(
+        patchImportedSettingsConfig(appId, { foo: 1 }, importable),
+      ).toBeNull();
+    }
   });
 
   it("does not create model containers for opencode, mcode, openclaw, hermes, pi or omp", () => {
@@ -562,6 +647,50 @@ describe("patchImportedSettingsConfig", () => {
     }
   });
 
+  it("zcode: overwrites only address and key, preserving kind, models and extra options", () => {
+    const existing = {
+      name: "Old ZCode Relay",
+      kind: "openai-compatible",
+      enabled: false,
+      source: "manual",
+      options: {
+        baseURL: "https://old.example.com",
+        apiKey: "sk-old",
+        extraOption: "keep-me",
+      },
+      models: { "glm-5.4": { name: "GLM-5.4", limit: { context: 128000 } } },
+      extraTopLevel: { keep: true },
+    };
+    const patched = patchImportedSettingsConfig("zcode", existing, importable);
+
+    expect(patched).toEqual({
+      name: "Old ZCode Relay",
+      kind: "openai-compatible",
+      enabled: false,
+      source: "manual",
+      options: {
+        baseURL: "https://relay.example.com/api",
+        apiKey: "sk-test-import-key",
+        extraOption: "keep-me",
+      },
+      models: { "glm-5.4": { name: "GLM-5.4", limit: { context: 128000 } } },
+      extraTopLevel: { keep: true },
+    });
+    expect(existing.options.baseURL).toBe("https://old.example.com");
+  });
+
+  it("zcode: empty source values delete only the imported keys", () => {
+    const patched = patchImportedSettingsConfig(
+      "zcode",
+      {
+        kind: "anthropic",
+        options: { baseURL: "https://old.example.com", apiKey: "sk-old" },
+      },
+      { baseUrl: "", apiKey: "" },
+    );
+    expect(patched.options).toEqual({});
+  });
+
   it("openclaw, hermes, pi and omp: preserve non-credential configuration", () => {
     expect(
       patchImportedSettingsConfig(
@@ -738,6 +867,20 @@ describe("cross-app round trips", () => {
     expect(String(codexConfig.config)).toContain(
       'base_url = "https://relay.example.com/v1"',
     );
+  });
+
+  it("claude -> zcode -> claude keeps address and key", () => {
+    const fromClaude = readImportableProviderFields("claude", claudeSource);
+    const zcodeConfig = buildImportedSettingsConfig("zcode", fromClaude);
+    const fromZcode = readImportableProviderFields(
+      "zcode",
+      provider(zcodeConfig),
+    );
+
+    expect(fromZcode.baseUrl).toBe(fromClaude.baseUrl);
+    expect(fromZcode.apiKey).toBe(fromClaude.apiKey);
+    expect(fromZcode).not.toHaveProperty("defaultModel");
+    expect(zcodeConfig.kind).toBe("anthropic");
   });
 
   it("does not export the removed model and api-format helpers", () => {

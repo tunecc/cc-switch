@@ -71,6 +71,18 @@ describe("ProviderImportEntry", () => {
     expect(screen.getByRole("button", { name: /Codex/ })).toBeInTheDocument();
   });
 
+  it("renders nothing for an app without an explicit import mapping", () => {
+    const { container } = render(
+      <ProviderImportEntry
+        appId="dsh"
+        sources={sources}
+        isEditMode={false}
+        onImport={vi.fn()}
+      />,
+    );
+    expect(container).toBeEmptyDOMElement();
+  });
+
   it("renders nothing when there is no source app", () => {
     const { container } = render(
       <ProviderImportEntry

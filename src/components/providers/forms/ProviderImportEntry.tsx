@@ -20,7 +20,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { ProviderIcon } from "@/components/ProviderIcon";
-import { readImportableProviderFields } from "@/utils/providerImport";
+import {
+  isProviderImportSupported,
+  readImportableProviderFields,
+} from "@/utils/providerImport";
 import type { ProviderImportSource } from "./hooks/useProviderImportSources";
 
 export interface ProviderImportEntryProps {
@@ -55,6 +58,7 @@ const FIELD_LABELS: Record<FieldKey, { key: string; fallback: string }> = {
 };
 
 export function ProviderImportEntry({
+  appId,
   sources,
   isEditMode,
   onImport,
@@ -101,7 +105,7 @@ export function ProviderImportEntry({
     return keys;
   }, [activeSource, selectedProvider]);
 
-  if (sources.length === 0) return null;
+  if (!isProviderImportSupported(appId) || sources.length === 0) return null;
 
   return (
     <>

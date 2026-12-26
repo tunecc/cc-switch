@@ -14,6 +14,7 @@ import {
   buildImportedSettingsConfig,
   patchImportedSettingsConfig,
   readImportableProviderFields,
+  type ImportableProviderFields,
 } from "@/utils/providerImport";
 
 /** 新建按模板重建；编辑只在既有配置上覆盖导入范围内的键。 */
@@ -28,6 +29,7 @@ export interface ProviderImportApplyHandlers {
   syncAppState?: (
     settingsConfig: Record<string, unknown>,
     mode: ProviderImportMode,
+    fields: ImportableProviderFields,
   ) => void;
   /** 写入认证字段名（Claude 的 AUTH_TOKEN / API_KEY），避免 UI 与配置不一致 */
   applyAuthField?: (field: string) => void;
@@ -78,6 +80,8 @@ export function useProviderImportApply({
             importable,
           )
         : buildImportedSettingsConfig(appId, importable);
+      // 未显式支持的目标应用没有导入映射，直接拒绝，不能改动任何表单字段。
+      if (!settingsConfig) return;
 
       resetPresetSelection();
       // 只覆盖身份字段与配置；图标、图标颜色等不在导入范围内的字段保持当前填写。
@@ -90,7 +94,7 @@ export function useProviderImportApply({
         settingsConfig: JSON.stringify(settingsConfig, null, 2),
       });
 
-      syncAppState?.(settingsConfig, mode);
+      syncAppState?.(settingsConfig, mode, fields);
 
       const env = settingsConfig.env;
       if (env && typeof env === "object" && !Array.isArray(env)) {

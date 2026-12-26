@@ -48,6 +48,35 @@ export interface ImportableConfigFields {
   apiKey: string;
 }
 
+/**
+ * 显式实现了导入写入（build / patch）的应用清单。
+ * 入口只对清单内的应用显示；新增走 ProviderFormFull 的应用时必须同步评估。
+ */
+export const PROVIDER_IMPORT_SUPPORTED_APPS = [
+  "claude",
+  "claude-desktop",
+  "codex",
+  "grokbuild",
+  "gemini",
+  "agy",
+  "opencode",
+  "mcode",
+  "openclaw",
+  "hermes",
+  "pi",
+  "omp",
+  "zcode",
+] as const;
+
+export type ProviderImportSupportedAppId =
+  (typeof PROVIDER_IMPORT_SUPPORTED_APPS)[number];
+
+export function isProviderImportSupported(
+  appId: AppId,
+): appId is ProviderImportSupportedAppId {
+  return (PROVIDER_IMPORT_SUPPORTED_APPS as readonly AppId[]).includes(appId);
+}
+
 const asRecord = (value: unknown): Record<string, unknown> | undefined =>
   value && typeof value === "object" && !Array.isArray(value)
     ? (value as Record<string, unknown>)
@@ -129,7 +158,8 @@ function readConfigFields(
       };
     }
     case "opencode":
-    case "mcode": {
+    case "mcode":
+    case "zcode": {
       const options = optionsOf(settingsConfig);
       return {
         baseUrl: asTrimmedString(options.baseURL),
@@ -196,9 +226,17 @@ export function readImportableProviderFields(
  *   （这些模板自带空值键，如 `GEMINI_DEFAULT_CONFIG` 的 `""`）。
  */
 export function buildImportedSettingsConfig(
+  targetAppId: ProviderImportSupportedAppId,
+  fields: ImportableConfigFields,
+): Record<string, unknown>;
+export function buildImportedSettingsConfig(
   targetAppId: AppId,
   fields: ImportableConfigFields,
-): Record<string, unknown> {
+): Record<string, unknown> | null;
+export function buildImportedSettingsConfig(
+  targetAppId: AppId,
+  fields: ImportableConfigFields,
+): Record<string, unknown> | null {
   const baseUrl = fields.baseUrl.trim();
   const apiKey = fields.apiKey.trim();
 
@@ -290,8 +328,20 @@ export function buildImportedSettingsConfig(
         models: [],
         includeModels: false,
       });
+    case "zcode": {
+      // 与 ZCODE_DEFAULT_CONFIG / 自定义模板同形：默认 Anthropic 协议、启用、
+      // custom 来源；name 由表单同步阶段写入导入后的供应商名称，models 留空。
+      return {
+        name: "",
+        kind: "anthropic",
+        enabled: true,
+        source: "custom",
+        options: { baseURL: baseUrl, apiKey },
+        models: {},
+      };
+    }
     default:
-      return {};
+      return null;
   }
 }
 
@@ -316,10 +366,20 @@ const setOrDelete = (
  * 只属于新建模式。
  */
 export function patchImportedSettingsConfig(
+  targetAppId: ProviderImportSupportedAppId,
+  existing: Record<string, unknown>,
+  fields: ImportableConfigFields,
+): Record<string, unknown>;
+export function patchImportedSettingsConfig(
   targetAppId: AppId,
   existing: Record<string, unknown>,
   fields: ImportableConfigFields,
-): Record<string, unknown> {
+): Record<string, unknown> | null;
+export function patchImportedSettingsConfig(
+  targetAppId: AppId,
+  existing: Record<string, unknown>,
+  fields: ImportableConfigFields,
+): Record<string, unknown> | null {
   const baseUrl = fields.baseUrl.trim();
   const apiKey = fields.apiKey.trim();
   const next: Record<string, unknown> = { ...existing };
@@ -384,7 +444,8 @@ export function patchImportedSettingsConfig(
       return next;
     }
     case "opencode":
-    case "mcode": {
+    case "mcode":
+    case "zcode": {
       const options: Record<string, unknown> = {
         ...(asRecord(existing.options) ?? {}),
       };
@@ -411,6 +472,7 @@ export function patchImportedSettingsConfig(
       return next;
     }
     default:
-      return next;
+      // 未显式支持的应用一律拒绝，避免整份按模板重建把已有配置清空。
+      return null;
   }
 }

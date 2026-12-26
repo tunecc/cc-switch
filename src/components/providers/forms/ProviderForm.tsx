@@ -233,6 +233,8 @@ import { useHermesLiveProviderIds } from "@/hooks/useHermes";
 import { useZcodeLiveProviderIds } from "@/hooks/useZcode";
 import { useProvidersQuery } from "@/lib/query/queries";
 import { resolveCodexOfficialIdentity } from "@/utils/providerCapabilities";
+import { isProviderImportSupported } from "@/utils/providerImport";
+import { parseZcodeConfig } from "./helpers/zcodeFormUtils";
 import { normalizeEnabledCodexChatEffortParam } from "./helpers/codexChatReasoning";
 import { appHas } from "@/config/appSpecs";
 
@@ -2869,7 +2871,7 @@ function ProviderFormFull({
       // 编辑模式只同步导入范围内的扁平字段：整份 reset* 会清掉 providerKey、
       // 模型表、modelCatalog、gemini 扩展 config——那些都不在导入范围内
       // （A3）。新建模式没有需要保留的旧状态，按预设同款 reset 走。
-      syncAppState: (settingsConfig, mode) => {
+      syncAppState: (settingsConfig, mode, fields) => {
         if (appId === "codex") {
           const auth = (settingsConfig.auth ?? {}) as Record<string, unknown>;
           const config =
@@ -2946,20 +2948,41 @@ function ProviderFormFull({
           hermesForm.handleHermesApiKeyChange(
             asTrimmedString(settingsConfig.api_key),
           );
+          return;
+        }
+        if (appId === "zcode") {
+          if (mode === "add") {
+            const nextConfig = {
+              ...parseZcodeConfig(settingsConfig),
+              name: fields.name,
+            };
+            // 导入不改供应商标识：新建时保留用户已填的 providerKey。
+            const existingProviderKey = zcodeForm.zcodeProviderKey;
+            zcodeForm.resetZcodeState(nextConfig);
+            if (existingProviderKey) {
+              zcodeForm.setZcodeProviderKey(existingProviderKey);
+            }
+            handleSettingsConfigChange(JSON.stringify(nextConfig, null, 2));
+            return;
+          }
+          const options = asRecordOrEmpty(settingsConfig.options);
+          zcodeForm.handleZcodeBaseUrlChange(asTrimmedString(options.baseURL));
+          zcodeForm.handleZcodeApiKeyChange(asTrimmedString(options.apiKey));
+          zcodeForm.handleZcodeNameChange(fields.name);
         }
       },
       applyAuthField: (field) =>
         setLocalApiKeyField(field as ClaudeApiKeyField),
     },
   });
-  const importEntry = (
+  const importEntry = isProviderImportSupported(appId) ? (
     <ProviderImportEntry
       appId={appId}
       sources={importSources}
       isEditMode={isEditMode}
       onImport={handleProviderImport}
     />
-  );
+  ) : null;
 
   const presetSelector = !initialData && (
     <ProviderPresetSelector
