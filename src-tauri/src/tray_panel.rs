@@ -467,16 +467,6 @@ fn panel_window(app: &AppHandle) -> Option<WebviewWindow> {
     app.get_webview_window(PANEL_LABEL)
 }
 
-/// 面板窗口当前是否可见（不负责创建）。
-///
-/// fork 叠加：托盘左键要同时服务「收起已弹出的面板」与「切换主窗口」两个语义，
-/// 需要在不创建窗口的前提下知道面板开没开。
-pub fn panel_visible(app: &AppHandle) -> bool {
-    panel_window(app)
-        .and_then(|w| w.is_visible().ok())
-        .unwrap_or(false)
-}
-
 fn ensure_window(app: &AppHandle) -> Option<WebviewWindow> {
     if let Some(window) = panel_window(app) {
         return Some(window);
@@ -697,6 +687,25 @@ fn set_wayland_glass(app: &AppHandle, enabled: bool) {
         }
     };
     let _ = app.emit_to(PANEL_LABEL, GLASS_EVENT, update);
+}
+
+/// 面板样式下左键点托盘图标：面板开着（含延迟显示中）或刚因失焦收起时，这一击只收面板，
+/// 不切换主窗口；返回 true 表示点击已被面板消费。
+pub fn consume_left_click(app: &AppHandle) -> bool {
+    let just_blurred = LAST_BLUR_HIDE
+        .lock_recover()
+        .take()
+        .is_some_and(|at| at.elapsed() < BLUR_CLICK_GRACE);
+    let active = is_panel_active(app);
+    if active {
+        hide_panel(app);
+    }
+    click_belongs_to_panel(active, just_blurred)
+}
+
+/// 面板活跃或刚失焦收起时，左键属于面板（收起/已收起），不切换主窗口。
+fn click_belongs_to_panel(active: bool, just_blurred: bool) -> bool {
+    active || just_blurred
 }
 
 /// 点托盘图标：开着就关，关着就在图标旁弹出。`rect` 是点击事件带的图标矩形。
@@ -1660,6 +1669,56 @@ mod tests {
         right: 1440.0,
         bottom: 900.0,
     };
+
+    fn function_body<'a>(source: &'a str, signature: &str) -> &'a str {
+        source
+            .split_once(signature)
+            .unwrap_or_else(|| panic!("找不到函数: {signature}"))
+            .1
+            .split_once("\n}\n")
+            .expect("函数没有闭合")
+            .0
+    }
+
+    #[test]
+    fn left_click_belongs_to_panel_when_active_or_just_blurred() {
+        assert!(click_belongs_to_panel(true, false));
+        assert!(click_belongs_to_panel(true, true));
+        assert!(click_belongs_to_panel(false, true));
+        assert!(!click_belongs_to_panel(false, false));
+    }
+
+    #[test]
+    fn panel_left_click_reuses_active_and_blur_grace_guards() {
+        let panel_src = include_str!("tray_panel.rs");
+        assert!(
+            !panel_src.contains(concat!("fn panel_", "visible(")),
+            "删除只看 is_visible() 的 panel_visible 重复判定"
+        );
+        let active = function_body(panel_src, "fn is_panel_active(");
+        assert!(
+            active.contains("PENDING_REVEAL") && active.contains("is_visible()"),
+            "is_panel_active 必须同时判定延迟显示与可见性"
+        );
+        let consume = function_body(panel_src, "pub fn consume_left_click");
+        for needle in [
+            "is_panel_active(app)",
+            "BLUR_CLICK_GRACE",
+            "hide_panel(app)",
+        ] {
+            assert!(
+                consume.contains(needle),
+                "consume_left_click 必须复用上游活跃判定/失焦宽限并收起面板: 缺少 {needle}"
+            );
+        }
+
+        let tray_src = include_str!("tray.rs");
+        assert!(
+            tray_src.contains("tray_panel::consume_left_click")
+                && !tray_src.contains("panel_visible"),
+            "托盘左键必须走 consume_left_click，不再使用 panel_visible"
+        );
+    }
 
     #[test]
     fn menu_bar_icon_opens_downward_and_flips_submenu_left_near_the_right_edge() {

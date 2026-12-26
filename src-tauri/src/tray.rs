@@ -3709,10 +3709,12 @@ pub fn handle_tray_icon_event(tray: &TrayIcon, event: TrayIconEvent) {
     } = &event
     {
         if !crate::tray_panel::uses_native_menu() {
-            // 面板已显示：左键收起面板（上游语义）；左键且面板关着：切换主窗口。
-            let panel_visible = crate::tray_panel::panel_visible(tray.app_handle());
-            if *button == MouseButton::Left && !panel_visible {
-                toggle_main_window(tray.app_handle());
+            // 面板已弹出（含延迟显示/刚因失焦收起）：左键先收起面板（上游语义）；
+            // 其余左键切换主窗口，右键交给上游 toggle。
+            if *button == MouseButton::Left {
+                if !crate::tray_panel::consume_left_click(tray.app_handle()) {
+                    toggle_main_window(tray.app_handle());
+                }
             } else {
                 crate::tray_panel::toggle(tray.app_handle(), rect);
             }
