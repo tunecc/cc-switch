@@ -54,15 +54,15 @@ export type ProviderSettingsConfig = Record<string, any>;
 
 // ---------- claude env 字段 ----------
 
-// 模型字段：值 = 所选模型（withOneM 决定是否带 [1M]；HAIKU 例外，永不加）
+// 模型字段：值 = 所选模型（withOneM 决定是否带 [1M]）
 const CLAUDE_MODEL_FIELDS = [
   "ANTHROPIC_DEFAULT_SONNET_MODEL",
   "ANTHROPIC_DEFAULT_OPUS_MODEL",
   "ANTHROPIC_DEFAULT_FABLE_MODEL",
+  "ANTHROPIC_DEFAULT_HAIKU_MODEL",
   "ANTHROPIC_MODEL",
   "CLAUDE_CODE_SUBAGENT_MODEL",
 ] as const;
-const CLAUDE_HAIKU_FIELD = "ANTHROPIC_DEFAULT_HAIKU_MODEL";
 
 // 显示名字段：仅当原值为空、或等于旧模型 base（/ base+[1M]）时写为新 base，
 // 否则视为用户自定义名保留。键 = 对应的模型字段名。
@@ -73,11 +73,12 @@ const CLAUDE_MODEL_TO_DISPLAY_NAME_FIELD: Record<string, string> = {
   ANTHROPIC_DEFAULT_HAIKU_MODEL: "ANTHROPIC_DEFAULT_HAIKU_MODEL_NAME",
 };
 
-// 仅翻转 1M 标记时参与的字段（= 支持 1M 的模型字段；HAIKU 不参与）。
+// 仅翻转 1M 标记时参与的字段（= 支持 1M 的模型字段）。
 const CLAUDE_ONE_M_TOGGLE_FIELDS: string[] = [
   "ANTHROPIC_DEFAULT_SONNET_MODEL",
   "ANTHROPIC_DEFAULT_OPUS_MODEL",
   "ANTHROPIC_DEFAULT_FABLE_MODEL",
+  "ANTHROPIC_DEFAULT_HAIKU_MODEL",
   "ANTHROPIC_MODEL",
   "CLAUDE_CODE_SUBAGENT_MODEL",
 ];
@@ -230,7 +231,7 @@ export function extractModelBadgeForProvider(
 /**
  * 把所选模型不可变写回 settingsConfig（深拷贝，原对象不变）。
  *
- * - claude: 模型字段写 model（withOneM 决定 [1M]），HAIKU 恒为 base；
+ * - claude: 模型字段写 model（withOneM 决定 [1M]）；
  *   显示名字段按"空 / 等于旧 base / 等于旧 base[1M] / 其他（自定义名）"裁决
  * - codex: config 文本经 setCodexModelName 写回（保注释保键序）
  * - grokbuild: config 文本经 applyGrokBuildModel 写回（[models] default 指向
@@ -276,13 +277,11 @@ export function applyModelToSettings(
         oldName: envString(env, nameField),
       }));
 
-      // 模型字段：SONNET/OPUS/FABLE/ANTHROPIC_MODEL/SUBAGENT 按开关带 [1M]；
-      // HAIKU 永不加（1M 只对主对话模型有意义）。
+      // 模型字段：SONNET/OPUS/FABLE/HAIKU/ANTHROPIC_MODEL/SUBAGENT 按开关带 [1M]。
       const marked = setClaudeOneMMarker(base, withOneM);
       for (const field of CLAUDE_MODEL_FIELDS) {
         env[field] = marked;
       }
-      env[CLAUDE_HAIKU_FIELD] = base;
       // auto 模式客户端分类器与主对话模型保持同一选择（同 [1M] 语义）。
       env[CLAUDE_AUTO_MODE_MODEL_FIELD] = marked;
 
@@ -324,7 +323,7 @@ export function applyModelToSettings(
  * 仅翻转 claude 各模型字段上的 [1M] 标记（深拷贝，原对象不变）。
  *
  * 与编辑表单的逐行 handleRoleOneMChange 同语义：开=原地追加、关=原地剥离、
- * 幂等；各角色模型 base、HAIKU 字段与显示名字段一律不动，保留角色差异。
+ * 幂等；各角色模型 base、显示名字段一律不动，保留角色差异。
  * 非字符串或空白值跳过；非 object 入参按深拷贝语义处理（无法克隆时返回空对象）。
  */
 export function setClaudeOneMInSettings(

@@ -472,7 +472,7 @@ describe("ClaudeFormFields", () => {
     ).toHaveAttribute("aria-expanded", "true");
   });
 
-  it("一键设置把兜底模型写入全部角色，Haiku 剥离 1M 标记", () => {
+  it("一键设置把兜底模型写入全部角色，Haiku 保留 1M 标记", () => {
     const onModelChange = vi.fn();
     renderCopilotForm({
       claudeModel: "shared-model[1M]",

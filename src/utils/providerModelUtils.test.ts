@@ -294,9 +294,9 @@ describe("applyModelToSettings (claude)", () => {
       withOneM: true,
     });
 
-    expect(next.env.ANTHROPIC_DEFAULT_HAIKU_MODEL).toBe(MODEL);
+    expect(next.env.ANTHROPIC_DEFAULT_HAIKU_MODEL).toBe(`${MODEL}[1m]`);
     expect(next.env.ANTHROPIC_DEFAULT_HAIKU_MODEL_NAME).toBe(MODEL);
-    // 主字段带标记，HAIKU 模型字段与显示名都不带
+    // 全部模型字段按 withOneM 带标记，显示名始终写 base
     expect(next.env.ANTHROPIC_DEFAULT_SONNET_MODEL).toBe(`${MODEL}[1m]`);
   });
 
@@ -333,7 +333,7 @@ describe("applyModelToSettings (claude)", () => {
     expect(next.env.ANTHROPIC_DEFAULT_SONNET_MODEL).toBe(MODEL);
   });
 
-  it("withOneM=true marks the five main fields but never HAIKU", () => {
+  it("withOneM=true marks all six model fields including HAIKU", () => {
     const settings = claudeSettings({
       ANTHROPIC_DEFAULT_SONNET_MODEL: "old-sonnet",
       ANTHROPIC_DEFAULT_HAIKU_MODEL: "old-haiku",
@@ -345,9 +345,9 @@ describe("applyModelToSettings (claude)", () => {
     expect(next.env.ANTHROPIC_DEFAULT_SONNET_MODEL).toBe(`${MODEL}[1m]`);
     expect(next.env.ANTHROPIC_DEFAULT_OPUS_MODEL).toBe(`${MODEL}[1m]`);
     expect(next.env.ANTHROPIC_DEFAULT_FABLE_MODEL).toBe(`${MODEL}[1m]`);
+    expect(next.env.ANTHROPIC_DEFAULT_HAIKU_MODEL).toBe(`${MODEL}[1m]`);
     expect(next.env.ANTHROPIC_MODEL).toBe(`${MODEL}[1m]`);
     expect(next.env.CLAUDE_CODE_SUBAGENT_MODEL).toBe(`${MODEL}[1m]`);
-    expect(next.env.ANTHROPIC_DEFAULT_HAIKU_MODEL).toBe(MODEL);
   });
 
   it("withOneM=true writes display names as the base model", () => {
@@ -460,7 +460,7 @@ describe("applyModelToSettings (claude)", () => {
 });
 
 describe("setClaudeOneMInSettings (claude 1M 原地翻转)", () => {
-  it("enable appends [1m] to the five 1M-capable fields in place", () => {
+  it("enable appends [1m] to all six 1M-capable fields in place", () => {
     const settings = claudeSettings({
       ANTHROPIC_DEFAULT_SONNET_MODEL: "model-a",
       ANTHROPIC_DEFAULT_OPUS_MODEL: "model-b",
@@ -481,8 +481,8 @@ describe("setClaudeOneMInSettings (claude 1M 原地翻转)", () => {
     expect(next.env.CLAUDE_CODE_SUBAGENT_MODEL).toBe("model-d[1m]");
     // 仅翻转 1M 不改审查模型
     expect(next.env.CLAUDE_CODE_AUTO_MODE_MODEL).toBe("model-a");
-    // HAIKU 模型字段与显示名字段不动，角色差异保留
-    expect(next.env.ANTHROPIC_DEFAULT_HAIKU_MODEL).toBe("model-a");
+    // 模型字段全部带标记，显示名字段不动，角色差异保留
+    expect(next.env.ANTHROPIC_DEFAULT_HAIKU_MODEL).toBe("model-a[1m]");
     expect(next.env.ANTHROPIC_DEFAULT_SONNET_MODEL_NAME).toBe("model-a");
     expect(next.env.ANTHROPIC_DEFAULT_HAIKU_MODEL_NAME).toBe("model-a");
   });
@@ -492,7 +492,7 @@ describe("setClaudeOneMInSettings (claude 1M 原地翻转)", () => {
       ANTHROPIC_DEFAULT_SONNET_MODEL: "model-a[1M]",
       ANTHROPIC_DEFAULT_OPUS_MODEL: "model-b [1m]",
       ANTHROPIC_MODEL: "model-a[1M]",
-      ANTHROPIC_DEFAULT_HAIKU_MODEL: "model-a",
+      ANTHROPIC_DEFAULT_HAIKU_MODEL: "model-a[1M]",
       ANTHROPIC_DEFAULT_SONNET_MODEL_NAME: "model-a",
     });
     const next = setClaudeOneMInSettings(settings, false);
