@@ -1,0 +1,119 @@
+== 1. 键数与 fork 专属键覆盖
+en     fork= 4907 upstream= 4510 fork-only= 397 missing-upstream-keys=  0 dup=0
+zh     fork= 4907 upstream= 4510 fork-only= 397 missing-upstream-keys=  0 dup=0
+ja     fork= 4905 upstream= 4510 fork-only= 395 missing-upstream-keys=  0 dup=0
+zh-TW  fork= 4905 upstream= 4510 fork-only= 395 missing-upstream-keys=  0 dup=0
+de     fork= 4510 upstream= 4510 fork-only=   0 missing-upstream-keys=  0 dup=0
+ko     fork= 4510 upstream= 4510 fork-only=   0 missing-upstream-keys=  0 dup=0
+ru     fork= 4510 upstream= 4510 fork-only=   0 missing-upstream-keys=  0 dup=0
+tr     fork= 4510 upstream= 4510 fork-only=   0 missing-upstream-keys=  0 dup=0
+
+== 2. en.json 的 fork 专属键在其他 locale 的覆盖
+zh     has 397/397 ; missing e.g. []
+ja     has 395/397 ; missing e.g. ['provider.addProviderTip', 'providerForm.quickSetSuccessWithReview']
+zh-TW  has 395/397 ; missing e.g. ['provider.addProviderTip', 'providerForm.quickSetSuccessWithReview']
+de     has   0/397 ; missing e.g. ['claudeCode.noRoutingSupport', 'claudeConfig.commonConfigHint', 'claudeConfig.editCommonConfig', 'claudeConfig.editCommonConfigTitle', 'claudeConfig.extractFailed', 'claudeConfig.extractFromCurrent']
+ko     has   0/397 ; missing e.g. ['claudeCode.noRoutingSupport', 'claudeConfig.commonConfigHint', 'claudeConfig.editCommonConfig', 'claudeConfig.editCommonConfigTitle', 'claudeConfig.extractFailed', 'claudeConfig.extractFromCurrent']
+ru     has   0/397 ; missing e.g. ['claudeCode.noRoutingSupport', 'claudeConfig.commonConfigHint', 'claudeConfig.editCommonConfig', 'claudeConfig.editCommonConfigTitle', 'claudeConfig.extractFailed', 'claudeConfig.extractFromCurrent']
+tr     has   0/397 ; missing e.g. ['claudeCode.noRoutingSupport', 'claudeConfig.commonConfigHint', 'claudeConfig.editCommonConfig', 'claudeConfig.editCommonConfigTitle', 'claudeConfig.extractFailed', 'claudeConfig.extractFromCurrent']
+-- ja missing fork-only keys: ['provider.addProviderTip', 'providerForm.quickSetSuccessWithReview']
+     en: provider.addProviderTip = 'Left-click: custom provider · Right-click: pick a preset'
+     en: providerForm.quickSetSuccessWithReview = 'Model settings synced, including the auto-review model'
+-- zh-TW missing fork-only keys: ['provider.addProviderTip', 'providerForm.quickSetSuccessWithReview']
+     en: provider.addProviderTip = 'Left-click: custom provider · Right-click: pick a preset'
+     en: providerForm.quickSetSuccessWithReview = 'Model settings synced, including the auto-review model'
+
+== 3. 上游各 locale 相对上游 en 的缺口（基线对照）
+zh     upstream missing vs upstream en: 0
+ja     upstream missing vs upstream en: 0
+zh-TW  upstream missing vs upstream en: 0
+de     upstream missing vs upstream en: 0
+ko     upstream missing vs upstream en: 0
+ru     upstream missing vs upstream en: 0
+tr     upstream missing vs upstream en: 0
+
+== 4. 重复键
+
+== 5. fork 改写的上游键（值与上游不同）
+en     changed upstream keys: 3 ['provider.connectivityCheck', 'settings.general.trayStyleHelp', 'tutorial.add.body']
+zh     changed upstream keys: 3 ['provider.connectivityCheck', 'settings.general.trayStyleHelp', 'tutorial.add.body']
+ja     changed upstream keys: 3 ['provider.connectivityCheck', 'settings.general.trayStyleHelp', 'tutorial.add.body']
+zh-TW  changed upstream keys: 3 ['provider.connectivityCheck', 'settings.general.trayStyleHelp', 'tutorial.add.body']
+de     changed upstream keys: 1 ['tutorial.add.body']
+ko     changed upstream keys: 1 ['tutorial.add.body']
+ru     changed upstream keys: 1 ['tutorial.add.body']
+tr     changed upstream keys: 1 ['tutorial.add.body']
+
+== 6. fork 专属键的引用情况（en.json）
+fork-only keys in en.json: 397; literal refs found: 120; dynamic-parent only: 218; no ref found: 59
+   NO-REF claudeCode.noRoutingSupport = 'No Routing Support'
+   NO-REF claudeDesktop.route.stopBlockedByTakeover = 'Other apps are still in Routing mode. Switch them back to Direct befor'
+   NO-REF confirm.commonConfig.confirm = 'Got it'
+   NO-REF confirm.commonConfig.message = 'The "Common Config Snippet" lets you share plugins, environment variab'
+   NO-REF confirm.commonConfig.title = 'About Common Config'
+   NO-REF failover.tooltip.takeoverRequired = 'Take over {{app}} first, then enable failover'
+   NO-REF iconPicker.category.aiProvider = 'AI Providers'
+   NO-REF mcp.form.additionalInfo = 'Additional Info'
+   NO-REF mcp.form.docsPlaceholder = 'https://example.com/docs'
+   NO-REF mcp.form.homepagePlaceholder = 'https://example.com'
+   NO-REF mcp.form.jsonConfig = 'Full JSON Configuration'
+   NO-REF mcp.form.jsonConfigOrPrefix = 'Full JSON configuration or use'
+   NO-REF mcp.form.noAppsWarning = 'At least one app must be selected'
+   NO-REF mcp.form.syncOtherSideHint = 'Apply the same settings to {{target}}; existing entries with the same '
+   NO-REF mcp.form.titlePlaceholder = 'my-mcp-server'
+   NO-REF mcp.form.tomlConfigOrPrefix = 'Full TOML configuration or use'
+   NO-REF mcp.form.useWizard = 'Config Wizard'
+   NO-REF mcp.form.willOverwriteWarning = 'Will overwrite config with the same name in {{target}}'
+   NO-REF mcp.msg.templateAdded = 'Template added'
+   NO-REF openclawConfig.defaultModel.fallbacksPlaceholder = 'e.g., openrouter/anthropic/claude-sonnet-4.5'
+   NO-REF openclawConfig.defaultModel.primaryPlaceholder = 'e.g., deepseek/deepseek-chat'
+   NO-REF openclawConfig.modelCatalog.addEntry = 'Add Model'
+   NO-REF openclawConfig.modelCatalog.aliasPlaceholder = 'e.g., DeepSeek'
+   NO-REF openclawConfig.modelCatalog.removeEntry = 'Remove'
+   NO-REF presetSelector.customDescription = 'Manually configure provider, requires complete configuration'
+   NO-REF presetSelector.officialDescription = 'Official login, no API Key required'
+   NO-REF proxy.failover.autoSwitch = 'Auto Failover'
+   NO-REF proxy.failover.autoSwitchDescription = 'When enabled, switches to queue P1 immediately and automatically tries'
+   NO-REF proxy.failoverQueue.dragHint = 'Drag providers to adjust failover order. Lower numbers have higher pri'
+   NO-REF proxy.failoverQueue.noAvailableProviders = 'No providers available to add'
+   NO-REF proxy.failoverQueue.orderHint = 'Queue order matches the provider list order on the Home page. Reorder '
+   NO-REF proxy.failoverQueue.removeFailed = 'Failed to remove'
+   NO-REF proxy.failoverQueue.reorderFailed = 'Failed to update order'
+   NO-REF proxy.failoverQueue.reorderSuccess = 'Queue order updated'
+   NO-REF proxy.failoverQueue.selectProvider = 'Select a provider to add to queue'
+   NO-REF proxy.panel.addressCopied = 'Address copied'
+   NO-REF proxy.panel.serviceAddress = 'Service Address'
+   NO-REF proxy.panel.stoppedDescription = 'Use the toggle above to start the service'
+   NO-REF proxy.panel.stoppedTitle = 'Routing Service Stopped'
+   NO-REF proxy.panel.waitingFirstRequest = 'Current Provider: Waiting for first request...'
+   NO-REF proxy.settings.alert.autoApply = 'Changes will be automatically synced to the running routing service wi'
+   NO-REF proxy.settings.validation.addressInvalid = 'Please enter a valid IP address'
+   NO-REF proxy.settings.validation.portMax = 'Port must be less than 65535'
+   NO-REF proxy.settings.validation.portMin = 'Port must be greater than 1024'
+   NO-REF proxy.settings.validation.streamingTimeoutMax = 'Timeout cannot exceed 300 seconds'
+   NO-REF proxy.settings.validation.streamingTimeoutMin = 'Timeout must be at least 5 seconds'
+   NO-REF proxy.settings.validation.timeoutMax = 'Timeout cannot exceed 600 seconds'
+   NO-REF proxy.settings.validation.timeoutNonNegative = 'Timeout cannot be negative'
+   NO-REF proxy.settings.validation.timeoutRange = 'Please enter 0 or a value between 10-600'
+   NO-REF proxyConfig.appTakeover = 'Routing Enabled'
+   NO-REF proxyConfig.perAppConfig = 'Per-App Config'
+   NO-REF proxyConfig.recoveryTimeout = 'Recovery Timeout'
+   NO-REF settings.advanced.connectivityCheck.description = 'Configure timeout, retries, and the slow-response threshold for provid'
+   NO-REF settings.advanced.connectivityCheck.title = 'Connectivity Check Settings'
+   NO-REF settings.advanced.proxy.enableFailoverToggleDescription = 'When enabled, the failover toggle will appear independently at the top'
+   NO-REF settings.advanced.proxy.enableFeature = 'Show Routing Toggle on Main Page'
+   NO-REF settings.advanced.proxy.enableFeatureDescription = 'When enabled, the routing and failover toggles will appear at the top '
+   NO-REF settings.advanced.proxy.enableStackModeDescription = 'When on, the main-page switch for Claude Code and Codex becomes the Ag'
+   NO-REF skills.filter.allRepos = 'All repos'
+
+== 7. FORK_REMOVED_LOCALE_KEYS 与 streamCheck.*
+FORK_REMOVED_LOCALE_KEYS: ['streamCheck.error', 'streamCheck.reachable', 'streamCheck.reachableSlow', 'streamCheck.unreachable', 'streamCheck.unreachableHint']
+   streamCheck.error: in en.json=True ; referenced by code files=[] ; in upstream en.json=True
+   streamCheck.reachable: in en.json=True ; referenced by code files=[] ; in upstream en.json=True
+   streamCheck.reachableSlow: in en.json=True ; referenced by code files=[] ; in upstream en.json=True
+   streamCheck.unreachable: in en.json=True ; referenced by code files=[] ; in upstream en.json=True
+   streamCheck.unreachableHint: in en.json=True ; referenced by code files=[] ; in upstream en.json=True
+forkOnlyLocaleKeys.ts 清单: 397 ; 实测 en fork-only: 397 ; 清单多出: [] ; 清单缺少: []
+
+== 8. i18n fallback 配置
+   src/i18n/index.ts fallbackLng: "en", // 如果缺少翻译则退回英文

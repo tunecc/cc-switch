@@ -1,0 +1,139 @@
+// 临时复现用例（审查用，不提交）：ZCode 新建表单上的跨应用导入。
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { QueryClientProvider } from "@tanstack/react-query";
+import i18n from "i18next";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Provider, VisibleApps } from "@/types";
+import { ProviderForm } from "@/components/providers/forms/ProviderForm";
+import { createTestQueryClient } from "../utils/testQueryClient";
+import { setProviders, setSettings } from "../msw/state";
+import zh from "@/i18n/locales/zh.json";
+
+const claudeProvider: Provider = {
+  id: "claude-relay",
+  name: "Relay One",
+  notes: "主力通道",
+  websiteUrl: "https://relay.example.com",
+  settingsConfig: {
+    env: {
+      ANTHROPIC_BASE_URL: "https://relay.example.com/api",
+      ANTHROPIC_AUTH_TOKEN: "sk-secret-should-not-leak",
+      ANTHROPIC_MODEL: "claude-sonnet-4-5",
+    },
+  },
+  meta: { apiFormat: "anthropic" },
+  sortIndex: 0,
+  createdAt: 1,
+};
+
+const allAppsVisible: VisibleApps = {
+  claude: true,
+  "claude-desktop": true,
+  codex: true,
+  gemini: true,
+  grokbuild: true,
+  opencode: true,
+  openclaw: true,
+  hermes: true,
+  pi: true,
+  mcode: true,
+  agy: true,
+  kimi: true,
+  dsh: true,
+  omp: true,
+  copilot: true,
+  workbuddy: true,
+  codebuddy: true,
+  zcode: true,
+  qoder: true,
+};
+
+beforeAll(async () => {
+  await i18n.addResourceBundle("zh", "translation", zh, true, true);
+});
+
+const renderZcodeForm = (initial?: Provider) => {
+  const queryClient = createTestQueryClient();
+  const onSubmit = vi.fn();
+  render(
+    <QueryClientProvider client={queryClient}>
+      <ProviderForm
+        appId="zcode"
+        submitLabel="添加"
+        onSubmit={onSubmit}
+        onCancel={vi.fn()}
+        initialData={initial}
+      />
+    </QueryClientProvider>,
+  );
+  return { onSubmit };
+};
+
+const val = (id: string) => (document.getElementById(id) as HTMLInputElement | null)?.value;
+
+const snapshot = (label: string) => {
+  const out: Record<string, string | undefined> = {};
+  for (const id of ["zcode-key", "zcode-name", "zcode-baseurl"]) out[id] = val(id);
+  const name = screen.queryByLabelText("名称") as HTMLInputElement | null;
+  out["form-name"] = name?.value;
+  console.log(`AUDIT ${label} ${JSON.stringify(out)}`);
+};
+
+describe("AUDIT zcode cross-app import", () => {
+  beforeEach(() => {
+    setProviders("claude", { [claudeProvider.id]: claudeProvider });
+    setSettings({ commonConfigConfirmed: true, visibleApps: allAppsVisible });
+  });
+
+  it("add form: typed fields before import, then import from Claude", async () => {
+    const user = userEvent.setup();
+    const { onSubmit } = renderZcodeForm();
+    await waitFor(() => expect(document.getElementById("zcode-key")).not.toBeNull());
+    await user.type(document.getElementById("zcode-key")!, "my-relay");
+    await user.type(document.getElementById("zcode-name")!, "Typed Name");
+    await user.type(document.getElementById("zcode-baseurl")!, "https://typed.example.com/v1");
+    snapshot("ADD before import");
+    await user.click(await screen.findByRole("button", { name: "从 Claude 导入" }));
+    await user.click(await screen.findByText("Relay One"));
+    await user.click(screen.getByRole("button", { name: "导入" }));
+    snapshot("ADD after import");
+    try {
+      await user.click(screen.getByRole("button", { name: "添加" }));
+      await waitFor(() => expect(onSubmit).toHaveBeenCalled(), { timeout: 4000 });
+      console.log(`AUDIT ADD submitted ${JSON.stringify(onSubmit.mock.calls[0][0])}`);
+    } catch (e) {
+      console.log(`AUDIT ADD submit blocked: ${(e as Error).message.slice(0, 300)}`);
+    }
+  });
+
+  it("edit form: existing provider, import from Claude", async () => {
+    const user = userEvent.setup();
+    const existing: Provider = {
+      ...claudeProvider,
+      id: "zcode-existing",
+      name: "Existing ZCode",
+      settingsConfig: {
+        kind: "openai",
+        name: "existing",
+        options: { baseURL: "https://existing.example.com/v1", apiKey: "sk-existing" },
+        models: { "existing-model": { name: "Existing Model", id: "existing-model" } },
+      },
+      meta: undefined,
+    };
+    const { onSubmit } = renderZcodeForm(existing);
+    await waitFor(() => expect(document.getElementById("zcode-key")).not.toBeNull());
+    snapshot("EDIT before import");
+    await user.click(await screen.findByRole("button", { name: "从 Claude 导入" }));
+    await user.click(await screen.findByText("Relay One"));
+    await user.click(screen.getByRole("button", { name: "导入" }));
+    snapshot("EDIT after import");
+    try {
+      await user.click(screen.getByRole("button", { name: "添加" }));
+      await waitFor(() => expect(onSubmit).toHaveBeenCalled(), { timeout: 4000 });
+      console.log(`AUDIT EDIT submitted ${JSON.stringify(onSubmit.mock.calls[0][0])}`);
+    } catch (e) {
+      console.log(`AUDIT EDIT submit blocked: ${(e as Error).message.slice(0, 300)}`);
+    }
+  });
+});
