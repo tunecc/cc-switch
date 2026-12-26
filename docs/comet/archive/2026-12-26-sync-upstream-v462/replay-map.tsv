@@ -1,0 +1,282 @@
+index	old	new	patch_id	subject
+1	7ee2a550e95d0393038e2a939e61ff172d9bec2e	d4239ca010cafd19c3baf4c19eab46ce47d7bd92	same	docs(fork): add upstream rebase workflow and ignore tool artifacts
+2	112ad42bee8c550fdcb4d141b8348b38ee757433	7a6c80c2c895a4ecb29c4e25e8c6d0b35c8c7122	same	feat(fork): bump version to 3.19.2-fork.1 and rename product to CC Switch (Fork)
+3	b274e3de9ba0a2b254b29c99ff5fbcc580d9e546	572f1330bee24dbb64776db086a7f728cbc75a1a	same	feat(fork): inject __CCS_FORK_BUILD__ compile-time constant
+4	9e6e0885ac636c61f4cbc0554e7500f9fb767bf8	898c8ee19482b699bbfca45c19114b93b3996c07	same	feat(fork): set macOS window title to CC Switch (Fork) on startup
+5	bb93bb554b0317a836065c2b5033edd293f117e6	32c8f0fcd4e7dca9cb9ed52d8f1cf9d9f1d867f1	diff	feat(fork): add DevPanel and settings footer entry
+6	cbb1b34397b1555b9fe89f22fb4c3fd038b10120	9195fdbd1e645977391c47ccf2220e017379b869	same	fix(fork): define __CCS_FORK_BUILD__ in vitest config
+7	a156234c2731a308c4ab1fc8c2042ceb76c828de	24a8d8725caf2a6673cb9554e5a3bcd59a0e00d2	same	fix(fork): guard setTitle with isTauri in test/non-tauri env
+8	c7bb3045e1bff21c8988f084fdee5d3b9cc40ae4	bc334b86d8fa1dcc636e472289092c9f70de1241	same	docs(fork): complete rebase whitelist with all fork-touched files
+9	8c76021470c671c40f1094eac9fbbd4d17dbae37	8ecb8304640094d6e1557bb42d38c747cb7885c2	same	feat(fork): add dev config with isolated identifier and config dir
+10	aa06d52dca5faef6bbbf88f10092bcdaf5f6aedc	da80623ca60deb2375cb6132b769fa6dacaa40fd	same	chore(comet): archive ccs-fork-scaffolding change
+11	46d2e4eff9c166292c4c7f204b815f157d1d2620	c2ebb669dfa12212593dbe4f257fc8d8e96ded55	same	feat(fork): add official preset allowlist and filter util
+12	08c421c0e6d8603cfab3128fe55d74d926d5107e	9215fa3184eb83d7a8580d428fd3e925f999cda7	same	feat(fork): add hidden field to preset interfaces
+13	223943c9ad89a06ecef597ee8f0b64901296590f	4865226fe784794df042e8c8b05652002f0c7fb4	same	feat(fork): wire official preset filter into provider forms
+14	96a2c9e49a79e1b34275fbf61728a1e6d63d3ed8	b7f74bee0ec0280b9d12fb6b79701b19a504f501	same	test(fork): mock IS_FORK_BUILD false in unit tests for upstream-form semantics
+15	50fb2cbc91730c60ad3879ac14e87f1eacc02f49	bb480d4059e55018ea3c7b04ec51c25ad9263309	same	docs(fork): add presets-trim files to rebase whitelist
+16	a7b587c57abac31f9a0eb11164b0979623909a34	995439915503f2b596404bc19c37f36b9d548a72	same	chore(comet): archive ccs-provider-presets-trim change
+17	9ff5072030df458ef9bf5b6fa209a9b53abaf8e6	a3bbd0c23c8c762d20b8a38d233fb87a1cf1fb93	same	feat(form): move api format select next to endpoint input
+18	af5ccd7a00aa2e094bd398857a21c086b82224dd	64421dd65290ec63b24a839809395679119b30d8	same	feat(form): add 1M toggle-all checkbox in model mapping header
+19	a22c8e2363c63f3e176bdb14cd85e9caad3bc3e9	40e1479e9a73056f5b5328489d19f4c721b0eb92	same	fix(form): widen api format select to fit option text
+20	14ff5ee898558ac0157ae94cc8b6923a8439fe48	a5e4839dc8d599d70f434b3f358eb1cc73995ac1	same	refactor(form): move api format select into EndpointField rightSlot
+21	9fecfe801c74b32b77ec8baf162d135a2a108417	ef4b98f7353fab4b709c670b6e7053f32e1070eb	same	fix(form): align 1M toggle-all checkbox with row checkboxes
+22	6a8a199128a80d4f17a9ced00ebca8a5ed007db0	02d15924d45f744372a739cdb646b0e360eadfa9	same	fix(form): correct 1M toggle-all alignment direction (ml-1)
+23	7196a525708028056b6ec285d3521f6b6d4001c4	22234946c4997818baffad2e8a5efb45b262f3cf	same	fix(i18n): update advanced options hint, add ja/zh-TW toggle-all, drop dead apiFormatHint key
+24	3a14808ddc65de623fe34188f22351e10176bae2	ff2d2b2daf9573a479e3303a2daf6b726f56f179	same	chore(comet): archive ccs-claude-form-layout change
+25	ddbea6fed771e87ca51ed1b400ec95576b5ee50e	53254c3f9b919f7ac4080403921f7f4aec7c0bd5	same	feat(form): port SearchableModelPicker from upstream for searchable model selection
+26	8e47c8ce2896c4ce9b4c49a364322e273e13b24d	a4fcfe0fc532e3d2da4f596acf1972fbf5f6fcc1	same	feat(i18n): add model search picker keys for all locales
+27	5dd1bacf2ed05e46f414fa7b839c824731cc47e7	f3d1976028bcda1a1fda9d8f6649f50f24535906	same	chore(comet): archive ccs-model-search-port change
+28	ca0bf1f782652b9b7146a4f30728bf339841c22a	0ec97f2360810d5b8e8892e698f935526a94739d	same	feat(fork): add provider model read/write utils with tests
+29	4547e04572dc5d01444734f317716f66d243fc6e	98d72744820c2fb6c7975852133ea57a88e9bf37	same	feat(fork): add model quick switch dialog
+30	5f89e77159d3726f9687101d83c13c7ba2f19451	a73fefd90829cc69a9ec8048add8c45902e5cbfd	same	feat(fork): show current model badge and quick-switch entry on provider cards
+31	9971777fc8b872fcb2ea1a21a546fab4f621709a	03a3c1fc1daa2bce7a470fdbf5f5e91f7c552c1b	same	feat(fork): align model badge with upstream extractModelBadge
+32	159b45cb635ff4f274bef504ab126e2bfff37840	7bae1e09e3681a1396a792a5b44d9403d724dcf9	same	fix(fork): read grokbuild api key from config TOML in quick switch dialog
+33	cfbd9845f299d37922a1f29d177223337e87656c	e15e273e5d64d6b0dd8969a64ad5fc87403dbe93	same	chore(comet): archive ccs-home-model-display change
+34	039a4c3b8662cadc744193907046103a1e0721f9	51eac0f945ee1347ee72a0244da990affc23564b	same	feat: add sidebar panel visibility settings and wire into toolbar buttons
+35	001a8995aeab225d6367dec456307f186891d78a	8f845456ec3d0ce27d8d4c8f7092b6ee55bf24a3	diff	feat: add sidebar panel visibility switches to settings
+36	de9f14eb81444f05fb448a9c3cde9d383906cc7c	fcd75eb9cc4e1f3c0cf503970834a2fcd6377efa	same	style: use compact pill toggles for sidebar panel visibility
+37	7f171383e2ee7b66f6c71ed852a8ada2ce14ea60	4b504e8f40106d45371331068cd5eb780434ead6	same	fix: persist visibleSidebarPanels setting in backend AppSettings
+38	14ee0b5c168ae557b0e21772defec3c2a726425b	1b8820d1f1d08e5ec3f37973bf884cbd19fa5983	same	feat: include prompts in sidebar panel visibility settings
+39	b0b4e4e50bf0ca72c3d290995529cf6aa7eb7523	79efda07bad61d4559fd45070f95af69fd9c2fa1	same	chore(comet): archive ccs-sidebar-panels-visibility change
+40	7932b6d6bea72f91b88da25faa3d28edaae7dbdb	ca20be85a28ccdd984d67fd6252c862c3d083c93	same	feat: gate dev panel behind dev-only env flag
+41	8a8ae63d7c9d7c0d576ceeddbccbc6f33c0ae998	20c8be71c93e78153ca9b8cb657ee9b00f7de49f	same	ci: build only Windows x64 and macOS arm64, unsigned
+42	bc620c7e7b374d6b240a6befbceb040d000651dc	09e8f8b4ed8f463427eaf1847eb1b225a354e8ae	same	feat: disable in-app updater, point users to GitHub releases
+43	6e5f0200c976a5a6adf20e18e0d31b201c4bc7c3	2c4cece2a26a503f137a3504a77e3fcddf6fcfbc	same	chore: archive ccs-model-quick-switch-ui-polish
+44	054dc92f5e42b02765af936dab3aa5ef0e7d31af	d15626ca7e2d446f78c7ac58433b52a2f067a2fb	same	chore: archive ccs-fork-app-name-cc-switch
+45	7272d81ac6631977de1bfd170774f22f599cbe7e	6adf24ca7476bdb50c91a3491d8025f11960c5a5	same	style: apply prettier to files touched by recent comet archives
+46	da2c306b192e4fb06a2fc92264b14c36992aa896	663aea0dab3cddfd50a0e8373a96e74ff691e34a	diff	feat: add provider right-click move-to-top/bottom and insert new providers at second position
+47	e8eab837fb87c5a09271e1d919a2d88bf6ddd152	8c46cf0d1a452ae1c4b46292d23d29228de6c651	same	chore: archive comet-native provider-right-click-top-bottom
+48	0f4a0ba69c6d178bcb1f0179cf30823186b40812	fda5ccceda31633984b861fb5e927cb6b06483ba	same	chore: archive comet-native claude-model-quick-access
+49	dd5850aae8e559c0fdaadeeb1d69aba888e1dd9b	76fe837cc45e317678e3b8044ce6f967866816bd	same	docs: update README with fork build notes and quick-move provider changes
+50	b02f1a024b26936a2676607f0057f48eabda1e11	c0866a64300b8cb4bae49f848cc7e34e1e965b84	same	feat(form): surface Claude fallback model as quick-access section below endpoint
+51	74dd48d2bfcceb1f952b2a4831d219f64707ddae	e9e9cca566b88813d226ea9a1bec4779e1d81583	same	fix(form): only auto-expand Claude advanced options on divergent model mapping
+52	f78085d919f0c683b8cf3e6195eff40926a9329f	adcec10f2384da53ed0c2336c74e0b91efb3e1e2	same	fix: 模型快捷切换弹窗内模型列表滚轮无法滚动
+53	f99cc40004dcf361788f0ad162c02bc3bd77f95f	ca159d877c8c7728fc28b1645c047165026fddb2	same	chore: model-quick-switch-picker-scroll 验证报告与状态元数据
+54	358b7c1592ef3925d9de5dd72246f15d4568a70e	0ac16be8f7e3e48e80249975136ca54c5399b081	same	chore: archive model-quick-switch-picker-scroll
+55	3fe59a1ef1ad525e7dc2f51780d42f1e1257f234	adc03daebcd2ddd042aa9434308599ff40a6bbd7	diff	feat(connectivity-test): 新增后端连通性测试服务类型/模型解析/协议构造
+56	e02b7e31d81e1c948c950f2c4b4dbd39aab8e060	3e52dda40bdcd6d2e3e39a16a30021feb3d0f6ab	same	fix(connectivity-test): claude 鉴权对齐 adapter 顶层 apiKey/api_key 兜底
+57	e3662456a072213c22e3b95bc99eb2f3d1d48a6a	e12beea2c116f166763c1d30f50019c7e2da83cc	same	chore(connectivity-test): 勾选 Task 1 / OpenSpec 1.1
+58	1e6d03d1c8c65a611cf44a5af1326125e2e0731b	e7fad096f1cc4327bb1359336fb9e290be84bb4d	same	feat(connectivity-test): 后端直连执行器（reqwest+SSE，总/空闲超时，度量与错误识别）
+59	e8acf0bbef5f5d23cb36115077f48f15eb3e10d5	54d02ac2792edc09c247c8d25bb646f294a34238	same	chore(connectivity-test): 勾选 Task 2 / OpenSpec 1.2
+60	5994c4c13218e969619d284209fb7d619012ed66	ae2623beaaf405f092dec2ac7d47a1faec043fdb	same	feat(connectivity-test): Tauri 命令与注册，官方/动态端点过滤，sanitize 隔离私有字段
+61	2852a9fafacb1e33b8f98ff80894e091e21694bb	932208b791aaf1bc49a6e2a4aa87d062ce2c6444	same	chore(connectivity-test): 勾选 Task 3 / OpenSpec 1.3
+62	5c88268d6e5addf9469a5cacb0b401d94eb438fd	24c910b3787a6d1527f6c49e4783ed1dd3f86fd3	same	feat(connectivity-test): 测试参数持久化纯函数（缺省即默认值）
+63	649a8f607e54bcb579de44cbca0a4408df13401f	f34828cdb434218f08e3d886b28b35854a352441	same	chore(connectivity-test): 勾选 Task 4 / OpenSpec 1.4
+64	5768cfee19bc54ca0cff527701faa97f328c3993	533b9159423846464d23d80d1abe24813f91ca3c	same	feat(connectivity-test): 前端命令绑定与测试/探针状态 hooks
+65	5de2b4d6588ff772dc7d8898dfd7bc4103180f43	f81ce0de99224f235cdfeb248dabc9e2d771abb4	same	test(connectivity-test): 锁定 toBackendParams 字段映射（customHeaders/customBody 等）
+66	a1b364409ae919f8cb5ee1a6853d6cf8f8e40bdd	2241909ec8fc07d9db9bda7156d085be09927131	same	chore(connectivity-test): 勾选 Task 5 / OpenSpec 2.1
+67	9fe6f16b49b9bbc07383bcceb727c5b94e51ffa4	8b17571dc5ef4e6f6c545ed5a41a05d089b903a7	diff	feat(connectivity-test): 连通性测试弹窗/详情/徽标组件与四语言文案
+68	66e19274e6c786642994dd1910a093047d479ac8	8ebce3258eee8fb176e1fe13b1a9825ed51da761	same	fix(connectivity-test): 模型列表解析与后端对齐（每条目首个匹配，提取共享 helper）
+69	84db2d4b276ab6ce8dfe8631618ca9cc5b435f60	5962973c5e125cfcfeeb2a70484e43e136543936	same	chore(connectivity-test): 勾选 Task 6 / OpenSpec 2.2-2.3
+70	3ca572fb64c2d13d168a7ce0184ac1f3f1f716a2	400d7e915249a7bdeba47a6695b1d7c16b2bf1c0	diff	feat(connectivity-test): 供应商列表集成（弹窗入口 + 批量探针徽标）
+71	18de153a714831e86dcbaffd875fc549288155a9	d9298efd5757850bfb00e9869d67c3e3c10cc046	same	chore(connectivity-test): 勾选 Task 7 / OpenSpec 2.4 3.1-3.3
+72	3de8510cc736c6b5f8bea71e4b31a2284c736a61	7d4fc18d72df364e6a94f38e86958a9e13962eba	diff	refactor(connectivity-test): 移除旧 stream_check 可达性探测全链路（保留表结构）
+73	73a4c68cb4f94005aa3afdefc6e37fc272afec61	cf287c1e482e56f8276bab1cf10668001655f53c	same	chore(connectivity-test): 勾选 Task 8 / OpenSpec 4.1-4.3
+74	3514f49a43c14bfbf54d7de902f082bc9775ba1b	b2b24cca56bb8fdf4afdfff7e2c1f7dc48306ecd	same	chore(connectivity-test): 勾选 Task 9 / OpenSpec 5.1-5.2 + verify 报告
+75	c1ef4b02eb0dee4d0cf43d350d8b06e5b334fd19	ea086f53d1b72cca1c7ed6a970f810f8cd06facd	diff	fix(connectivity-test): shouldShowTestEntry 增判 providerType + 收尾清理
+76	6e3f57241a3ed70116038aca7a258577b0ac517b	151bfef92578dcab597e266f66cc1242cc416739	same	chore: archive per-model-connectivity-test
+77	3eeae17da4beb907fe22497cd35b62cfa7e3d8b7	99d7a057467e79bdd83834a0fd9d883f4bf5cd88	diff	fix(connectivity-test): UI 四项修复
+78	32fb4e1cd353019890a38771fec342cd25604733	13d6517589f466ed7351bc86b87b6a994e518dd1	same	feat(connectivity-test): 单一模型表格 + 实时拉取模型 + 勾选即测试范围 + 新默认提示词
+79	ce1ae08af3199efd728380119e109ecb2024e083	4db0a4276b878594d5d66be3d66314131b0344a1	same	chore: archive connectivity-test-optimizations
+80	5760f11dba0b84ef3ff3460ddffe6edd5461be6d	b44618038759f1a2ba2bc198fc245a0afe22b1f2	same	feat(connectivity-test): 探测目标按供应商 API 格式对齐真实转发链路
+81	a15ea261ba2562c511fb48e6d495443c4a19c52f	3be2dcbf2b4a5b7622e1fbdaf29a47e71f881e18	same	feat(connectivity-test): 拉取模型列表改为「搜索添加」选择器交互
+82	409922d8ff8c55421043d30e87257c3dca52085a	1a4b4046f046c8b5d3e9ce24f9a8975f47f9ee57	diff	feat(provider-website-links): 供应商支持第二个官网链接，主页横排双链接
+83	bd4c81ccdec38515319f42e37866f20f16a5baa1	39a828009956aaa6fa13b04f274220d10b59345a	same	fix(model-quick-switch): 补齐 Haiku 显示名同步，支持不选模型仅翻转 1M
+84	46d85b443658db6292e570cc791205726198f2b6	5c219719db8a8ed1f965b4fa0eba58dc39a0ba26	same	chore(comet): 记录 fix-quick-switch-1m 验收通过与归档状态
+85	43709eac05187adf28a230ecb8061869acecac78	ad3e4e3f7cedb4d429dc933c154fff3f394beb63	same	chore(native): archive fix-quick-switch-1m
+86	fabdbd919863e0e3aaa0936039c420941f8aaec1	de9f29b973b56a0d34cb760688292847b9fc0ccc	same	feat(model-quick-switch): 获取模型列表成功后自动展开选择器
+87	93ad7fa4136715d3433130ff3139fc0fab2b89ee	d29eadc116939c624c5fd0df460065830ff48544	same	feat(tray): 托盘图标左键单击切换主窗口显示/隐藏
+88	617306af3eb62ccf6fc36a611e81a26cd5004b5b	775adc3a19aef19e720b7fded952be4715ca251b	same	chore(comet): 记录 tray-left-click-toggle-window 验收通过与归档状态
+89	0e8631b75ec423d1c58f8f4fab3ec5ab1d3868b9	f20665b519aedc691e6f282fa2b0c4bdc8c8a2bc	same	chore(native): archive tray-left-click-toggle-window
+90	29cc96f130c3e44f32be9f7aedd92005b0b5c77f	6655b9495e405cbefdba2bc3f507a4836c3c47f0	same	docs(fork): update rebase whitelist for connectivity-test era fork features
+91	59388c1836c145151d5824a1fdf633362c2b540c	fc326f657b244f705da4d479db7833a2b2b011ac	same	chore(native): archive sync-upstream
+92	687f2155c730e80ff7de184ff222660f6e4c922d	3cf0046343e03096ad9c8315d52b66042d9b0530	same	style: apply cargo fmt to connectivity-test era backend files
+93	e04aba7d40f63b38a39f6eafb639f91fa468979b	50742341fd5ef19ef03a20ba8a9f8f1c1e3bcd6b	same	style: apply prettier to files flagged by CI format check
+94	1ec32e788fcff3864c7550583bfa08cdfd17864a	2e837b07796fa769eb1e1c59cdc30713456902ac	same	chore: sync fork with upstream v3.20.3 and rebrand top-left link to GitHub
+95	79f6e4329ca776990bb4c2450883602518de0196	6e8de6aefcf08a1b14e35613a3c06dc3f95af868	same	chore(native): archive sync-upstream-3203
+96	20868c4d6918c492005a520ae003180aa5470230	ea175206e1179d4974148f3e12861f6cf18ff915	same	chore(native): archive cross-app-provider-import
+97	d8305ffc0e04488d7bfb6bfe7b1107dae6f3c46f	62f7fdf8b3ce56fe15512b6a872bf7f483c49ac3	diff	feat(provider-import): 从其他已启用应用导入供应商配置
+98	5773cb44075b1aabb185495d9a753c7132639d28	1964cf9b462706d19663b3412777f4975f219538	same	chore: sync fork with upstream v3.20.4
+99	242e78ea4256eb23f4ba93ce3e006ee67e47a769	06ff95fe07b44bdb1bb6800546d32ee31ab8cb25	same	chore(native): record sync-upstream-latest verification state
+100	5369dea8e5d8cbb88730f1ba425e82c9ffae1d2a	66c63885dd29e1de16b0d5e956bf7da6a75540b9	same	chore(native): archive sync-upstream-latest
+101	0e2aa6e22c5de79053f8c50dd93e923ea6c3daef	17c668da148bcf1c27e88f4a45bb7ef1f819eda9	same	feat(sidebar): 侧边面板增加批量检测开关，并补记 README
+102	1ac14966f254bece2e11c2c250e6d24327bf36d8	896bc58fd0305fadf332654ebdda8bcbc39228be	same	fix: 跳过上游 tag 的发版构建，并修正设置页格式
+103	48d54a09458b33a4599cf2143e8b21d12a990f6e	b1a7f9ffc9e356e9b900758d54ca64d47e58d5ce	same	chore: sync fork with upstream v4.0.1
+104	acdc94f64388d1b94c2e28a7979df790c1e4c395	3fdaa432048fa1593611df035a689ee18f086a41	same	chore: remove dead AppVisibilitySettings component
+105	19a65459053dcade3c0fff4e0f2e8a18d9d0ba60	0010c73f578b7ddaf0773371eaa5adf252d29e36	same	chore(native): archive sync-upstream-v401
+106	324575484fe922389c8536e5d795449f379755f4	722f5c29b874c4bea6af7fb16849e7532976150f	same	chore: fix CI/release failures from the v4.0.1 sync
+107	ccbc459c64fe097364347f447932e547cb36695e	eeb031e7da3feb0be406a95ffc7fcfa5f7e17aa6	same	fix: restore tailwindcss-animate as a devDependency
+108	6ea466c6d174613ed2f6f05a0130c07a0c509953	db14680acec311cc608f3486cd0ee7e7cc8c3921	same	chore: sync fork with upstream v4.0.2
+109	a9e32151c49f822804a8b5ce550456e59f6ad460	779c831aedb4abdff142e77a0cd2593c9ac5a23f	same	chore(native): archive sync-upstream-v402
+110	4f80b40f50c842f9885971c2c1feb98c0725f319	472bbf58bf84efba5e866d3c0f75507274523ed7	same	fix(test): AddProviderDialog claude 用例等待提交按钮渲染，消除 CI 竞态
+111	4d83320c477732ba5b6d015a0f2201d57a899574	8b53ea662dcb127622359e12564fcab8bf2a2fab	same	chore: sync fork with upstream v4.0.3
+112	8f2185eecc66eb7d4cbcc0a235e30493332517b3	8e88ac446ecf7a990408289763d88894621327eb	same	chore(native): archive sync-upstream-v403
+113	4a6b9f0c4f356b56a80c6860ecaeef4d6d446ca4	8c7e745cf8861f6388a22a0de1c470490d9f9686	same	fix(database): v20→v21 修复迁移补齐 fork 升级路径缺失的 mcode/pi 列
+114	bbeb071bb53afd3a762ad9f12989d9c1769b35ad	36185b35212f3c71dcada51c4e94f17c0c855e48	same	chore(native): archive fix-mcp-enabled-mcode-sync
+115	d9aa4f61f28149a2d9debac587b2e81558e75238	1417108390c0e8fba081c5297091610fc549ad6a	same	style(database): cargo fmt 修正 v21 迁移测试格式
+116	eab21ce76a009dc982a7d28e14868bb973177481	cae4d1be095f595cb9e589ce1fcda9554e7e7a28	same	chore: sync fork with upstream v4.0.4
+117	ba94e3c8fecebeec403ba8031430e320da5b489e	6116208d3d48aa6b4b6a5cdab18fd0228fc6b0d4	same	docs(comet): 交付改为归档后步骤并补记 v4.0.4 重放映射
+118	d3312c2749a8cbf612fc73ac9e64d7fd71ced650	64292896dd84e21b9d8afafabdb1d54432025117	same	chore(native): archive sync-upstream-v404
+119	1c8f1f00ea951d895aeaa5f8461871def1ff5174	62e6ca7292c771227c6c23028157e1780b743008	same	docs(comet): 修正 v4.0.4 同步规格的重放计数与交付时态口径
+120	ee9257962a568ceb0bf2791ee6bf42a30bf111b2	7ebe17c62825916ad4cd0783d55bc3f8f697cae7	same	chore: sync fork with upstream v4.0.5
+121	fdcecd9c3adbc6946f44ea6be295503559b26b62	3abd21856ac4f746fd0ede03fcf8071daaa7cb13	same	chore(native): archive sync-upstream-v405
+122	2a1f018da637c59fc2431f0be66017d2bd3d8b74	f349a2768b1346b06bc0eae946858fee8489f0a6	same	chore(native): archive model-badge-opens-quick-switch
+123	147495ddd7f3423d1ba796f220d497ae841eadbb	c0f9800b76c21cbd4c1428de29c9fb4808e6876a	same	feat(provider-card): 模型徽章作为快捷切换入口，更多菜单移除模型项
+124	9a9d192d22dca4ae35899f2e707f14d0923722e5	44700c67d2e31915bd98e390e0c831a89e65b530	same	chore: sync fork with upstream v4.0.6
+125	e7f8c4fb154568a9cc810ef4514156e0c955049b	9ad65cc661d100bde1de516fae1214b63fd62694	same	chore(native): archive sync-upstream-v406
+126	b776a220d885778aae2c7c79ad50fe4c8b01c547	bef501671fc14f9f1bd88d36c4fdc0a12df1d4c2	same	docs(comet): 修正 v4.0.6 同步规格的重叠面计数与连通性测试归属
+127	1e81111d00dcdd9b194032e956e74fc9d734565a	ad8eca6f20797f30bbb09c771c49eb6f72050ba6	same	chore: sync fork with upstream v4.0.7
+128	38305cb12cf2ff51cbf72860949113034c435b0b	e0538d2315997081e36287db734e9a0f5f1f500e	same	chore(native): archive sync-upstream-v407
+129	a307ff5e97cf70af430af87fefbe468fc05792b3	d22ddf9fc49e4d652bcedefa098f4d53a2f2185c	same	chore: sync fork with upstream v4.0.8
+130	57e4cab5a8d9964cc197cd312bcbccc602ccd977	514d11d0153803a061b16ff1cb8f627b4d22bf6c	same	chore(native): archive sync-upstream-v408
+131	4574aeb03dbe02afc4d8c05f8b23dbd949037a7b	8f6c243a45547027e945fa2e85dd4d7d3023c5ef	same	chore: sync fork with upstream v4.0.9
+132	b25aee30b0b78d92bf2f46b6dcc2a73e5150dbed	fec44bdc1a9e90d2152c295768fcb7cc3778a2f7	same	fix(i18n): 删除本轮 rebase 在 zh/ja/zh-TW 引入的重复 inactiveFieldsHint 键
+133	8d8453b79677d192baf560ee7081427343f59aed	e389d0c39fed0c6ba892b2404e61a1441b7008a4	same	chore(native): archive sync-upstream-v409
+134	357270be06216ecca9e4a0de48ec9065f44abeb4	52926c0a4076e8fab64af69bea9dcd91dba0290b	same	style(forms): 用 prettier 归一 ClaudeFormFields 冲突合并后的格式
+135	d7e5b58c920626e093ba3ea1534c520bb13378d3	94c8a8375904c69d567a83e581494f8e308d279c	same	chore: sync fork with upstream v4.0.10
+136	97bc724c96a47aa08827ce423c1f3d006ac99d38	af1daec5f30b04409559f8e9e62e0d14eb8e3330	same	docs(comet): 记录 v4.0.10 同步的 Shape 共识、重放映射与落地保真核对
+137	23dc7c8f9dcb12a08eee32438a001fe0201b2028	eb6c6aade513ddd038b897a44ec9dd0f7c43f49f	same	chore(native): archive sync-upstream-v410
+138	63e304cf7a38eea6ed996bed74b3534aee56e391	7691fccfcbcb15d7a50fe63ec78129e8b8144001	same	test(deeplink): 开关初值断言改用 waitFor，消掉 fork CI 的 unchecked 竞态
+139	ee5b0996a3e9535e3839b9bf040300a206caec70	8fef3f7de6b31f176c0faebb14dd18a160733761	same	chore: sync fork with upstream v4.0.12
+140	28835a01efab3238c5244c485cb6615a4290e38e	9405351c1df8e872bc678a01bc11f0df9bbbb0c4	same	feat(presets): fork 白名单收录上游本机推理 Local 预设
+141	18ce65d31cdde0caa58e4ccb77183f2424723110	10489555a65e399c99aa65ba8a31bb5d0faca149	same	docs(rebase): 更正 v4.0.12 轮 ProviderList 归属与白名单条目记录
+142	64b33e45cd043cab3df7ef66f9ec0a0378deb190	8093afb490fc545a7c8fbf542dd819d60a3b4b88	same	docs(rebase): 说明段的历轮冲突统计按轮次归属，并补 v4.0.12 轮口径
+143	aa83cf4e41ca9c54ab6067b3d5137cd175f2252d	55be95c621c28ade34a002a575bb65638eb31cbb	same	docs(rebase): 清理第 4 节白名单里两条失效路径
+144	b04d25c718e3ecaf076cc8bd58f64f497bffe003	b46872b6662c61e3fb27ac607bc6c416e03439ea	same	docs(rebase): 第 4 节各表的历轮取舍写明所属轮次
+145	1962acc0f8816e94da96ddcb2b5c87bb7371907a	16d15729a49c5b50827e73f5704cd181bfca896c	same	chore(native): archive sync-upstream-v412
+146	65b89ed2cf04974bf7356f201570cbca13d0832c	4e9e1dbd5aa7c920d54d9c6ded84a58a34925ecd	diff	test(apps): 用 waitFor 消掉 AppsPage 版本缓存用例的 CI 竞态
+147	8dfe79d0c9671ada28fb84b4113bb6bd87dbcb69	66da84ce10075969a83726bcaaae3fed20c763bd	same	chore(native): archive fix-appspage-cache-race
+148	7641706b68669673c3bec30364078da5c532e821	0a71a30fcc7f160f88c7274fa10d6021f6e82966	same	docs(comet): upstream-sync 规格登记 AppsPage 稳定性修正与单条 CI 红的判定顺序
+149	95bcf1fa0db49bffcc93c24899f590cef116f8fb	65ad0de9e3e95b8054cc15de929fc31c191a1b4e	same	chore: sync fork with upstream v4.0.15
+150	77b6d0f6fd6addd3c46bfa6fa351bf579ac4f66c	c43b3a6a5f5c2668c0a120ed2bf647d013925195	same	docs(comet): sync-upstream-v415 登记重放映射与落地保真实测
+151	2a3a0e503d8450db1f2baa186e72f59afed82ff3	989e037c23fd3bc40ed265bd7607ba08b199af9f	same	chore(native): archive sync-upstream-v415
+152	3ff7c8303ab8ffb226d05f79ed7a88de23199814	668bf4d20f49252d4eac9caa683b2aa13d640b37	same	chore: sync fork with upstream v4.0.16
+153	3ac6c64d01da9dd224503f5010958ef304c5f043	9df1d112c6a3d6e785b745f2b8a88e1bf3443ccd	same	docs(comet): sync-upstream-v416 登记重放映射、托盘叠加方案与落地保真实测
+154	25af7821356a38275d0d4f95cf32adeec4d5f2f4	b6df28682356f3f40b0793b20b7a2f8002a782d8	same	docs(comet): upstream-sync 总规格更新为 v4.0.16 轮同步后完整状态
+155	aad00fb3e42eb0e8d4ef56c6e5b7fe6e75c1be5c	7c474e9caf29a3d31085b8c2f4a6f870ce9c0d11	same	docs(comet): sync-upstream-v416 逐行列出落地保真缺失行并核对反馈行语义
+156	44fe12cc93a7a216623d665acffad46bb535791a	dc97f269ab6f870d89f74778430a45795726340b	same	docs(comet): sync-upstream-v416 落地保真合计数改为可独立复算的口径（fork 缺失 7 行 = 4 版本行 + lib.rs 3 行）
+157	26aaadf8b415fb73110ddfc03188ce698416b33d	4f032664e7305bc5cc7e2eae658ad456de015b73	same	fix(fork): 托盘运行时就切原生菜单时左键不得同时弹菜单
+158	ee379ad79cb7315bd18cf3f9298c2a5403011c84	215c91b8f662df4f511b9953c19e86de844fc45b	same	test(fork): 加托盘左键契约的源码级回归护栏
+159	1575d6bc058c2f4428b5b78869d7ce9149793ba9	470f1ba7d6cbfd3c1bb86e6fd08abd1a398ba41e	same	docs(comet): sync-upstream-v416 落地保真上游缺失数修正为 14 行并逐行列出 tray.rs 的 4 行
+160	6a0f20414b9f5b911598845986174269939093c4	a606ef7a73bc0663b7a9e00d555263ba07a0d9df	same	docs(comet): sync-upstream-v416 落地保真实测基线标注为当前 HEAD 并说明数字未变
+161	244e19053683ef92cdb092bd74a583bb7fa1791c	037462092ec8028d3e9c6356983458b9a1ec3976	same	chore(native): archive sync-upstream-v416
+162	e35dfdbdbf44d84d9ead026b73d5f71b8b7e4c52	50d2d6868088f9ad8dd2f41e5d5001104087dcf2	same	chore: sync fork with upstream v4.0.17
+163	c027ae3700d044e88cb892c58669f44d47ac80a2	36b060e0b8c8a04ae9a63188e1df9556fcad47cc	same	docs(fork): 托盘左右键行为按面板样式改写
+164	32f36b3657bbedf0f2f48b0c01a785cc66b4ea7f	aa568f7b3c76ab6ed891868287c17bb06635a784	same	docs(comet): sync-upstream-v417 登记重放映射、左键取舍与落地保真实测
+165	26504a886f8f242f5f9a42c074abc4f58616e5b9	7e48eb3b1651493193a06aef53d2f10689c42153	same	chore(native): archive sync-upstream-v417
+166	01d655dfcde08bfe089894ed204909026b40e5a2	6bb9dfbc0544449a35b80bb95854f00a24ad9ef7	same	ci(fork): Backend Checks 与上游对齐改用 cargo nextest
+167	0f82f41b811790df7ebe27bb253114d825e4a3a6	084a0207c027f132f8ef2a33aa45bc6847914e53	same	docs(rebase): 登记 CI 缓存耦合——矩阵换 rust-cache 时 WSL2 job 必须同步改成 restore-only
+168	0e5c03411516ed1736067292a98840247f041868	e27f6d0bd20f54c11b0cdf0beefad5bef1b75741	same	chore: sync fork with upstream v4.0.18
+169	7376b9675e5b259ab6d5da2752ed36f30f7bfa8e	4bc65a7ee5b4ae9b27ecddca046faffb156a4f3a	same	docs(comet): sync-upstream-v418 登记重放映射、AGY 取舍与落地保真实测
+170	c610e79e59e7d5e47da8c7b7e6eaa080592fa4f5	f7d674831d7b0450aca2e1d5ab69795ae5a6c5e5	same	docs(comet): 修正重叠面实测口径（fork 侧取 pre-sync-v418，45 文件）
+171	5e7b04893b15a0907386e21e56cad2f9857af757	2298cf69eb4c83b4b55655c96c852b39dc61e733	same	docs(comet): 修正 brief 重叠面口径为 pre-sync-v418 / fork 457 文件
+172	361021404d7ee8c5c3144d7a9b35f735afa10feb	96e7244e9305ca04132c442cef1f8551a279d200	same	chore(native): archive sync-upstream-v418
+173	0cd579628ebb988b23cdb4dac80e9edc84074b66	57b8a9cdfc4b2efeec68599813fc43694a2e0ee8	same	chore(native): ignore Comet managed runtime state
+174	2b674dbe15862b0a2dfe0bdf4fcffbe5040b1550	d878b103ad28d3f05c858bf07f57398251169d5b	same	feat(fork): sync v4.0.19-1 with schema 23 and Kimi fork semantics
+175	eeb59dc8172afe828f04b49c5a6e3feb1e98530d	cf3e9bfed43e2c4cf3b0725358ee4379ef0b26c5	same	docs(comet): register v4.0.19 sync fidelity, schema 23 and Kimi Q1-Q3
+176	44d5eb9f2410ac8a2c1b6ee378c9db0fab11196f	134695b43d7289deb5af0de2283b5dbcafb7dbd5	same	chore(native): archive sync-upstream-v419
+177	d45d0c6272ed9d22f192409b263aa0cabc46028c	5d201dee395a627644002457efadbf7a6d8a3916	diff	feat(fork): sync v4.0.20-1 with schema 24 and Oh My Pi fork semantics
+178	2239058336f553d04783495b5ea4f6dad768cd9b	e8c13107c2b0d99290b3ad349c0a4b8f2fe9db01	same	docs(comet): register v4.0.20 sync fidelity, schema 24 and omp Q1-Q3
+179	e70a9bf316aeff5ce2c8e27b34afd20afba5b466	fda0594bff3d2013827f004932bef36d67ea9a7c	same	chore(native): archive sync-upstream-v420
+180	a639cb6bc171b9ce298fec3a38c66ff25a67e50c	f6ceeb5378deb50176eaf765e66dbe82843c121a	same	test(fork): 更多菜单断言随 v4.0.21 终端入口迁移
+181	822c02a903c50286bd7cd08e7e67abc9fd2f9b01	85bdad636e2af29e93a584e11b24078210131483	same	docs(comet): register v4.0.21 sync fidelity, claude accounts and §4.8
+182	723e189a5dd274980311e5049f708ee40f002927	826e07bea6a070ca9384ac186611ee884ec3862b	same	chore(native): archive sync-upstream-v421
+183	ac2279ab077c6f820ca1b43a6f39332cb07b4fbc	759d95548861550d8ba755d58e1c15cf8ff2fe4a	same	feat(fork): sync v4.0.22-1 with schema 25 and DSH support
+184	520d181ba00db7fdcdb1f304bbb7b76cc830bb49	5ec20274e102ec2ccef45bcab5e4d2bbccb2e755	same	docs(comet): register v4.0.22 sync fidelity, DSH and §4.9
+185	605af10fdab7e4bc0974769ad7f1639a11400426	7745e6fc9a74398cb31dbeb5dff7403911c2c4b9	same	docs(comet): record D9 stream_check orphan boundary
+186	48d1aa1a7809193665d83348cc6296f02a42a0d4	45474fa838c6d508f6907ed857e4734ecc8f19bd	same	chore(native): archive sync-upstream-v422
+187	320078dd9635c4f00656d2cdbde2ea595f66d903	0f26835f7895ed2ca4605776528bf85f8b623b89	same	feat(fork): sync v4.0.24-1 with native config editors and reasoning effort
+188	7097212da6ffd69c88c4d458cc17242c3e18ee0b	240a0edaf6da26289afcd961ee95d8586b10b85e	same	docs(fork): record v4.0.24 sync overlay and §4.10
+189	2ade9bde6e9c6c953e612b03b1683070157cc0fa	ce02bbf0446af026765d13cd2cbfb19eb07f8ce2	same	docs(fork): correct §4.10 replay and fidelity facts from verification
+190	174c3c3c07f256377dced090959ed3db9a369912	44d62a1601dd8275d4926e2e52008768c75344f2	same	docs(fork): pin exact upstream locale key paths in section 4.10
+191	12e15864f01fbedfa786bacd3242221fbdfd010a	e9ebf5110411db88bc1583287aec2cfd97d339aa	same	chore(native): archive sync-upstream-v424
+192	2820ed067664ff7132006d03257cf984b5d2f6dc	0a4c2f267030e24079421f25079b9ab93f360408	same	chore(fork): rustfmt the fork v24→v25 schema test assertion
+193	e7a1543c1a30530300ea44182e82d013e7c2e833	db191d4b4492fe17d60027b5346b0464dd5bb33d	same	fix(fork): keep Release on macos-14 runner
+194	b093c015d6f3bf4e7d8a4dd458fce0e5ed47faf7	8ec3da6dc7205d828a160561191d322c53dcbb41	same	docs(fork): record macos-15 runner evidence and final fidelity numbers
+195	48b3356a4bea226ed621a8e082315a0fbde62e76	6d457225bc2b54f471e46fcfab08bbb7c04c4fca	same	docs(fork): register v4.0.25 sync overlay and section 4.11
+196	9777eaa484f775159917fe89e453a3b2d8364500	e61a119207c83844fee007f40c1af5485187a387	same	docs(fork): correct section 4.11 direction-B count to the measured 7 lines
+197	1fcec3217257e7d4132a18e88cb530bea35e4185	ac122731c416e553ab4fef58b119b558d3eb5770	same	docs(fork): refresh section 4.11 replay count and ignored-test tally
+198	d576358cac4ae43e8510ef3a10530f4a96665210	8b075f128938f811e530a18075b3d4db01907886	same	docs(fork): state the replay total as 195 replayed plus an enumerated list
+199	a3201b80ac2ff539bcfc88507109d1ed58947f48	030e8d82455b1cfbb85c3937a50276e3bf6f296d	same	docs(fork): close the four registration defects the Verifier found
+200	0c3a4bacda237e65029a7c30f28dce52bb5b497a	fb934b27b9f22d16d7e16f1c3ed95d37c78d1c3a	same	docs(fork): refresh the direction-B tally after completing section 4 rows
+201	2b4bc31e92277edf2c2c4e63157611809ab2fd2a	e62f1e5dcb1e314697a084deac0ea3bc42aaf83c	same	chore(native): archive sync-upstream-v425
+202	95605e60715423eca631f557bffa038d90f4e9d5	571ad7cedaae819302841dc7f26eee0a71de2799	same	feat(fork): sync v4.0.26-1 with plan suffixes and lazy-loaded pages
+203	4958411338fabf9ff621aa66a06d1756280860b8	9b469dd88e77f8ba256a64dfe02a76f30ef20ce6	same	docs(fork): register the v4.0.26 four-ref fidelity tally in section 4.12
+204	8280a0efd6845f351ec3df5b65eb8c6c5db4e1e0	4937bf89a99663a0040b01d0f286e20b99590e5f	same	chore(native): archive sync-upstream-v426
+205	4c63b9e4d57c8fe7cc22b40da07c5851252e3805	f62180b28a57b802d1e8e1c67f208447592a3520	same	feat(fork): sync v4.0.28-1 with FTS5 search, density tokens and Codex session buckets
+206	c0463666777c332ea2e68895c3f96fb8eca62162	627ce0f32e646800a53f4be2128d5b5c34faa1c6	same	chore(fork): add the reproducible four-ref fidelity script for v4.0.28
+207	bfa5d0a9c8ba6627c56fd64cce98a7386ad3bcda	eb77104ac5c458af14b31ca38308b034d7c9adff	same	chore(native): archive sync-upstream-v428
+208	956cb38d8d10a2162edf04d1234ead20bc976bc8	e71709befc577ee93bdcc40706751b0294a9b024	same	ci(release): bump macOS runner to macos-15 after GitHub retired macos-14
+209	e335216a9355720352446050bbed28d8b4e6f3ba	1349a4f84b464fc6d622de87b6d38b0a9e883edf	same	feat(ui): widen connectivity test dialog and merge provider context menu
+210	7ee6674848b0a69a7c8f0626ff085f0539f35c31	7ba8a7a0e6bbe3c95fd9595305288cd03c706748	diff	chore(release): v4.0.28-2
+211	e40057697d9c5cce3cb1bf797982b7fc7d236be7	13d28cbeabd27b237a6556b65915f67f287af29f	same	style: prettier formatting in ProviderCardActions
+212	30a026a7d24120ed3a6306e565d042204ff73cac	732ba6349239716833ef3bd65912f77ddce4b806	same	chore(comet): enable change_walkthrough in project config
+213	359e732e84080500bb40e6df59172c523320a2b0	7c704e7755240604f8184e53e91edd2806ec9502	same	chore(sync): rebase onto upstream v4.0.31, keep all fork changes
+214	b1359e88d8ad6659307893f340a0baf877698f92	31b2cb66c623bc82c3941e9a5a466e723aa59ef1	same	docs(sync): correct tr.json byte-identity note in §4.14
+215	948e34f29e3346e44e44e502012aed15f49776a0	5536681190f4bb7d911b27d862a11b9b0904792c	same	chore(native): archive sync-upstream-v431
+216	6986e0096bda751ff69eee797d9791780569d74d	756b7eb76b6fa69832af7095ffafcda77ac0cd9f	same	chore(sync): rebase onto upstream v4.0.32, keep all fork changes
+217	4d746f0f5d2961fdddfbf1df3fd76f261d1482c1	adc37aaa94fdfea662e0e2003642bbafcca78cc9	same	fix(sync): restore upstream terminal gating and drop stale isInConfig prop in ProviderCard
+218	54eb77b79a00b955ae1289513491b0e266b975fe	6e36d961efc01ff66779e1f8085ec640f57bcd2b	same	chore(native): archive sync-upstream-v432
+219	db4e8bfe3417ba9e653d51f5e9b5eef59c3918a6	a0ad9024051d94891fc43ad602dde68982f6c24f	diff	chore(sync): finalize upstream v4.0.35 overlay
+220	6aeda06989a9c664d1bdbfd6a8e683600e71f7e0	88483eec3bba9b5487b0de1c3cea6c1ca52876be	same	fix(sync): restore empty locale objects and drop dead prompts.confirm keys
+221	affda2c24e588310a3568dfa94df3233882f6770	5ad61b2ce57ff1a403d3cfcb61eaed4b54cf6d93	same	chore(native): archive sync-upstream-v433-v435
+222	391c488ff9b522a12bbd702aaf68f8eafe01d593	b90f19d08ab99f16f86f7c7a3476d55ee6e83555	same	fix(provider): right-click delete no-op and default insert at top
+223	45eebb8f1b7d023f0380ff4a1fa452ce0c3fc7a7	cc933565700a4fd5a754dd48df37a30ac706e746	same	chore(native): archive fix-provider-delete-and-top-insert
+224	1573a2535ccc840926d8eefac35135206cde25d2	bba5c2567c779a00aeba69144e1671ab60b994d8	diff	chore(sync): finalize upstream v4.0.36-v4.0.38 overlay
+225	9d108bdf79447be83175d6a32af4fb4af5fc8229	5db0651471006543200bb0f279e054791dd4d9d6	same	docs(sync): record v4.0.36-v4.0.38 fidelity attribution in §4.17
+226	ef3ce7cd1262424b037070fc59ea0356847b5280	7c5a3af44296640b7cd5dd14e0bd4d8be0a28b50	same	style(sync): drop stray blank lines left by knip cleanup (A11 format:check)
+227	d7e03d5aa9ca654aaff794a111d679f435e09bcb	67d10b9078dd9998ad8a60b14ef6e28653575999	same	chore(native): archive sync-upstream-v436-v438
+228	2dd4bcba52c90610df92f3617cd88d8e2874d9c7	e10535daccef7ede3763e20ae968b73a7385f2cd	diff	chore(sync): finalize upstream v4.0.40 overlay
+229	55afcf69e46214c700158fdc889977d60dea17de	46028ca5a4aeb4282b2962fcf239d9f56c3369ca	same	docs(sync): record v4.0.39-v4.0.40 fidelity evidence
+230	fd5e77642b2c19f07fa3d806775bd29788c93c27	8504c78b0b63bc05da1bf9f91fad584226b3d869	same	fix(sync): close v4.0.40 preset filtering and fidelity gaps
+231	534e7c2ad4e65ac4cbd2e29a03af5ab24fccfac7	4efd41b491234b739c5e60edd00f49a6c338bb4b	same	docs(sync): refresh final fidelity totals after preset fix
+232	3c4c884b2015faf5ae3df3f2b4747e9b922b026e	b1c85eff915df584e1aeb81b79dadc92bd28f0b7	same	chore(native): archive sync-upstream-v440
+233	ed07e6d7d3456ea7bec5e2455a05307939aa9c27	7927cf272885192b4a544d95c04f483394e35585	diff	chore(sync): rebase onto upstream v4.0.43, keep all fork changes
+234	f8faa882dc33c393f7dfd33476fb010996e49b72	d7690db660ab331fa5c25cf90332a09d1d7bc69d	same	chore(native): archive sync-upstream-v441-v443
+235	6cc7248ef56f1eb4f6fc960b50304128f78f5b8a	9ec33c6c3b576a6b515daa1ae78bbc256d95b34a	diff	chore(sync): rebase onto upstream v4.0.45, keep all fork changes
+236	a85613a4a0b3d4bc0a7a8741a8ea4cb595407b68	0c837134bc83d8d6e4d6fcc9f606bcd95e01211b	same	docs(sync): record v4.0.45 fidelity and verification results
+237	507a2fdc5cdf9ea4c1de190a0fe686ce944f095e	a236e93a461fccddd7795d6d70dba89cc5375ac0	same	chore(native): archive sync-upstream-v444-v445
+238	19d3a484ab1f51012c9056031d762a427590266d	4dd29b33dca6602511a0dba40c523211865ad080	same	fix(connectivity): enlarge request detail dialog
+239	695ebad0a8f108076de938922c3513c72271263e	d69416cbaceff2d938260a8a330ba07f3762351a	same	chore(release): v4.0.45-2
+240	4537c761ffb9ac95d696ce2b4fed6d67bf3cd798	38da59ef68d72120c43283903f0319ee6ee95f87	same	chore(release): v4.0.45-3 with Intel macOS runner
+241	7eb875f674f458aabd42ad999e4a71f188b13d8b	529047a88f3a6edc154b124aeea725fb803252a7	diff	chore(sync): finalize upstream v4.0.47 overlay
+242	38d46e82b2a7fae161f27d731e9f2b9f549542b6	381017ecb22b82893ab03a89c33ac32cd18bfb5c	same	chore(native): archive sync-upstream-v446-v447
+243	3b4294cc1906040b8dad9258c3a0f2f22df4a8be	740e60ced442c89dff259841508eb136ecce70ac	diff	chore(sync): finalize upstream v4.0.49 overlay
+244	8d451401327a7f976ce406635aada76114944923	e31374c6b31f5ef0c9499815287ec77a607ded92	same	docs(sync): record v4.0.49 fidelity and verification results
+245	b9a401bda7dbdaaa97862d45722538615a74e192	0dc877adeb1e96a821da5f462632025892c686aa	same	chore(native): archive sync-upstream-v448
+246	0208d8f82c273c65269f2dc9b4f03d7c83f52811	25ac0d1c7799404ef04327add0714be394647fbf	same	chore(sync): finalize upstream v4.0.50 overlay
+247	471c300acd651062608e5d65930d9b348197636d	f4ec1720000ced5477131b1c628a652663ae00c2	same	chore(native): archive sync-upstream-v450
+248	97071505683b9a69bb662eb1266d7900ad292079	45ec4f00a3bca654b29565011aafbd2658f22388	same	feat(fork): sync auto-review model when applying Claude models
+249	c5415c543c78ba02172695b86f997571bc209552	8613a75a8efe48f6393a093ca2417beacff0ae44	same	chore(native): archive claude-auto-review-model-sync
+250	005c2504943f88f692ef7754e69c0d21f22da0bf	7cdcf751fb1ce397d1ec3f53c0e4418865d87b87	same	chore(release): v4.0.50-2
+251	f570ab2c6b71ded36ee7002c6cde4f7c94f24f34	0a35db64322da98d93e18dda1f29bee8bbe1ca44	same	ci(fork): make WSL2 steps non-blocking with continue-on-error
+252	bc53d255fa369689311b484751d6caeb37969aad	38a4e9c440466f14e64f6b7d2cf1e498c34eab6d	same	chore(release): v4.0.51-1
+253	510bccf7dd9a0fb3d28db51b1e6a226a10893261	6ad7ec643414d7b8bb3900038a0de790e5b892ce	same	chore(sync): finalize upstream v4.0.52 overlay
+254	e1fa7ec86c3699f67292a7efcaeb706857e8f18f	3ac37182de101f99e6513c536e9cc65cf494f7d0	same	docs(sync): record v4.0.52 rebase artifacts and fidelity rerun
+255	466c16ad0354cd47f43ef0ebb6ba1524a791a704	d6fc607e4dd8c92935cc8827c38c210b24bc30ed	same	docs(sync): correct the v4.0.52 fork-only locale key count to 400
+256	57fcc163a8820c4d18590f2f50ab7b3789ffb7da	5c26274b976ce17250c310dfd09375dadb839baf	same	chore(native): archive sync-upstream-v452
+257	d643b636f540d0cc80ab8753a7fe0ac00106fdf6	f2f6ce063164955a785a595b0fe2bc919bec519f	same	chore(sync): finalize upstream v4.0.53 overlay
+258	b0c42e71f3b675f03d35e3d6c66b7ca0fff4666b	4c1889150c0b96fe42758df1ac662dd50f569e53	same	docs(sync): record v4.0.53 rebase artifacts and fidelity rerun
+259	0bb0ccb15ebd4532915220e3c9221df0ff80f58f	b530f3dfc6f442a8ea94d623ed0b3d40fa082850	same	chore(native): archive sync-upstream-v453
+260	546fb80a3f0e9f99a3d039224200462e83ea699a	00af488f32099c7abd8ba12a338cbc16ef76aacf	same	fix(model-quick-switch): 按 Grok Build 原生格式读写模型
+261	0383c5422682e1b7383b60a08f11fb2829635856	31cd7027433b88373c0187d8653efc19d2987f78	same	chore(native): archive fix-grokbuild-quick-switch
+262	2ff37abdc4f721ce6081e9951588d6a2a7434d90	54c8a5dbd1034cae95c2e1bdca2e19e29aed9bd6	diff	feat(provider-add): 添加供应商左键直达自定义，右键选完整预设
+263	f05cf025f0e168018188dfc6403d1f9409a0e816	735480eaccab45b4c8f666e91410ead2db713e6d	same	fix(provider-add): 左键直达自定义改为确定性实现
+264	6a42e3d94d1325d97f66c9e827f8a5411473e0ab	62e16048bf7137ba4f9f349656d0d9c1619c79d2	same	chore(native): archive add-provider-left-custom-right-upstream
+265	459c5637c7b435d5f30767846a510f2358f27441	079facde468f8364191d57df5f85f6aab014c6fb	same	chore(release): v4.0.53-2
+266	80518c80bdde8926d91279a14959b5612d26a1ec	67724938f9ec427dbe91e844dd921e59daaa60bf	same	chore(sync): finalize upstream v4.0.54 overlay
+267	899a4a8380140958dcbec2e07e820af860ae9716	a69012c62719b9eca1ad4a4c30e03626bafddec9	same	chore(native): archive sync-upstream-v454
+268	ead79af162b184e5c4a45597121ee29f5e754bd8	14908e9c44edcd208bb47d87ea37ff34e9880e78	diff	chore(sync): finalize upstream v4.0.58 overlay
+269	02612467ae6077587a69bbe81a12bd59ef91235e	41d451b22d8f530ceb7b40d8a26163eb00d78a91	same	chore(native): archive sync-upstream-latest-minor
+270	c49de549d01517d2a44a21808ffdcc1c224937ff	0781dba29c9f1bc22523ce55eda58b9a936051ae	diff	fix(provider-import): restrict cross-app import to six fields
+271	f181b7e8afcb163cc85741bc1de198d913a22888	c7afc11da83e37b712297acb1c7725b119ede274	same	chore(native): archive cross-app-import-minimal-fields
+272	40c789905c91930840c2d1734a06d3c22a6d469e	b04ed30eb5abd03873be045c067eb6057f016d79	same	chore(release): v4.0.58-2
+273	5bb6a9a106319016c24dd0c14b4ce3162c42a681	9b3d2f58e8e9e17505c2ef77b112d6df409aa67d	same	chore(sync): finalize upstream v4.0.59 overlay
+274	8fa7cfad57907c0c6316f9e6cf86f4621408eb43	71e8a2e92cb6cc589acbe64d7f7fc7266efaec5b	same	chore(native): archive sync-upstream-v459
+275	4669bf686dd532f3124f0ec687ccf524aa10a55a	3d41054c8dddb35eb824f172b4f3729b1e182593	same	fix(linux): remove the unused RPM updater module
+276	65997adaf481b11859c7734d3d19afb56b454c0f	e2b6c51a398c5424b15cb2dc075574cf1f824121	diff	chore(sync): finalize upstream v4.0.60 overlay
+277	8644715c024aab7e13fbd084c63dcc2dedb23e5e	cb765a59522c2d594d03834d4dcf9e3d52d43f12	same	chore(native): archive sync-upstream-v460
+278	2d130bd3d08b3d201dc337e487a22e9e76448ac5	da0e71c71802cf2c44e69a37b1014a4569f4b96e	same	ci: use macos-15-intel for backend checks
+279	aa53a6e76a57f98ab4c911451abe82a1da66f799	817a8244b152e57a78fd12c5fa08a8e72b365abe	same	ci: auto-rerun jobs cancelled before runner acquisition
+280	9773e431e446df998f8dded373b36004fbea1de2	6a9f17eafcb75c30aae1cd8803c8fe8852c2312d	same	docs: rewrite README as themed fork diff
+281	19f26a1efd985a6afdb552831b47daf18f1a97e1	ab8f037cf47084bd73cfca681bd7c21ccdab6cae	same	chore(native): archive readme-fork-diff-rewrite

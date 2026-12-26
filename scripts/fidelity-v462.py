@@ -51,6 +51,8 @@ def git(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
 
 WORKTREE_ARTIFACT_PREFIXES = (
     "docs/comet/changes/sync-upstream-v462/",
+    # 验收后 Runtime 把 change 目录归档到这里；归档件是本轮流程产物，不属于与上游的保真面
+    "docs/comet/archive/2026-12-26-sync-upstream-v462/",
     "scripts/fidelity-v462.py",
     "scripts/__pycache__/",
 )
