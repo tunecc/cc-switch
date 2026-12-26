@@ -555,6 +555,40 @@ describe("ClaudeFormFields", () => {
     expect(onQuickSetModels).toHaveBeenCalledWith("opus-model");
   });
 
+  it("Stack 布局下官方类（不显示模型选择器）仍显示高级选项，Copilot 不显示", () => {
+    const { unmount } = renderCopilotForm({
+      isCopilotPreset: false,
+      usesOAuth: false,
+      category: "official",
+      shouldShowModelSelector: false,
+      variant: "stack",
+      onStackModelRowsChange: vi.fn(),
+    });
+
+    expect(
+      screen.getByRole("button", {
+        name: "providerForm.advancedOptionsToggle",
+      }),
+    ).toBeInTheDocument();
+
+    unmount();
+
+    renderCopilotForm({
+      isCopilotPreset: true,
+      usesOAuth: true,
+      category: "official",
+      shouldShowModelSelector: false,
+      variant: "stack",
+      onStackModelRowsChange: vi.fn(),
+    });
+
+    expect(
+      screen.queryByRole("button", {
+        name: "providerForm.advancedOptionsToggle",
+      }),
+    ).toBeNull();
+  });
+
   it("所有模型值都是空白时一键设置禁用", () => {
     renderCopilotForm({
       claudeModel: "   ",
