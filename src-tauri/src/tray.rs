@@ -4197,19 +4197,19 @@ pub fn apply_tray_policy(app: &tauri::AppHandle, dock_visible: bool) {
     }
 }
 
-/// 隐藏主窗口到托盘：平台处理与"关闭到托盘"（CloseRequested 且
-/// minimize_to_tray_on_close）分支一致——Windows 隐藏任务栏项，macOS 隐藏 Dock 图标。
+/// 隐藏主窗口到托盘：与"关闭到托盘"（CloseRequested 且 minimize_to_tray_on_close）
+/// 走同一条路径——macOS 全屏时先经 `macos_tray_window::close_to_tray` 退出全屏 Space，
+/// 退出完成后再在回调里落到 `hide_main_to_tray`；其余情况直接 `hide_main_to_tray`。
 pub fn hide_main_window(app: &tauri::AppHandle) {
     let Some(window) = app.get_webview_window("main") else {
         return;
     };
-    let _ = window.hide();
-    #[cfg(target_os = "windows")]
-    {
-        let _ = window.set_skip_taskbar(true);
-    }
+    let window = window.as_ref().window();
     #[cfg(target_os = "macos")]
-    apply_tray_policy(app, false);
+    if crate::macos_tray_window::close_to_tray(&window) {
+        return;
+    }
+    hide_main_to_tray(&window);
 }
 
 /// 托盘图标左键单击：主窗口可见且未最小化时隐藏到托盘，否则还原显示并聚焦。

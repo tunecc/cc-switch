@@ -83,6 +83,58 @@ fn tray_left_click_never_opens_the_menu() {
     );
 }
 
+fn source_function_body<'a>(source: &'a str, signature: &str) -> &'a str {
+    source
+        .split_once(signature)
+        .unwrap_or_else(|| panic!("找不到函数: {signature}"))
+        .1
+        .split_once("\n}\n")
+        .expect("函数没有闭合")
+        .0
+}
+
+#[test]
+fn tray_left_click_hide_reuses_close_to_tray_path() {
+    let tray_src = include_str!("../tray.rs");
+    let hide_body = source_function_body(tray_src, "pub fn hide_main_window");
+    assert!(
+        hide_body.contains("#[cfg(target_os = \"macos\")]")
+            && hide_body.contains("close_to_tray(&window)"),
+        "macOS 上左键隐藏必须先尝试退出全屏 Space 的 close_to_tray"
+    );
+    assert!(
+        hide_body.contains("hide_main_to_tray(&window)"),
+        "左键隐藏必须委托上游 hide_main_to_tray（落盘窗口状态、发送可见性事件与平台处理）"
+    );
+    assert!(
+        !hide_body.contains("window.hide()")
+            && !hide_body.contains("set_skip_taskbar")
+            && !hide_body.contains("apply_tray_policy"),
+        "不得再保留只做 window.hide() 的过期副本"
+    );
+
+    let hide_to_tray = source_function_body(tray_src, "pub(crate) fn hide_main_to_tray");
+    for needle in [
+        "save_window_state_before_exit",
+        "window.hide()",
+        "main-window-visibility-changed",
+        "set_skip_taskbar(true)",
+        "apply_tray_policy",
+    ] {
+        assert!(
+            hide_to_tray.contains(needle),
+            "上游 hide_main_to_tray 必须保留 {needle}"
+        );
+    }
+
+    let toggle_body = source_function_body(tray_src, "pub fn toggle_main_window");
+    assert!(
+        toggle_body.contains("hide_main_window(app)")
+            && toggle_body.contains("show_main_window(app)"),
+        "toggle_main_window 必须按可见性切换隐藏与显示路径"
+    );
+}
+
 #[test]
 fn an_unreadable_provider_is_left_out_of_the_tray_instead_of_breaking_it() {
     use std::sync::Arc;
