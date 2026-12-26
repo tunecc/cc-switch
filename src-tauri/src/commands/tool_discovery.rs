@@ -1958,6 +1958,9 @@ fn vite_global_manifest_with_package_at(
 }
 
 #[cfg(test)]
+// Fork: upstream only calls this from `#[cfg(unix)]` tests (v4.0.61+), so on
+// Windows `clippy --all-targets -- -D warnings` rejects it as dead code.
+#[cfg_attr(target_os = "windows", allow(dead_code))]
 fn vite_global_manifest_at(
     tool: &str,
     launcher: &Path,
