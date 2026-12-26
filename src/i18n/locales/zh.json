@@ -394,9 +394,9 @@
   },
   "notifications": {
     "providerAdded": "供应商已添加",
-    "officialProviderExists": "该官方供应商已存在，无需重复添加",
     "providerSaved": "供应商配置已保存",
     "providerDeleted": "供应商删除成功",
+    "officialProviderExists": "该官方供应商已存在，无需重复添加",
     "switchSuccess": "切换成功！",
     "codexRestartRequired": "切换成功，请重启客户端以生效",
     "geminiRestartRequired": "切换成功，请重启 Gemini CLI 以生效",
@@ -453,8 +453,8 @@
       "migrationFinished": "已迁入 {{count}} 个旧会话，重启 Codex 后即可继续",
       "migrationFailed": "迁入旧会话失败：{{error}}。下次启动 CC Switch 会自动重试"
     },
-    "agyRestartRequired": "切换成功。新开的 agy 立即生效，Antigravity 桌面版重启后生效",
-    "proxyReasonClaudeDesktop": "使用 Claude Desktop 本地路由模式"
+    "proxyReasonClaudeDesktop": "使用 Claude Desktop 本地路由模式",
+    "agyRestartRequired": "切换成功。新开的 agy 立即生效，Antigravity 桌面版重启后生效"
   },
   "confirm": {
     "deleteProvider": "删除供应商",
@@ -966,6 +966,14 @@
     "confirmDesktopRestart": "重启桌面应用前确认",
     "useAppWindowControls": "启用应用级窗口按钮",
     "useAppWindowControlsDescription": "开启后使用应用自建的最小化、最大化/还原、关闭按钮；关闭后沿用系统窗口模式。",
+    "copilotVscode": {
+      "enable": "应用到 VS Code Copilot 插件",
+      "description": "开启后自动将 CLI 中已添加的模型和密钥应用到检测到的全部 VS Code 配置，后续供应商改动自动同步。",
+      "pending": "VS Code 联动待同步",
+      "pendingDescription": "VS Code 可能仍使用上次配置，可重试同步最新改动。",
+      "noTargets": "未找到 VS Code 配置，请先启动一次 VS Code 后重试。",
+      "failed": "同步到 VS Code Copilot 失败"
+    },
     "enableClaudePluginIntegration": "应用到 Claude Code 插件",
     "enableClaudePluginIntegrationDescription": "开启后 VS Code Claude Code 插件的供应商将随本软件切换",
     "skipClaudeOnboarding": "跳过 Claude Code 初次安装确认",
@@ -1286,14 +1294,6 @@
         "invalidResponse": "服务返回无效数据",
         "unavailable": "服务无法提供数据"
       }
-    },
-    "copilotVscode": {
-      "enable": "应用到 VS Code Copilot 插件",
-      "description": "开启后自动将 CLI 中已添加的模型和密钥应用到检测到的全部 VS Code 配置，后续供应商改动自动同步。",
-      "pending": "VS Code 联动待同步",
-      "pendingDescription": "VS Code 可能仍使用上次配置，可重试同步最新改动。",
-      "noTargets": "未找到 VS Code 配置，请先启动一次 VS Code 后重试。",
-      "failed": "同步到 VS Code Copilot 失败"
     }
   },
   "apps": {
@@ -1625,6 +1625,7 @@
     "selectSessionLabel": "选择 {{title}}",
     "agyDeleteHint": "请在 Antigravity 中删除会话，以同步清理运行状态",
     "mcodeDeleteHint": "请在 MiniMax Code 中删除",
+    "codebuddyDeleteHint": "请在 CodeBuddy 中管理此会话：后台任务、团队成员和文件历史都引用它的记录",
     "zcodeDeleteHint": "请在 ZCode 中删除此会话，以保持会话历史和用量记录一致",
     "openclawDeleteHint": "请在 OpenClaw 中删除此会话，以保持它的数据库和归档一致",
     "groupMeta": "{{count}} 个会话 · {{time}}",
@@ -1895,8 +1896,7 @@
     "copyCommand": "复制命令",
     "copyMessage": "复制消息",
     "conversationHistory": "对话记录",
-    "copilotDeleteHint": "请在 GitHub Copilot CLI 中删除此会话，以保持会话存储一致",
-    "codebuddyDeleteHint": "请在 CodeBuddy 中管理此会话：后台任务、团队成员和文件历史都引用它的记录"
+    "copilotDeleteHint": "请在 GitHub Copilot CLI 中删除此会话，以保持会话存储一致"
   },
   "console": {
     "providerSwitchReceived": "收到供应商切换事件:",
@@ -2180,6 +2180,7 @@
     "deploymentGitHubCom": "GitHub.com",
     "deploymentEnterprise": "GitHub Enterprise Server",
     "enterpriseDomainPlaceholder": "例如：company.ghe.com",
+    "autoModelName": "GitHub Copilot 自动选择",
     "form": {
       "officialTitle": "使用 Copilot CLI 自己的 GitHub 登录",
       "officialHint": "「打开终端」以这张卡的模型启动 copilot；绑定授权中心的账号后改用该账号启动。",
@@ -2207,8 +2208,7 @@
     },
     "defaultCannotRemove": "Copilot 的默认模型属于这一家，不能移除或删除。先在 copilot 里用 /model 换成别家的模型。",
     "terminalNeedsAdd": "先把这一家添加到 Copilot，终端才能选到它的模型。",
-    "logoutAll": "注销所有账号",
-    "autoModelName": "GitHub Copilot 自动选择"
+    "logoutAll": "注销所有账号"
   },
   "codexOauth": {
     "loginRequired": "请先登录 ChatGPT 账号",
@@ -2544,7 +2544,6 @@
       "volcengine": "火山引擎",
       "tencent": "腾讯云"
     },
-    "version": {},
     "switchVersionTitle": "切换到 {{version}}？",
     "switchVersionMessage": "表单会按新版本重新填写，已填的 API Key 和其他修改会清空。",
     "switchVersionConfirm": "切换",
@@ -3178,7 +3177,6 @@
     "disableFailed": "禁用失败",
     "importSuccess": "导入成功",
     "importFailed": "导入失败",
-    "confirm": {},
     "appSelect": "选择应用",
     "helpTitle": "提示词怎么生效",
     "helpText": "每个应用同时只启用一条，它就是目标文件的内容。在别处改了文件，下次打开本页时会收进启用中的那条；文件里有本页没有的内容，启用前先存成「原始提示词」。",
@@ -5560,6 +5558,12 @@
     },
     "deleteSessionHint": "请在 DeepSeek Harness 中删除此会话，以保持原生历史记录一致。"
   },
+  "connectivityCheck": {
+    "batchHint": "对当前应用全部供应商执行单模型探测",
+    "batchTest": "批量检测",
+    "stopBatchHint": "停止批量检测",
+    "stopping": "停止中"
+  },
   "autoUpdate": {
     "toggle": "自动下载更新",
     "toggleHelp": "在后台下载新版本，下载完成后询问是否安装，不会未经确认就安装。",
@@ -5573,17 +5577,58 @@
     "downloadingInline": "正在后台下载新版本…",
     "downloadedInline": "已下载完毕"
   },
-  "connectivityCheck": {
-    "batchHint": "对当前应用全部供应商执行单模型探测",
-    "batchTest": "批量检测",
-    "stopBatchHint": "停止批量检测",
-    "stopping": "停止中"
-  },
   "unreadableEntry": {
     "title": "「{{name}}」的数据无法读取",
     "hint": "可能由更新版本的 CC Switch 写入。数据已原样保留，不能编辑或启用；升级后即可恢复，也可以删除。",
     "confirmTitle": "删除无法读取的条目",
     "confirmMessage": "删除「{{name}}」？只删除 CC Switch 里的这条记录，不改动各应用自己的配置文件。"
+  },
+  "connectivityTest": {
+    "title": "连通性测试",
+    "selectAll": "全选",
+    "prompt": "测试提示词",
+    "defaultTestModel": "默认测试模型",
+    "defaultTestModelNone": "不指定",
+    "stream": "流式请求",
+    "advancedParams": "高级参数",
+    "temperature": "温度 (temperature)",
+    "maxTokens": "最大 Token (maxTokens)",
+    "timeoutSecs": "超时时间（秒）",
+    "customHeaders": "自定义请求头 (JSON)",
+    "customBody": "自定义请求体 (JSON)",
+    "start": "开始测试",
+    "saveParams": "保存参数",
+    "results": "测试结果",
+    "running": "测试中",
+    "success": "成功",
+    "failed": "失败",
+    "waiting": "待测试",
+    "statSelected": "已勾选",
+    "statRunning": "运行中",
+    "statSuccess": "成功",
+    "statFailed": "失败",
+    "statPending": "待测试",
+    "model": "模型",
+    "status": "状态",
+    "firstByteMs": "首字节 (ms)",
+    "totalMs": "总耗时 (ms)",
+    "errorInfo": "错误信息",
+    "requestDetails": "请求详情",
+    "selectModelFirst": "请先选择要测试的模型",
+    "noTestableModels": "无模型可测试",
+    "searchAdd": "搜索添加",
+    "addToTest": "添加到测试",
+    "alreadyInList": "已在列表",
+    "selectedCount": "已选 {{count}}",
+    "invalidJson": "{{field}} 不是有效的 JSON",
+    "disclaimer": "提示：测试会向上游发送真实请求并可能产生费用与用量消耗，结果仅供参考。",
+    "paramsSaved": "测试参数已保存",
+    "paramsSaveFailed": "测试参数保存失败",
+    "requestUrl": "请求 URL",
+    "requestHeaders": "请求头",
+    "requestBody": "请求体",
+    "responseHeaders": "响应头",
+    "responseBody": "响应体"
   },
   "zcode": {
     "addModel": "添加模型",
@@ -5658,52 +5703,5 @@
       "removeHint": "Qoder 同时只能登录一个账号，添加另一张官方卡即可切换",
       "statusLoading": "正在读取账号…"
     }
-  },
-  "connectivityTest": {
-    "title": "连通性测试",
-    "selectAll": "全选",
-    "prompt": "测试提示词",
-    "defaultTestModel": "默认测试模型",
-    "defaultTestModelNone": "不指定",
-    "stream": "流式请求",
-    "advancedParams": "高级参数",
-    "temperature": "温度 (temperature)",
-    "maxTokens": "最大 Token (maxTokens)",
-    "timeoutSecs": "超时时间（秒）",
-    "customHeaders": "自定义请求头 (JSON)",
-    "customBody": "自定义请求体 (JSON)",
-    "start": "开始测试",
-    "saveParams": "保存参数",
-    "results": "测试结果",
-    "running": "测试中",
-    "success": "成功",
-    "failed": "失败",
-    "waiting": "待测试",
-    "statSelected": "已勾选",
-    "statRunning": "运行中",
-    "statSuccess": "成功",
-    "statFailed": "失败",
-    "statPending": "待测试",
-    "model": "模型",
-    "status": "状态",
-    "firstByteMs": "首字节 (ms)",
-    "totalMs": "总耗时 (ms)",
-    "errorInfo": "错误信息",
-    "requestDetails": "请求详情",
-    "selectModelFirst": "请先选择要测试的模型",
-    "noTestableModels": "无模型可测试",
-    "searchAdd": "搜索添加",
-    "addToTest": "添加到测试",
-    "alreadyInList": "已在列表",
-    "selectedCount": "已选 {{count}}",
-    "invalidJson": "{{field}} 不是有效的 JSON",
-    "disclaimer": "提示：测试会向上游发送真实请求并可能产生费用与用量消耗，结果仅供参考。",
-    "paramsSaved": "测试参数已保存",
-    "paramsSaveFailed": "测试参数保存失败",
-    "requestUrl": "请求 URL",
-    "requestHeaders": "请求头",
-    "requestBody": "请求体",
-    "responseHeaders": "响应头",
-    "responseBody": "响应体"
   }
 }

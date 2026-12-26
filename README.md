@@ -108,7 +108,7 @@
 - 只发布 Windows x64 与 macOS arm64 两个平台，均未签名（macOS 首次打开需右键绕过 Gatekeeper）。
 - 不生成 `latest.json`、`.sig` 等更新器产物（`createUpdaterArtifacts: false`），不发布 Linux 包。
 - macOS 包由 `macos-15-intel` runner 交叉编译 `aarch64-apple-darwin`，避开 arm64 hosted runner 的容量问题。
-- 版本号采用 `4.0.60-1` 形式，与上游版本区分；详见文末「版本号」。
+- 版本号采用 `4.0.62-1` 形式，与上游版本区分；详见文末「版本号」。
 
 **CI 边界**
 
@@ -126,7 +126,7 @@
 
 ## 版本号
 
-采用 `4.0.60-1` 形式（合法 semver，且 Windows MSI 的第 4 位版本号为 1），与上游版本号明确区分。
+采用 `4.0.62-1` 形式（合法 semver，且 Windows MSI 的第 4 位版本号为 1），与上游版本号明确区分。
 
 ## 与上游同步
 

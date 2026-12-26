@@ -5,6 +5,13 @@ All notable changes to CC Switch will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.62-1] - 2026-12-26
+
+### Changed
+
+- **Upstream Sync**: Rebased the fork onto upstream `v4.0.62`, including Claude Code model bindings per tier in aggregation mode, Codex custom tools surviving Chat, Anthropic and Gemini conversion, the reasoning effort column and DeepSeek Harness / Antigravity reasoning effort, Codex Ultrafast requests, Codex history migration inside the existing rollout files, the model-switch compaction reroute, OpenCode Desktop detection, Skills with missing files, Kimi quota in the tray panel, the macOS tray panel over full-screen apps, OpenCode preset endpoints, speed estimates without the first-token wait, the smaller binaries, and the unused Rust code and locale strings removed upstream. All 75 commits released in `v4.0.61` and `v4.0.62` landed; the 7 unpublished commits after the tag are not included. `v4.0.61-1` was not released separately.
+- **Fork preservation**: Kept fork-specific model badges and quick switching, Claude auto-review model sync, per-model connectivity tests, six-field cross-app import, dual website links, provider menus and ordering, add-provider mouse-button behavior, sidebar visibility, tray left-click behavior, and the updater/`stream_check` removals. Upstream's `Win32_Security` and extended `objc2-app-kit` features, which the replayed older sync commits had overwritten, are restored; `codegen-units = 1` stays. No user-visible feature required choosing only one side.
+
 ## [4.0.62] - 2026-12-25
 
 Codex session history is migrated inside the existing rollout files, so sessions open in Codex keep saving new turns. In aggregation mode, a failed model-switch compaction is rerouted to the newly selected model. Saving the Codex card in use keeps the model and reasoning effort picked in Codex, and official cards keep an explicit WebSocket preference. Speed estimates for Claude Code and Codex exclude the first-token wait, Codex Ultrafast requests are labelled and priced, and reasoning effort is recorded for DeepSeek Harness and Antigravity. Gemini streams that fail after HTTP 200 are logged as failures. OpenCode presets move to the new endpoints, Claude Opus 5.6 and Sonnet 5.6 are published under their own IDs in routing mode, and installs behind NVM for Windows 2.x get update checks again.
@@ -100,6 +107,7 @@ Aggregation mode binds a model to each Claude Code tier, and unbound tiers follo
 
 - No schema migration.
 - Send one message in aggregation mode before switching older aggregated GPT sessions back to direct mode.
+
 ## [4.0.60-1] - 2026-12-22
 
 ### Changed

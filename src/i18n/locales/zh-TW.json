@@ -381,9 +381,9 @@
   },
   "notifications": {
     "providerAdded": "供應商已新增",
-    "officialProviderExists": "該官方供應商已存在，無需重複新增",
     "providerSaved": "供應商設定已儲存",
     "providerDeleted": "供應商刪除成功",
+    "officialProviderExists": "該官方供應商已存在，無需重複新增",
     "switchSuccess": "切換成功！",
     "codexRestartRequired": "切換成功，請重新啟動客戶端以套用",
     "geminiRestartRequired": "切換成功，請重新啟動 Gemini CLI 以套用",
@@ -440,8 +440,8 @@
       "migrationFinished": "已遷入 {{count}} 個舊會話，重新啟動 Codex 後即可繼續",
       "migrationFailed": "遷入舊會話失敗：{{error}}。下次啟動 CC Switch 會自動重試"
     },
-    "agyRestartRequired": "切換成功。新開的 agy 立即生效，Antigravity 桌面版重新啟動後生效",
-    "proxyReasonClaudeDesktop": "使用 Claude Desktop 本機路由模式"
+    "proxyReasonClaudeDesktop": "使用 Claude Desktop 本機路由模式",
+    "agyRestartRequired": "切換成功。新開的 agy 立即生效，Antigravity 桌面版重新啟動後生效"
   },
   "confirm": {
     "deleteProvider": "刪除供應商",
@@ -953,6 +953,14 @@
     "confirmDesktopRestart": "重啟桌面應用前確認",
     "useAppWindowControls": "啟用應用程式等級視窗按鈕",
     "useAppWindowControlsDescription": "開啟後使用應用程式自建的最小化、最大化/還原、關閉按鈕；關閉後沿用系統視窗模式。",
+    "copilotVscode": {
+      "enable": "套用至 VS Code Copilot 外掛程式",
+      "description": "開啟後自動將 CLI 中已加入的模型和金鑰套用至偵測到的全部 VS Code 設定，後續供應商變更自動同步。",
+      "pending": "VS Code 連動待同步",
+      "pendingDescription": "VS Code 可能仍使用上次設定，可重試同步最新變更。",
+      "noTargets": "找不到 VS Code 設定，請先啟動一次 VS Code 後重試。",
+      "failed": "同步至 VS Code Copilot 失敗"
+    },
     "enableClaudePluginIntegration": "套用至 Claude Code 外掛程式",
     "enableClaudePluginIntegrationDescription": "開啟後 VS Code Claude Code 外掛程式的供應商將隨本軟體切換",
     "skipClaudeOnboarding": "跳過 Claude Code 初次安裝確認",
@@ -1273,14 +1281,6 @@
         "invalidResponse": "服務回傳無效資料",
         "unavailable": "服務無法提供資料"
       }
-    },
-    "copilotVscode": {
-      "enable": "套用至 VS Code Copilot 外掛程式",
-      "description": "開啟後自動將 CLI 中已加入的模型和金鑰套用至偵測到的全部 VS Code 設定，後續供應商變更自動同步。",
-      "pending": "VS Code 連動待同步",
-      "pendingDescription": "VS Code 可能仍使用上次設定，可重試同步最新變更。",
-      "noTargets": "找不到 VS Code 設定，請先啟動一次 VS Code 後重試。",
-      "failed": "同步至 VS Code Copilot 失敗"
     }
   },
   "apps": {
@@ -1611,6 +1611,7 @@
     "deleteEllipsis": "刪除",
     "selectSessionLabel": "選擇 {{title}}",
     "mcodeDeleteHint": "請在 MiniMax Code 中刪除",
+    "codebuddyDeleteHint": "請在 CodeBuddy 中管理此會話：背景任務、團隊成員和檔案歷史都引用它的記錄",
     "zcodeDeleteHint": "請在 ZCode 中刪除此會話，以保持會話歷史和用量記錄一致",
     "openclawDeleteHint": "請在 OpenClaw 中刪除此會話，以保持它的資料庫和封存一致",
     "agyDeleteHint": "請在 Antigravity 中刪除工作階段，以同步清理執行狀態",
@@ -1882,8 +1883,7 @@
     "copyCommand": "複製命令",
     "copyMessage": "複製訊息",
     "conversationHistory": "對話紀錄",
-    "copilotDeleteHint": "請在 GitHub Copilot CLI 中刪除此工作階段，以保持工作階段儲存一致",
-    "codebuddyDeleteHint": "請在 CodeBuddy 中管理此會話：背景任務、團隊成員和檔案歷史都引用它的記錄"
+    "copilotDeleteHint": "請在 GitHub Copilot CLI 中刪除此工作階段，以保持工作階段儲存一致"
   },
   "console": {
     "providerSwitchReceived": "收到供應商切換事件：",
@@ -2166,6 +2166,7 @@
     "deploymentGitHubCom": "GitHub.com",
     "deploymentEnterprise": "GitHub Enterprise Server",
     "enterpriseDomainPlaceholder": "例如：company.ghe.com",
+    "autoModelName": "GitHub Copilot 自動選擇",
     "form": {
       "officialTitle": "使用 Copilot CLI 自己的 GitHub 登入",
       "officialHint": "「開啟終端機」以這張卡的模型啟動 copilot；綁定授權中心的帳號後改用該帳號啟動。",
@@ -2193,8 +2194,7 @@
     },
     "defaultCannotRemove": "Copilot 的預設模型屬於這一家，不能移除或刪除。請先在 copilot 裡用 /model 換成別家的模型。",
     "terminalNeedsAdd": "請先把這一家新增到 Copilot，終端機才能選到它的模型。",
-    "logoutAll": "登出所有帳號",
-    "autoModelName": "GitHub Copilot 自動選擇"
+    "logoutAll": "登出所有帳號"
   },
   "codexOauth": {
     "loginRequired": "請先登入 ChatGPT 帳號",
@@ -2530,7 +2530,6 @@
       "volcengine": "火山引擎",
       "tencent": "騰訊雲"
     },
-    "version": {},
     "switchVersionTitle": "切換到 {{version}}？",
     "switchVersionMessage": "表單會按新版本重新填寫，已填的 API Key 和其他修改會清空。",
     "switchVersionConfirm": "切換",
@@ -3164,7 +3163,6 @@
     "disableFailed": "停用失敗",
     "importSuccess": "匯入成功",
     "importFailed": "匯入失敗",
-    "confirm": {},
     "appSelect": "選擇應用",
     "helpTitle": "提示詞怎麼生效",
     "helpText": "每個應用同時只啟用一條，它就是目標檔案的內容。在別處改了檔案，下次開啟本頁時會收進啟用中的那條；檔案裡有本頁沒有的內容，啟用前先存成「原始提示詞」。",
@@ -5571,6 +5569,65 @@
     "confirmTitle": "刪除無法讀取的項目",
     "confirmMessage": "刪除「{{name}}」？只刪除 CC Switch 中的這筆記錄，不變更各應用自己的設定檔。"
   },
+  "connectivityTest": {
+    "title": "連通性測試",
+    "selectAll": "全選",
+    "prompt": "測試提示詞",
+    "defaultTestModel": "預設測試模型",
+    "defaultTestModelNone": "不指定",
+    "stream": "串流請求",
+    "advancedParams": "進階參數",
+    "temperature": "溫度 (temperature)",
+    "maxTokens": "最大 Token (maxTokens)",
+    "timeoutSecs": "逾時時間（秒）",
+    "customHeaders": "自訂請求頭 (JSON)",
+    "customBody": "自訂請求體 (JSON)",
+    "start": "開始測試",
+    "saveParams": "儲存參數",
+    "results": "測試結果",
+    "running": "測試中",
+    "success": "成功",
+    "failed": "失敗",
+    "waiting": "待測試",
+    "statSelected": "已勾選",
+    "statRunning": "執行中",
+    "statSuccess": "成功",
+    "statFailed": "失敗",
+    "statPending": "待測試",
+    "model": "模型",
+    "status": "狀態",
+    "firstByteMs": "首位元組 (ms)",
+    "totalMs": "總耗時 (ms)",
+    "errorInfo": "錯誤訊息",
+    "requestDetails": "請求詳情",
+    "selectModelFirst": "請先選擇要測試的模型",
+    "noTestableModels": "無模型可測試",
+    "searchAdd": "搜尋添加",
+    "addToTest": "加入測試",
+    "alreadyInList": "已在列表",
+    "selectedCount": "已選 {{count}}",
+    "invalidJson": "{{field}} 不是有效的 JSON",
+    "disclaimer": "提示：測試會向上游發送真實請求並可能產生費用與用量消耗，結果僅供參考。",
+    "paramsSaved": "測試參數已儲存",
+    "paramsSaveFailed": "測試參數儲存失敗",
+    "requestUrl": "請求 URL",
+    "requestHeaders": "請求頭",
+    "requestBody": "請求體",
+    "responseHeaders": "回應頭",
+    "responseBody": "回應體"
+  },
+  "devpanel": {
+    "title": "Fork Dev Panel",
+    "description": "Centralized preview of fork modifications",
+    "badge": "Fork Dev Panel",
+    "version": "Fork Version",
+    "buildMode": "Build Mode",
+    "forkBuild": "Fork Build",
+    "upstreamSync": "Upstream Sync",
+    "upstreamSyncPending": "Not implemented",
+    "upcomingFeatures": "Upcoming Modifications",
+    "upcomingFeaturesHint": "Preset trimming, form layout, model search, home model switching, sidebar panel visibility will be integrated here"
+  },
   "zcode": {
     "addModel": "新增模型",
     "baseUrl": "基礎 URL",
@@ -5644,64 +5701,5 @@
       "removeHint": "Qoder 同時只能登入一個帳號，新增另一張官方卡即可切換",
       "statusLoading": "正在讀取帳號…"
     }
-  },
-  "connectivityTest": {
-    "title": "連通性測試",
-    "selectAll": "全選",
-    "prompt": "測試提示詞",
-    "defaultTestModel": "預設測試模型",
-    "defaultTestModelNone": "不指定",
-    "stream": "串流請求",
-    "advancedParams": "進階參數",
-    "temperature": "溫度 (temperature)",
-    "maxTokens": "最大 Token (maxTokens)",
-    "timeoutSecs": "逾時時間（秒）",
-    "customHeaders": "自訂請求頭 (JSON)",
-    "customBody": "自訂請求體 (JSON)",
-    "start": "開始測試",
-    "saveParams": "儲存參數",
-    "results": "測試結果",
-    "running": "測試中",
-    "success": "成功",
-    "failed": "失敗",
-    "waiting": "待測試",
-    "statSelected": "已勾選",
-    "statRunning": "執行中",
-    "statSuccess": "成功",
-    "statFailed": "失敗",
-    "statPending": "待測試",
-    "model": "模型",
-    "status": "狀態",
-    "firstByteMs": "首位元組 (ms)",
-    "totalMs": "總耗時 (ms)",
-    "errorInfo": "錯誤訊息",
-    "requestDetails": "請求詳情",
-    "selectModelFirst": "請先選擇要測試的模型",
-    "noTestableModels": "無模型可測試",
-    "searchAdd": "搜尋添加",
-    "addToTest": "加入測試",
-    "alreadyInList": "已在列表",
-    "selectedCount": "已選 {{count}}",
-    "invalidJson": "{{field}} 不是有效的 JSON",
-    "disclaimer": "提示：測試會向上游發送真實請求並可能產生費用與用量消耗，結果僅供參考。",
-    "paramsSaved": "測試參數已儲存",
-    "paramsSaveFailed": "測試參數儲存失敗",
-    "requestUrl": "請求 URL",
-    "requestHeaders": "請求頭",
-    "requestBody": "請求體",
-    "responseHeaders": "回應頭",
-    "responseBody": "回應體"
-  },
-  "devpanel": {
-    "title": "Fork Dev Panel",
-    "description": "Centralized preview of fork modifications",
-    "badge": "Fork Dev Panel",
-    "version": "Fork Version",
-    "buildMode": "Build Mode",
-    "forkBuild": "Fork Build",
-    "upstreamSync": "Upstream Sync",
-    "upstreamSyncPending": "Not implemented",
-    "upcomingFeatures": "Upcoming Modifications",
-    "upcomingFeaturesHint": "Preset trimming, form layout, model search, home model switching, sidebar panel visibility will be integrated here"
   }
 }

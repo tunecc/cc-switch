@@ -394,9 +394,9 @@
   },
   "notifications": {
     "providerAdded": "Provider added",
-    "officialProviderExists": "This official provider already exists — no need to add it again",
     "providerSaved": "Provider configuration saved",
     "providerDeleted": "Provider deleted successfully",
+    "officialProviderExists": "This official provider already exists — no need to add it again",
     "switchSuccess": "Switch successful!",
     "codexRestartRequired": "Switched successfully. Restart the client to apply changes.",
     "geminiRestartRequired": "Switched successfully. Restart Gemini CLI to apply changes.",
@@ -453,8 +453,8 @@
       "migrationFinished": "Migrated {{count}} old sessions. Restart Codex to continue them.",
       "migrationFailed": "Failed to migrate old sessions: {{error}}. CC Switch will retry on next launch."
     },
-    "agyRestartRequired": "Switched. New agy sessions use it right away; restart the Antigravity desktop app for it to take effect there",
-    "proxyReasonClaudeDesktop": "Using Claude Desktop local routing mode"
+    "proxyReasonClaudeDesktop": "Using Claude Desktop local routing mode",
+    "agyRestartRequired": "Switched. New agy sessions use it right away; restart the Antigravity desktop app for it to take effect there"
   },
   "confirm": {
     "deleteProvider": "Delete Provider",
@@ -966,6 +966,14 @@
     "confirmDesktopRestart": "Confirm before restarting desktop apps",
     "useAppWindowControls": "Enable app-level window controls",
     "useAppWindowControlsDescription": "Use built-in minimize, maximize/restore, and close buttons in the app header.",
+    "copilotVscode": {
+      "enable": "Apply to VS Code Copilot extension",
+      "description": "Automatically apply the CLI's added models and API keys to all detected VS Code profiles. Provider changes sync automatically.",
+      "pending": "VS Code model sync pending",
+      "pendingDescription": "VS Code may still use the previous configuration. Retry to sync the latest changes.",
+      "noTargets": "No VS Code configuration found. Start VS Code once, then try again.",
+      "failed": "Failed to sync VS Code Copilot"
+    },
     "enableClaudePluginIntegration": "Apply to Claude Code extension",
     "enableClaudePluginIntegrationDescription": "When enabled, the VS Code Claude Code extension provider will switch with this app",
     "skipClaudeOnboarding": "Skip Claude Code first-run confirmation",
@@ -1286,14 +1294,6 @@
         "invalidResponse": "Service returned invalid data",
         "unavailable": "Service could not provide data"
       }
-    },
-    "copilotVscode": {
-      "enable": "Apply to VS Code Copilot extension",
-      "description": "Automatically apply the CLI's added models and API keys to all detected VS Code profiles. Provider changes sync automatically.",
-      "pending": "VS Code model sync pending",
-      "pendingDescription": "VS Code may still use the previous configuration. Retry to sync the latest changes.",
-      "noTargets": "No VS Code configuration found. Start VS Code once, then try again.",
-      "failed": "Failed to sync VS Code Copilot"
     }
   },
   "apps": {
@@ -1625,6 +1625,7 @@
     "selectSessionLabel": "Select {{title}}",
     "agyDeleteHint": "Delete this session in Antigravity to also remove its runtime state",
     "mcodeDeleteHint": "Delete it in MiniMax Code",
+    "codebuddyDeleteHint": "Manage this session in CodeBuddy: background jobs, teammates and file history refer to its transcript",
     "zcodeDeleteHint": "Delete this session in ZCode so its history and usage records stay consistent",
     "openclawDeleteHint": "Delete this session in OpenClaw so its database and archives stay consistent",
     "groupMeta": "{{count}} sessions · {{time}}",
@@ -1895,8 +1896,7 @@
     "copyCommand": "Copy Command",
     "copyMessage": "Copy Message",
     "conversationHistory": "Conversation History",
-    "copilotDeleteHint": "Delete this session in GitHub Copilot CLI so its session store stays consistent",
-    "codebuddyDeleteHint": "Manage this session in CodeBuddy: background jobs, teammates and file history refer to its transcript"
+    "copilotDeleteHint": "Delete this session in GitHub Copilot CLI so its session store stays consistent"
   },
   "console": {
     "providerSwitchReceived": "Received provider switch event:",
@@ -2180,6 +2180,7 @@
     "deploymentGitHubCom": "GitHub.com",
     "deploymentEnterprise": "GitHub Enterprise Server",
     "enterpriseDomainPlaceholder": "e.g. company.ghe.com",
+    "autoModelName": "GitHub Copilot Auto",
     "form": {
       "officialTitle": "Uses Copilot CLI's GitHub sign-in",
       "officialHint": "Open Terminal starts copilot with this card's model. Bind an Auth Center account to start it with that account.",
@@ -2207,8 +2208,7 @@
     },
     "defaultCannotRemove": "Copilot's default model belongs to this provider, so it can't be removed or deleted. Pick another provider's model with /model in copilot first.",
     "terminalNeedsAdd": "Add this provider to Copilot first so the terminal can select its model.",
-    "logoutAll": "Logout all accounts",
-    "autoModelName": "GitHub Copilot Auto"
+    "logoutAll": "Logout all accounts"
   },
   "codexOauth": {
     "loginRequired": "Please sign in to ChatGPT first",
@@ -2544,7 +2544,6 @@
       "volcengine": "Volcengine",
       "tencent": "Tencent Cloud"
     },
-    "version": {},
     "switchVersionTitle": "Switch to {{version}}?",
     "switchVersionMessage": "The form will be refilled for the new version. The API key you entered and any other changes will be cleared.",
     "switchVersionConfirm": "Switch",
@@ -3178,7 +3177,6 @@
     "disableFailed": "Failed to disable",
     "importSuccess": "Imported successfully",
     "importFailed": "Failed to import",
-    "confirm": {},
     "appSelect": "Choose app",
     "helpTitle": "How prompts take effect",
     "helpText": "Each app has one enabled prompt at a time, and it becomes the target file. Edits made elsewhere are pulled into the enabled prompt the next time you open this page; file content that isn't here yet is saved as an \"Original prompt\" before another one is enabled.",
@@ -5560,6 +5558,12 @@
     },
     "deleteSessionHint": "Delete this session in DeepSeek Harness to keep its history consistent."
   },
+  "connectivityCheck": {
+    "batchHint": "Run a single-model probe on every provider of the current app",
+    "batchTest": "Batch test",
+    "stopBatchHint": "Stop the batch test",
+    "stopping": "Stopping"
+  },
   "autoUpdate": {
     "toggle": "Download updates automatically",
     "toggleHelp": "Downloads new versions in the background and asks before installing. Nothing is installed without your confirmation.",
@@ -5573,17 +5577,58 @@
     "downloadingInline": "Downloading the new version in the background…",
     "downloadedInline": "Downloaded"
   },
-  "connectivityCheck": {
-    "batchHint": "Run a single-model probe on every provider of the current app",
-    "batchTest": "Batch test",
-    "stopBatchHint": "Stop the batch test",
-    "stopping": "Stopping"
-  },
   "unreadableEntry": {
     "title": "“{{name}}” can't be read",
     "hint": "It may have been saved by a newer version of CC Switch. The stored data is kept as is and can't be edited or enabled; upgrading restores it, or you can delete it.",
     "confirmTitle": "Delete unreadable entry",
     "confirmMessage": "Delete “{{name}}”? Only this CC Switch record is removed; the apps' own config files are not changed."
+  },
+  "connectivityTest": {
+    "title": "Connectivity Test",
+    "selectAll": "Select all",
+    "prompt": "Test Prompt",
+    "defaultTestModel": "Default test model",
+    "defaultTestModelNone": "Not set",
+    "stream": "Stream request",
+    "advancedParams": "Advanced Parameters",
+    "temperature": "Temperature",
+    "maxTokens": "Max tokens",
+    "timeoutSecs": "Timeout (seconds)",
+    "customHeaders": "Custom headers (JSON)",
+    "customBody": "Custom body (JSON)",
+    "start": "Start Test",
+    "saveParams": "Save Parameters",
+    "results": "Results",
+    "running": "Running",
+    "success": "Success",
+    "failed": "Failed",
+    "waiting": "Pending",
+    "statSelected": "Selected",
+    "statRunning": "Running",
+    "statSuccess": "Success",
+    "statFailed": "Failed",
+    "statPending": "Pending",
+    "model": "Model",
+    "status": "Status",
+    "firstByteMs": "First byte (ms)",
+    "totalMs": "Total (ms)",
+    "errorInfo": "Error",
+    "requestDetails": "Request Details",
+    "selectModelFirst": "Select at least one model to test",
+    "noTestableModels": "No testable models",
+    "searchAdd": "Search & Add",
+    "addToTest": "Add to Test",
+    "alreadyInList": "Already added",
+    "selectedCount": "Selected {{count}}",
+    "invalidJson": "{{field}} is not valid JSON",
+    "disclaimer": "Note: the test sends real requests to the upstream provider and may incur costs and usage. Results are for reference only.",
+    "paramsSaved": "Test parameters saved",
+    "paramsSaveFailed": "Failed to save test parameters",
+    "requestUrl": "Request URL",
+    "requestHeaders": "Request Headers",
+    "requestBody": "Request Body",
+    "responseHeaders": "Response Headers",
+    "responseBody": "Response Body"
   },
   "zcode": {
     "addModel": "Add Model",
@@ -5658,52 +5703,5 @@
       "removeHint": "Qoder can sign in to one account at a time. Add another official card to switch",
       "statusLoading": "Loading accounts…"
     }
-  },
-  "connectivityTest": {
-    "title": "Connectivity Test",
-    "selectAll": "Select all",
-    "prompt": "Test Prompt",
-    "defaultTestModel": "Default test model",
-    "defaultTestModelNone": "Not set",
-    "stream": "Stream request",
-    "advancedParams": "Advanced Parameters",
-    "temperature": "Temperature",
-    "maxTokens": "Max tokens",
-    "timeoutSecs": "Timeout (seconds)",
-    "customHeaders": "Custom headers (JSON)",
-    "customBody": "Custom body (JSON)",
-    "start": "Start Test",
-    "saveParams": "Save Parameters",
-    "results": "Results",
-    "running": "Running",
-    "success": "Success",
-    "failed": "Failed",
-    "waiting": "Pending",
-    "statSelected": "Selected",
-    "statRunning": "Running",
-    "statSuccess": "Success",
-    "statFailed": "Failed",
-    "statPending": "Pending",
-    "model": "Model",
-    "status": "Status",
-    "firstByteMs": "First byte (ms)",
-    "totalMs": "Total (ms)",
-    "errorInfo": "Error",
-    "requestDetails": "Request Details",
-    "selectModelFirst": "Select at least one model to test",
-    "noTestableModels": "No testable models",
-    "searchAdd": "Search & Add",
-    "addToTest": "Add to Test",
-    "alreadyInList": "Already added",
-    "selectedCount": "Selected {{count}}",
-    "invalidJson": "{{field}} is not valid JSON",
-    "disclaimer": "Note: the test sends real requests to the upstream provider and may incur costs and usage. Results are for reference only.",
-    "paramsSaved": "Test parameters saved",
-    "paramsSaveFailed": "Failed to save test parameters",
-    "requestUrl": "Request URL",
-    "requestHeaders": "Request Headers",
-    "requestBody": "Request Body",
-    "responseHeaders": "Response Headers",
-    "responseBody": "Response Body"
   }
 }

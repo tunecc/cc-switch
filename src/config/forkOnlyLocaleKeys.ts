@@ -27,6 +27,9 @@
  * fork 已移除仍为 5 个。
  * v4.0.60 轮按上游 en.json 重算：fork 专属仍为 397 个、fork 已移除仍为 5 个；
  * 上游新增与改写键（含 autoUpdate.downloadingInline、桌面重启文案）全部按上游落地，清单零增删。
+ * v4.0.62 轮按上游 en.json 重算：fork 专属仍为 397 个、fork 已移除仍为 5 个；上游 +36 / −683 / 改写 12
+ * 个叶键全部按上游落地（含 4.0.61 的 Claude Code 分层模型绑定、OpenCode Desktop、推理强度列，4.0.62 的
+ * Codex Ultrafast、Kimi 托盘配额），上游删除的 665 个无引用键随上游删除，清单零增删。
  * 生成方法见 docs/HOW_TO_REBASE_UPSTREAM.md §4.17。
  */
 export const FORK_ONLY_LOCALE_KEYS: ReadonlySet<string> = new Set([
