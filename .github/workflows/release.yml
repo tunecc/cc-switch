@@ -228,6 +228,21 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Checkout release notes
+        uses: actions/checkout@v6
+        with:
+          # 正文只读 CHANGELOG.md 和提取脚本，不拉整个仓库；检出后不再用 git，不保留凭据。
+          sparse-checkout: |
+            CHANGELOG.md
+            scripts/release-notes.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '20'
+
       - name: Download built release artifacts
         uses: actions/download-artifact@v8
         with:
@@ -241,6 +256,24 @@ jobs:
           set -euo pipefail
           ls -la release-assets
 
+      # Release 正文来自 CHANGELOG.md 里该版本的 fork 段落（写法见
+      # docs/HOW_TO_REBASE_UPSTREAM.md §5）。段落缺失或 tag 不是 fork 版本号时
+      # 回退到脚本内的旧模板并发 warning，发版不中断。
+      - name: Write release body
+        id: release-notes
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          out="${RELEASE_BODY_PATH:-release-body.md}"
+          if node scripts/release-notes.mjs "$RELEASE_TAG" > "$out"; then
+            echo "Release body rendered from CHANGELOG.md"
+          else
+            echo "::warning::CHANGELOG.md has no section for $RELEASE_TAG; publishing the template body"
+            node scripts/release-notes.mjs --template "$RELEASE_TAG" > "$out"
+          fi
+
       - name: Upload Release Assets
         uses: softprops/action-gh-release@v3
         with:
@@ -253,20 +286,7 @@ jobs:
           # sync-r2 不受影响：它的 `released` 触发器对「直接以 stable 发布」
           # 同样触发（见 sync-r2.yml 头部注释）。
           prerelease: false
-          body: |
-            ## CC Switch ${{ github.ref_name }}
-
-            🌐 **Only Official Website / 唯一官方网站 / 唯一の公式サイト**: [ccswitch.io](https://ccswitch.io)
-
-            Claude Code 供应商切换工具
-
-            ### 下载
-
-            - **macOS**: `CC-Switch-${{ github.ref_name }}-macOS.dmg`（推荐）或 `CC-Switch-${{ github.ref_name }}-macOS.zip`（解压即用）
-            - **Windows (x86_64)**: `CC-Switch-${{ github.ref_name }}-Windows.msi`（安装版）或 `CC-Switch-${{ github.ref_name }}-Windows-Portable.zip`（绿色版）
-
-            ---
-            macOS 版本为未签名构建（需右键打开绕过 Gatekeeper）。
+          body_path: release-body.md
           files: release-assets/*
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

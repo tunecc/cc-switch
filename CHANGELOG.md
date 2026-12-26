@@ -7,10 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [4.0.62-1] - 2026-12-26
 
-### Changed
+### 上游更新
 
-- **Upstream Sync**: Rebased the fork onto upstream `v4.0.62`, including Claude Code model bindings per tier in aggregation mode, Codex custom tools surviving Chat, Anthropic and Gemini conversion, the reasoning effort column and DeepSeek Harness / Antigravity reasoning effort, Codex Ultrafast requests, Codex history migration inside the existing rollout files, the model-switch compaction reroute, OpenCode Desktop detection, Skills with missing files, Kimi quota in the tray panel, the macOS tray panel over full-screen apps, OpenCode preset endpoints, speed estimates without the first-token wait, the smaller binaries, and the unused Rust code and locale strings removed upstream. All 75 commits released in `v4.0.61` and `v4.0.62` landed; the 7 unpublished commits after the tag are not included. `v4.0.61-1` was not released separately.
-- **Fork preservation**: Kept fork-specific model badges and quick switching, Claude auto-review model sync, per-model connectivity tests, six-field cross-app import, dual website links, provider menus and ordering, add-provider mouse-button behavior, sidebar visibility, tray left-click behavior, and the updater/`stream_check` removals. Upstream's `Win32_Security` and extended `objc2-app-kit` features, which the replayed older sync commits had overwritten, are restored; `codegen-units = 1` stays. No user-visible feature required choosing only one side.
+同步到上游 `v4.0.62`，本版新纳入 v4.0.61、v4.0.62。
+
+**v4.0.61**
+
+- 聚合模式可以为 Claude Code 的每一档模型（Haiku、Sonnet、Opus、Fable）绑定模型，未绑定的档位跟随默认供应商的模型映射。
+- Codex 自定义工具（如 `exec`、`apply_patch`）在转换为 Chat、Anthropic、Gemini 格式后保持可用；请求日志新增 reasoning effort 列。
+- Antigravity 切换账号时一并移动官方卡片；应用页可以识别 OpenCode Desktop。
+
+**v4.0.62**
+
+- Codex 会话历史直接在现有 rollout 文件内迁移，在 Codex 里打开的会话可以继续保存新的轮次。
+- Codex Ultrafast 请求会被标记并计价；Claude Code 与 Codex 的速度估算不再把首 token 等待计入。
+- 聚合模式下模型切换压缩失败时会改走新选中的模型；保存正在使用的 Codex 卡片会保留在 Codex 里选好的模型与 reasoning effort。
+
+### Fork 改动
+
+仅同步上游，fork 既有功能全部保留。
 
 ## [4.0.62] - 2026-12-25
 
@@ -110,10 +125,19 @@ Aggregation mode binds a model to each Claude Code tier, and unbound tiers follo
 
 ## [4.0.60-1] - 2026-12-22
 
-### Changed
+### 上游更新
 
-- **Upstream Sync**: Rebased the fork onto upstream `v4.0.60`, including one-click Codex / Claude Desktop / Antigravity restart, the collapsed-install update count on the Apps page, Node version checks for npm and pnpm installs, Antigravity/OpenClaw/session fixes, Codex TOML and MCP timeout handling, zstd request compression to the ChatGPT backend, and the presets refresh (Anthropic API, Gemini API, APIKEY.FUN endpoints, Gemini 4 Argon retirement). The 24 commits released in `v4.0.60` all landed, including the three that were unpublished at the previous sync. The upstream update-button fix did not reopen the disabled in-app updater.
-- **Fork preservation**: Kept fork-specific model badges and quick switching, Claude auto-review model sync, per-model connectivity tests, six-field cross-app import, dual website links, provider menus and ordering, add-provider mouse-button behavior, sidebar visibility, tray left-click behavior, and the updater/`stream_check` removals. No user-visible feature required choosing only one side.
+同步到上游 `v4.0.60`，本版新纳入 v4.0.60。
+
+**v4.0.60**
+
+- 切换供应商或模式后，可以在成功提示里一键重启 Codex、Claude Desktop 和 Antigravity 桌面应用。
+- Codex 上下文压缩兼容会拒绝无工具 `tool_choice` 的严格原生 Responses 上游；发给 ChatGPT 后端的大请求会被压缩。
+- 新增 Anthropic API 与 Gemini API 直连预设；Gemini 4 Argon 已下线，使用它的预设需要更换模型。
+
+### Fork 改动
+
+仅同步上游，fork 既有功能全部保留。
 
 ## [4.0.60] - 2026-12-21
 
@@ -153,12 +177,22 @@ Switching providers or modes can restart the Codex, Claude Desktop and Antigravi
 ### Internal
 
 - **Test Isolation** (#10764; 3930b0d92): Launcher, connection-error and ZenMux quota tests no longer depend on an installed agy or the system proxy.
+
 ## [4.0.59-1] - 2026-12-20
 
-### Changed
+### 上游更新
 
-- **Upstream Sync**: Rebased the fork onto upstream `v4.0.59`, including DeepSeek peak and off-peak pricing, long-context pricing icons, preset updates for GLM-5.4, Step 5, Qwen4 Max, OpenDesign, Vercel Token Pass and GPT-6.3 Astra, Gemini Helium pricing, Codex compaction passthrough, DeepSeek Harness subagent filtering, and the related Linux path fixes. Three unpublished commits after the tag are not included.
-- **Fork preservation**: Kept fork-specific model badges and quick switching, Claude auto-review model sync, per-model connectivity tests, six-field cross-app import, dual website links, provider menus and ordering, add-provider mouse-button behavior, sidebar visibility, tray left-click behavior, and the updater/`stream_check` removals. No user-visible feature required choosing only one side.
+同步到上游 `v4.0.59`，本版新纳入 v4.0.59。
+
+**v4.0.59**
+
+- DeepSeek V4+ Flash / Pro 按高峰与错峰时段计费；预设更新到 GLM-5.4、Step 5、Qwen4 Max、GPT-6.2 Sol 与 GPT-6.3 Astra，多个 Claude Code / Claude Desktop 预设声明 1M 上下文窗口。
+- Codex 上下文压缩可以经由返回自身压缩项的原生 Responses 中继完成；应用内 RPM 更新支持 Fedora 45。
+- Step Plan 已下线 `step-5-preview`：已保存的供应商不会被自动改动，需要手动改用 `step-5`。
+
+### Fork 改动
+
+仅同步上游，fork 既有功能全部保留。
 
 ## [4.0.59] - 2026-12-19
 
@@ -191,20 +225,45 @@ DeepSeek V4+ Flash and Pro requests are priced by peak and off-peak hours, on by
 
 ## [4.0.58-2] - 2026-12-19
 
-### Changed
+### 上游更新
 
-- **Cross-App Provider Import**: Importing from another app now migrates only the name, notes, website URL 1/2, API key and request URL; the import preview lists the same six fields. Default models, model lists/catalogs and `meta.apiFormat` are no longer read or written. New providers use the target app's skeleton without the source model (Codex clears the template `model` and never creates `modelCatalog`; Grok Build keeps its minimal `grok-4.7` skeleton), while editing a provider only replaces the request URL and API key and preserves its models, `modelCatalog`, `meta.apiFormat` and other configuration.
+无新增上游更新（仍基于上游 `v4.0.58`）。
 
-### Fixed
+### Fork 改动
 
-- **Codex Import Auto-Review Model**: Applying an imported provider in edit mode no longer clears `codexAutoReviewModel` as a side effect of resetting the Codex form.
+- 收窄 fork 自有的「从其他应用导入供应商」：跨应用导入只迁移名称、备注、两个官网链接、API Key 和请求地址，不再带入默认模型与上游 API 格式，避免覆盖 Codex 的默认模型或破坏模型目录。
+- 编辑已有供应商时，导入只覆盖请求地址与 API Key，保留目标应用已有的模型和其它配置，也不再清空 Codex 的自动审查模型；Grok Build 保留其配置格式必需的最小模型表。
 
 ## [4.0.58-1] - 2026-12-19
 
-### Changed
+### 上游更新
 
-- **Upstream Sync**: Rebased the fork onto upstream `v4.0.58`, including install-channel and CLI-copy management, shared provider-form validation, account customization, modelinfo.dev pricing, quota pace controls, Gemini Native upstreams for Codex and Grok Build, per-request reasoning effort, Codex Fast and long-context pricing labels, Antigravity Skills copying, and the related fixes across v4.0.55–v4.0.58.
-- **Fork preservation**: Kept fork-specific provider model badges and quick switching (including Grok Build's native `[models] default`), Claude auto-review model sync, per-model connectivity tests, cross-app provider import, provider menus and ordering, add-provider mouse-button behavior, sidebar visibility, tray left-click behavior, and the updater/`stream_check` removals.
+同步到上游 `v4.0.58`，本版新纳入 v4.0.55、v4.0.56、v4.0.57、v4.0.58。
+
+**v4.0.55**
+
+- 修复旧数据库 `proxy_config` 行含 NULL 时升级迁移失败、应用无法启动的问题；Antigravity 账号支持 Unified Google Session。
+- Codex 模型目录保留声明的音频输入；深度链接覆盖全部应用。
+
+**v4.0.56**
+
+- 应用页可以从任意官方渠道安装 CLI，并逐个管理已安装副本：查看来源、选择 CC Switch 使用的那一份、升级或卸载。
+- 供应商表单不再把保存按钮置灰，而是一次标出所有问题；账号中心可以隐藏服务并拖拽排序。
+
+**v4.0.57**
+
+- Kimi 预设切换到 K3.1 Pro；模型价格可以改为从 modelinfo.dev 获取；额度进度徽标可以在设置里关闭。
+- Codex Persistent Mode 不再破坏 Chat 与 Anthropic 转换的上游提示缓存。
+
+**v4.0.58**
+
+- Codex 与 Grok Build 在路由和聚合模式下可以使用 Gemini Native（generateContent）上游。
+- 请求日志记录每次请求的 reasoning effort，并标记 Codex Fast 与长上下文计价。
+- 修复 Claude Code 的 `/model` 在 GitHub Copilot 供应商上不可用的问题。
+
+### Fork 改动
+
+仅同步上游，fork 既有功能全部保留。
 
 ## [4.0.58] - 2026-12-18
 
@@ -353,12 +412,21 @@ A maintenance release. Older databases whose `proxy_config` rows hold NULLs no l
 - **Unpriced Preset Model IDs** (5c494729b, refs #10574): `deepseek-v4.1-flash-1017` gets an alias row, Fireworks `p` version separators (`glm-5p3`) derive an exact-only dotted candidate, and vendor namespaces such as TokenPlus `minimax/m3.1-flash` are rejoined as exact-only candidates.
 - **PowerShell Paths with Apostrophes** (#10520; 253a49e7e): The temp `.bat` path is escaped by doubling apostrophes.
 - **macOS Clipboard and External Links** (#10561, #10576, c340c40d1; b038bf805, decad5a33): Remaining clipboard writes (session resume fallback, prompts, install commands, inactive-field chips, switch-failure toast) go through the native clipboard helper, and the remaining `target="_blank"` links (Get API Key, xAI sign-in, exchange-rate attribution) open via `settingsApi.openExternal`.
+
 ## [4.0.54-1] - 2026-12-14
 
-### Changed
+### 上游更新
 
-- **Upstream Sync**: Rebased the fork onto upstream `v4.0.54`, including Antigravity official-card recovery and quota caching, all-app Sessions, same-repository Skill paths, Codex token-expiry and model-cache fixes, DeepSeek/GPT-6.3 Astra/Claude endpoint/tool-discovery fixes, idle memory reclamation, and the Windows Tern OMP exclusion.
-- **Fork preservation**: Kept fork-specific provider model badges and quick switching (including Grok Build's native `[models] default`), per-model connectivity tests, cross-app provider import, provider menus and ordering, add-provider mouse-button behavior, tray left-click behavior, sidebar visibility, and the updater/`stream_check` removals.
+同步到上游 `v4.0.54`，本版新纳入 v4.0.54。
+
+**v4.0.54**
+
+- 维护性版本：卡在 Enterprise Gateway 卡片上的 Antigravity 用户可以切回官方登录；额度查询更快返回，结果在五分钟内复用。
+- Codex 不再把使用了八天的登录当作过期；从侧边栏进入会话页时默认显示所有应用。
+
+### Fork 改动
+
+仅同步上游，fork 既有功能全部保留。
 
 ## [4.0.54] - 2026-12-13
 
@@ -385,26 +453,34 @@ A maintenance release. Antigravity users stuck on an Enterprise Gateway card can
 - **Nested Input-declared Tools** (#7563; e0ffd71b1): Only direct `input[]` items are scanned for `tool_search_output` and `additional_tools` carriers, so a structured tool output that merely contains such a shape no longer injects tools.
 - **Same-named Skills from One Repository** (5a6a69eab, refs #10524): Repository rows whose host, owner, repo and name collide with another row show the relative path inside the repository. The collision set is computed over all rows, so paths do not flicker while searching.
 - **Tern-managed OMP on Windows** (#10037, closes #10035; a28374475): OMP installs managed by Tern (its directories, `manager.json` entries and bundled copies) are excluded from installation discovery and PATH default selection, so the Apps page no longer lists a second OMP that keeps failing.
+
 ## [4.0.53-2] - 2026-12-13
 
-### Added
+### 上游更新
 
-- **Add Provider by Mouse Button**: Left-clicking the header "Add Provider" opens the custom provider form directly, the same as picking "Custom" on the preset page; right-clicking stays on the full upstream preset page and no longer opens the system context menu. The empty-list button behaves the same way and the tray menu's "Add Provider" acts as a left-click, in all 19 apps. The button shows a hover tip, and the onboarding tour copy explains both clicks in all eight languages.
+无新增上游更新（仍基于上游 `v4.0.53`）。
 
-### Changed
+### Fork 改动
 
-- **Preset List**: The fork's preset allowlist is removed. Every app now lists the complete upstream preset catalog, including the third-party presets the allowlist used to hide. Preset ids keep the upstream array index, and presets marked `hidden` stay hidden.
-
-### Fixed
-
-- **Grok Build Model Quick Switch**: The fork's model quick switch treated Grok Build like Codex and read or wrote the top-level `model` key, which Grok Build does not use. The badge could not read the current model, and applying a switch wrote a top-level `model` that clashed with the `[model."<alias>"]` tables and left the whole file invalid. It now reads and switches `[models] default` in Grok Build's native format and keeps every other table and key. The official-login Grok Build card no longer offers the quick switch.
+- 修复：Grok Build 的模型快捷切换改为按其原生配置格式读写模型——此前徽章读不到模型，点「应用」还会写出非法 TOML 导致保存失败。
+- 页头的「添加供应商」按鼠标键分流（所有应用一致）：左键直接进入自定义供应商表单，右键打开完整的预设选择页；托盘菜单里的「添加供应商」等同左键。
+- 移除 fork 的预设白名单：预设选择页显示完整的上游预设，此前被隐藏的第三方预设重新可见（如 ZCode 的全部预设、Claude / Codex 的第三方厂商预设）。
 
 ## [4.0.53-1] - 2026-12-13
 
-### Changed
+### 上游更新
 
-- **Upstream Sync**: Rebased the fork onto upstream `v4.0.53`, including a provider card for each official account in the Authorization Center, the per-provider upstream stream/non-stream override, Grok Build fixes with the official `config.toml` editor, Codex `model_provider` preservation and 0.177 tracking, the MCP discovery import dialog, the session outline chapters-only view, the `.cc-switch` 0700 permission, Scoop upgrades, the CodeBuddy CLI rename, Windows bundle metadata and accessibility fixes.
-- **Fork preservation**: Kept all fork customizations (`dev:fork` script, fork repository URL, disabled in-app updater, preset allowlist, trimmed CI/release, non-blocking WSL2 steps).
+同步到上游 `v4.0.53`，本版新纳入 v4.0.53。
+
+**v4.0.53**
+
+- 账号中心的每个官方账号都有自己的供应商卡片；路由时供应商可以强制上游请求流式或非流式。
+- Grok Build 经 Chat 与 Anthropic 上游重新可用；Codex 保留用户选择的 `model_provider` 标识，旧会话可以恢复。
+- MCP 页会列出应用自身配置文件里尚未由 CC Switch 管理的本地服务器。
+
+### Fork 改动
+
+仅同步上游，fork 既有功能全部保留。
 
 ## [4.0.53] - 2026-12-12
 
@@ -456,12 +532,21 @@ Each official account in the Authorization Center now has its own provider card,
 - **Hidden Search Shortcut** (#7720): Cmd/Ctrl+F and Esc in a full-screen panel no longer reach the provider list underneath, which left a hidden search term behind.
 - **Session Page First Load** (415551575, refs #10492): While sessions load, the app filter and its menu show a spinner instead of "No sessions" and "All apps 0".
 
-## [4.0.52-1] - 2026-12-10
+## [4.0.52-1] - 2026-12-11
 
-### Changed
+### 上游更新
 
-- **Upstream Sync**: Rebased the fork onto upstream `v4.0.52`, including WorkBuddy AI (international edition) with an edition picker, the quota time-pace marker and pace badge, official models as Codex aggregation sub-agents, the Fable model in deep links, the Claude Ultra / Max plan rename, and fixes for deleting aggregated Antigravity cards, WorkBuddy 5.13 account switching, Antigravity Skills on Windows, dotted Claude pricing rows, Codex image input after model renames, Bedrock behind LiteLLM, GitHub Copilot MAI Code models, OpenCode Muse models, Gemini CLI personal accounts, empty Command Code balances, Codex plugin listing timeouts and Ghostty session resume.
-- **Fork preservation**: Kept all fork customizations (`dev:fork` script, fork repository URL, disabled in-app updater, preset allowlist, trimmed CI/release, non-blocking WSL2 steps).
+同步到上游 `v4.0.52`，本版新纳入 v4.0.52。
+
+**v4.0.52**
+
+- WorkBuddy AI（国际版）与中国版作为一个应用，可以选择版本。
+- 额度条新增时间进度标记，供应商卡片显示进度徽标；Codex 聚合可以把子代理交给官方默认供应商自己的模型。
+- 修复删除已聚合的 Antigravity 卡片会导致 CC Switch 卡死等问题。
+
+### Fork 改动
+
+仅同步上游，fork 既有功能全部保留。
 
 ## [4.0.52] - 2026-12-10
 
@@ -502,9 +587,18 @@ WorkBuddy AI, the international edition, joins the China edition as one app with
 
 ## [4.0.51-1] - 2026-12-10
 
-### Changed
+### 上游更新
 
-- **Upstream Sync**: Merged upstream v4.0.51 while keeping fork customizations (`dev:fork` script, fork repository URL, updater disabled). WSL2 contract steps now run inside the Windows backend job and are non-blocking (`continue-on-error`), replacing the separate fork WSL2 job.
+同步到上游 `v4.0.51`，本版新纳入 v4.0.51。
+
+**v4.0.51**
+
+- 以修复为主：Codex 命令行会话快照不再破坏上游提示缓存；官方额度保护达到阈值后保持生效；Antigravity 支持使用 Google 自己的 Gemini API Key。
+- Codex 模型可以选择工具模式；Claude Desktop 供应商支持 User-Agent 与请求覆盖；用量表格可以按列排序。
+
+### Fork 改动
+
+仅同步上游，fork 既有功能全部保留。
 
 ## [4.0.51] - 2026-12-08
 
@@ -556,16 +650,28 @@ Mostly a fix release. Codex command session snapshots no longer break the upstre
 
 ## [4.0.50-2] - 2026-12-08
 
-### Added
+### 上游更新
 
-- **Auto-Review Model Sync**: The Claude provider form's quick-set button and the home model quick switch's "apply to all roles" now also write `env.CLAUDE_CODE_AUTO_MODE_MODEL`, so Claude Code's client-side auto-mode classifier follows the selected model. The key is registered as a provider key field, so live projection carries it and switching providers clears it. An explicitly configured review model is also preserved through proxy model mapping instead of falling back to the tier or default model.
+无新增上游更新（仍基于上游 `v4.0.50`）。
+
+### Fork 改动
+
+- 用 Claude 表单的快捷设置或首页的模型快捷切换应用模型时，同步写入 Claude Code 的自动审查模型（`CLAUDE_CODE_AUTO_MODE_MODEL`）；已明确配置过的审查模型保持不变。
 
 ## [4.0.50-1] - 2026-12-08
 
-### Changed
+### 上游更新
 
-- **Upstream sync**: Rebased the fork onto upstream `v4.0.50`, including Gemini 4 thinking levels on direct Antigravity connections, `/effort` in routing and aggregation, Antigravity model tables in presets and deep links, the system-wide Antigravity gateway warning, 73 WorkBuddy Chat Completions presets, app detection before first launch, tool detection retries, New API Gemini model lists, Claude desktop bundled CLI fallback, forked Claude Code session project recovery, DeepSeek Harness compaction usage, OpenCode update rollback and WebDAV upload retries.
-- **Fork preservation**: Kept the fork's connectivity testing, model quick switch and 1M controls, dual website links, cross-app provider import, provider context menu and top insertion, sidebar panel visibility, tray left-click contract, disabled in-app updater, preset allowlist (WorkBuddy still shows only Ollama / LM Studio / vLLM), trimmed CI/release and `macos-15-intel` runner.
+同步到上游 `v4.0.50`，本版新纳入 v4.0.50。
+
+**v4.0.50**
+
+- Antigravity 的思考等级覆盖更多场景：直连第三方网关时 Gemini 4 系列保留等级，路由与聚合模式下可用 `/effort` 切换等级。
+- WorkBuddy 新增 73 个供应商预设；Antigravity 的导入链接可以携带模型表。
+
+### Fork 改动
+
+仅同步上游，fork 既有功能全部保留。
 
 ## [4.0.50] - 2026-12-07
 
@@ -604,12 +710,25 @@ Antigravity gets adjustable thinking levels in more places: Gemini 4 Argon, Carb
 
 - No database migration. Preset changes apply to newly added providers only.
 
-## [4.0.49-1] - 2026-12-07
+## [4.0.49-2] - 2026-12-08
 
-### Changed
+### 上游更新
 
-- **Upstream sync**: Rebased the fork onto upstream `v4.0.49`, including Qoder CLI (dual editions), the onboarding tour, tray apps for every managed app, the Codex thinking-toggle field selector, global text-selection whitelist, configuration directories for all 19 apps, Antigravity in-app ACP login and deep-link gateway imports, plus proxy, terminal, WSL and usage fixes.
-- **Fork preservation**: Kept the fork's connectivity testing, model quick switch and 1M controls, dual website links, cross-app provider import, provider context menu and top insertion, sidebar panel visibility, tray left-click contract, disabled in-app updater, preset allowlist (now `qoder: []`), trimmed CI/release and `macos-15-intel` runner.
+同步到上游 `v4.0.49`，本版新纳入 v4.0.48、v4.0.49。
+
+**v4.0.48**
+
+- 新增第 19 个受管应用 Qoder CLI（国际版与国内版作为一个应用，可选择版本）：支持自定义供应商、官方账号卡片、MCP、Skills、`AGENTS.md`、会话与用量。
+- 新手上路引导取代欢迎对话框，所有用户（包括老用户）会看到一次，「关于」页可以重播；托盘覆盖所有受管应用。
+
+**v4.0.49**
+
+- 设置 → 应用配置为每个受管应用提供配置目录设置（此前只有 11 个应用有）。
+- Codex 的 Chat Completions 供应商可以选择用哪个请求字段开启思考；Linux 新增 Ptyxis、GNOME Console、Terminator、WezTerm、foot 等终端。
+
+### Fork 改动
+
+仅同步上游，fork 既有功能全部保留。
 
 ## [4.0.49] - 2026-12-06
 
@@ -710,10 +829,24 @@ Qoder CLI joins as the nineteenth managed app, with its international and China 
 
 ## [4.0.47-1] - 2026-12-03
 
-### Changed
+### 上游更新
 
-- **Upstream sync**: Rebased the fork onto upstream `v4.0.47`, including Antigravity route/failover/aggregation and model options, Codex per-model Fast/Lite, encrypted WebDAV/S3 sync, usage heatmap details, CodeBuddy IDE usage, Skills tabs, tray quota layout, authentication, query, OMO, OpenClaw and WorkBuddy fixes.
-- **Fork preservation**: Kept the fork's connectivity testing, model quick switch and 1M controls, dual website links, cross-app provider import, provider context menu and top insertion, sidebar panel visibility, tray left-click contract, disabled in-app updater, preset allowlist, trimmed CI/release and `macos-15-intel` runner.
+同步到上游 `v4.0.47`，本版新纳入 v4.0.46、v4.0.47。
+
+**v4.0.46**
+
+- Antigravity 支持路由、故障转移和聚合模式：agy 请求可以经本地路由并记录用量，可故障转移到队列中的下一个供应商，并能在同一个列表里选择多个供应商的模型。
+- 设置里的全局代理对所有由 CC Switch 启动的进程生效（打开终端、恢复会话、CLI 安装升级、MCP 等）。
+
+**v4.0.47**
+
+- 云同步可以加密上传内容：设置加密密钥后，WebDAV 与 S3 快照在上传前于本机加密。
+- 用量热力图点击某天可展开当天的合计与小时趋势，Shift + 点击可选择日期范围。
+- 账号中心不再自动收集未添加的登录：Antigravity 与 WorkBuddy 显示未收集的登录并提供收集按钮。
+
+### Fork 改动
+
+仅同步上游，fork 既有功能全部保留。
 
 ## [4.0.47] - 2026-12-01
 
@@ -798,15 +931,33 @@ Antigravity gets route, failover and aggregation modes: agy requests can go thro
 
 ## [4.0.45-3] - 2026-12-01
 
-### Changed
+### 上游更新
 
-- **Release Build Runner**: macOS release builds now run on `macos-15-intel` because GitHub's `macos-15` arm64 runner pool was repeatedly unavailable. The build still cross-compiles to `aarch64-apple-darwin`, so the published macOS package remains an arm64 unsigned build; this republishes the 4.0.45-2 request-details fix with macOS artifacts.
+无新增上游更新（仍基于上游 `v4.0.45`）。
 
-## [4.0.45-2] - 2026-12-01
+### Fork 改动
 
-### Fixed
+- 连通性测试的「请求详情」对话框加宽，各字段不再各自限制在很小的滚动区域里，内容更容易看全。
 
-- **Request Details Dialog Size**: The per-model connectivity test "Request Details" dialog was capped at `max-w-2xl` and each field had its own `max-h-48` scroll area, so only a small slice was visible per scroll and the body could collapse under WebKit. The dialog now matches the main connectivity test dialog (`min(72rem, 100vw - 4rem)` wide, `min(85vh, 56rem)` tall) with a single `min-h-0 flex-1` scrolling body and no nested per-field scroll areas.
+## [4.0.45-1] - 2026-12-01
+
+### 上游更新
+
+同步到上游 `v4.0.45`，本版新纳入 v4.0.44、v4.0.45。
+
+**v4.0.44**
+
+- 新增受管应用 ZCode（智谱的编码客户端）：支持自定义供应商（含按模型的限额）、MCP、Skills、提示词、会话与用量导入。
+- Antigravity 账号不再经过 agy 自己的 OAuth 客户端：添加账号时在终端里打开 agy，额度来自 agy 的 `/usage`。
+
+**v4.0.45**
+
+- Antigravity 第三方卡片可以像 Claude Code 一样直接切换：切换时写入 Enterprise Gateway 配置，新的 agy 会话和 Antigravity 桌面版（重启后）无需从卡片打开终端即可使用中转。
+- 托盘列出 Antigravity 的供应商卡片；供应商表单可以编辑网关协议、模型列表和 CA 证书，并预览生成的 `config.json`。
+
+### Fork 改动
+
+仅同步上游，fork 既有功能全部保留。
 
 ## [4.0.45] - 2026-11-29
 
@@ -899,6 +1050,31 @@ CC Switch now manages ZCode (Zhipu's coding client): custom providers with per-m
 ### Internal
 
 - Code used only by tests removed, and `env_checker` scans under `get_home_dir()` (#10021); the Hermes directory stays inside `CC_SWITCH_TEST_HOME` on Windows (#10023).
+
+## [4.0.43-1] - 2026-11-27
+
+### 上游更新
+
+同步到上游 `v4.0.43`，本版新纳入 v4.0.41、v4.0.42、v4.0.43。
+
+**v4.0.41**
+
+- 新增受管应用 CodeBuddy（腾讯的 CLI 与桌面应用）：支持自定义模型、MCP、Skills、提示词、会话、用量导入和官方账号。
+- Copilot CLI 的供应商可以同步到 VS Code 的 Copilot 扩展；Grok 官方卡片显示订阅级别。
+
+**v4.0.42**
+
+- GitHub Copilot 供应商可以使用 Copilot 的 Auto 模型选择：在模型列表中选择「GitHub Copilot Auto」，由 Copilot 为每段对话选择模型。
+- 修复 4.0.41 的回归：每个应用的供应商卡片上都出现「In use by agy」徽标和 Antigravity 账号邮箱。
+
+**v4.0.43**
+
+- 账号中心新增「自动查询额度」开关；托盘列出已保存的 Antigravity 账号及其剩余额度，并可在它们之间切换。
+- 应用页支持 OpenCode 2 的更新与卸载；用量面板的速度统计只计入成功的请求。
+
+### Fork 改动
+
+仅同步上游，fork 既有功能全部保留。
 
 ## [4.0.43] - 2026-11-26
 
@@ -1000,6 +1176,26 @@ CC Switch now manages CodeBuddy (Tencent's CLI and desktop app): custom models, 
 
 - Tests: redundant command tests pruned and table-driven cases consolidated (#9909).
 
+## [4.0.40-1] - 2026-11-26
+
+### 上游更新
+
+同步到上游 `v4.0.40`，本版新纳入 v4.0.39、v4.0.40。
+
+**v4.0.39**
+
+- API Key 输入框新增复制按钮；备份文件夹可以设置总大小上限。
+- 修复 Claude 原生供应商上流式上游卡住时故障转移最多延迟 600 秒、长流式请求在用量与日志收集器中内存无上限增长等问题。
+
+**v4.0.40**
+
+- Grok Build 的 Grok 官方卡片可以绑定账号中心里的 xAI 账号，像 Claude、Codex 官方账号一样切换多个 Grok 账号。
+- 插件页支持管理 Antigravity CLI 插件；用量页显示每个供应商和每个模型的缓存命中率。
+
+### Fork 改动
+
+- Copilot、WorkBuddy、Kimi 的预设列表同样只保留官方预设。
+
 ## [4.0.40] - 2026-11-23
 
 Grok Build's Grok Official cards can now be bound to xAI accounts in the Auth Center, so several Grok accounts can be switched like Claude and Codex official accounts. The Plugins page manages Antigravity CLI plugins. The usage page shows the cache hit rate per provider and per model, Xiaomi MiMo gets built-in balance and Token Plan queries, and Auth Center cards follow the sidebar app order. This release also hardens deep link MCP imports, usage scripts, SQL import and non-loopback proxy listeners, and speeds up the database, proxy hot path, usage sync, session search and the Apps page. Fixes cover Kimi Code Desktop main-agent usage, Antigravity output speed overstated since 4.0.38, Antigravity sessions from T3 Code and standalone ACP, Mistral's chunked thinking/text replies, Kimi native Responses 400s after parallel image tool calls, WorkBuddy enterprise credits, xAI quota and managed accounts in the tray, duplicate skills in Discover, and the Apps page waiting for version checks.
@@ -1081,6 +1277,31 @@ This is a maintenance release. The API key input gets a copy button, and the bac
 - Remaining production `dirs::home_dir()` lookups go through `get_home_dir` so they respect `CC_SWITCH_TEST_HOME` (#9845, fixes #9842).
 - Tests of the Claude/Codex providers, streaming Responses, tool discovery, database backup, Codex config, tray, mode controller, skill, usage stats and Codex session usage moved into their own files (#9836, #9815, #9806, #9803, #9800, #9801); `SkillService` split into per-concern files (#9804); Codex TOML editing split out of providerConfigUtils (#9795); installed skills read through one query (#9797); one exhaustive remove-from-live for additive apps (#9749); dead deep link and update fallbacks removed (#9794, #9793).
 - CI runs clippy on test targets too (#9796); unused lint allows (#9798) and the unused objc2 0.5 / objc2-app-kit 0.2 pair (#9805) removed.
+
+## [4.0.38-1] - 2026-11-22
+
+### 上游更新
+
+同步到上游 `v4.0.38`，本版新纳入 v4.0.36、v4.0.37、v4.0.38。
+
+**v4.0.36**
+
+- 新增「插件」页：通过各应用自带的 CLI 管理 Claude Code、Codex、Grok Build、MiniMax Code、OpenClaw 和 Pi 的插件与市场。
+- 技能仓库管理器可以通过按站点配置的访问令牌读取私有仓库；路由供应商可选开启计费倍率。
+
+**v4.0.37**
+
+- 无法读取的供应商与 MCP 配置（例如由更新版本写入并经 WebDAV / S3 同步而来）不再被重置覆盖，而是单独列出并提供删除按钮。
+- Claude Code 的 1M 标记改写为 `[1m]`；修复本地路由无法绑定 IPv6 地址等问题。
+
+**v4.0.38**
+
+- `ccswitch://` 链接可以导入 WorkBuddy 供应商；Antigravity 账号切换支持 Linux。
+- Antigravity 会话列表隐藏空的和内部的会话；修复 DeepSeek Harness 的补丁文件经过 YAML 1.1 工具后所有第三方供应商消失等问题。
+
+### Fork 改动
+
+- 修复：右键菜单里的「删除」点击后没有反应；新建的供应商改为默认插入到最顶部（原为第二位）。
 
 ## [4.0.38] - 2026-11-21
 
@@ -1191,6 +1412,31 @@ This release adds a Plugins page that manages plugins and marketplaces for Claud
 - **Claude Desktop Model List Hint** (74ea1a523, refs #9735): In route mode an empty model list falls back to the default Claude model names rather than the provider's `/v1/models`; the hint now says so.
 - **DeepSeek Harness Home-Level MCP Servers Not Explained** (8df00603e, refs #9714): The MCP import dialog now says the home-level `$DSH_HOME/cordis.patch.yml` is neither read nor written, in all eight locales.
 
+## [4.0.35-1] - 2026-11-20
+
+### 上游更新
+
+同步到上游 `v4.0.35`，本版新纳入 v4.0.33、v4.0.34、v4.0.35。
+
+**v4.0.33**
+
+- 修复切回 Claude 官方后，已打开的 Claude Code 会话仍向之前的供应商发送请求的问题。
+- Token Plan 额度查询支持 Ollama Cloud；账号中心的 Antigravity 账号切换支持 Windows。
+
+**v4.0.34**
+
+- 技能仓库管理器可以添加 GitLab、Gitea 和 Forgejo 仓库（含自建实例）。
+- 可以删除 Antigravity CLI 会话；自定义的 WorkBuddy 模型可设置思考强度；S3 用户可以清除已保存的配置。
+
+**v4.0.35**
+
+- Claude Code 与 Claude Desktop 中使用 ChatGPT 账号的 Codex 卡片可以使用 GPT-6.2。
+- 会话历史显示完整的 Codex `/goal` 目标；请求详情新增复制请求 ID 的按钮；修复多处 Codex 聚合与请求被拒的问题。
+
+### Fork 改动
+
+仅同步上游，fork 既有功能全部保留。
+
 ## [4.0.35] - 2026-11-17
 
 This release makes GPT-6.2 available to the ChatGPT-account Codex cards in Claude Code and Claude Desktop, shows the full Codex `/goal` objective in session history, and adds a copy button for request IDs. Fixes cover Claude Code's auto mode being blocked on models that cannot turn thinking off, Codex aggregation and terminal launches failing with "Responses-Lite requires `reasoning.context`", Codex requests rejected after a context compaction, the usage date picker freezing on far-off years, and Skills that could not be uninstalled once their managed copy was gone. Internally the proxy forwarder is split into submodules and the DAO takes `&AppType`.
@@ -1290,6 +1536,22 @@ This release fixes open Claude Code sessions that kept sending requests to the p
 - **Session Time-Bucket Test Clock** (#9520): The test pins its clock so it no longer fails after midnight.
 - **Japanese Manual** (27e2cffa9): The Antigravity Orchestrator usage note is added to the Japanese 4.4 page.
 
+## [4.0.32-1] - 2026-11-15
+
+### 上游更新
+
+同步到上游 `v4.0.32`，本版新纳入 v4.0.32。
+
+**v4.0.32**
+
+- 新增可选的后台更新下载：设置 → 关于里的「自动下载更新」（默认关闭）开启后，新版本会在后台下载并校验，安装前再询问。
+- 设置 → 网络新增按需的 IP 诊断面板，可查看全局代理或临时代理的出口 IP。
+- 修复 Responses 上游在 HTTP 200 之后断流导致 Codex 丢回合、发往 Mistral AI 的 Codex 请求被拒等问题。
+
+### Fork 改动
+
+- 修复：「打开终端」按钮的显示条件恢复为与上游一致——Codex 只在当前使用的卡片或自带路由的卡片上提供终端。
+
 ## [4.0.32] - 2026-11-14
 
 This release adds opt-in background update downloads: with "Auto-download updates" on in Settings > About, CC Switch downloads and verifies new versions in the background and asks before installing. Settings > Network gains an on-demand IP diagnostics panel for the exit IP behind the saved global proxy or a temporary proxy. Fixes cover Codex turns lost when a Responses upstream fails the stream after HTTP 200 on replayed ciphertext, Codex requests to Mistral AI rejected with 422, configuration that stopped working after an internal panic until restart, responses-only Copilot models sent to Chat Completions for Claude, Antigravity Orchestrator usage priced at zero, Codex sessions reordered after history rewrites, stale Hermes providers that could not be deleted, OpenClaw `/model` registration from presets, duplicate mise installs on the Apps page, and the open-terminal dialog on short windows.
@@ -1328,6 +1590,31 @@ This release adds opt-in background update downloads: with "Auto-download update
 - **Shared Preset Model Lists** (#9513): 76 model lists written 240 times across five preset files are each defined once; exported presets serialize byte-for-byte the same, and a test blocks new copies.
 - **Unused Code Removed** (#9492): Dead Rust items, four unused npm and two unused Cargo dependencies, unused UI components and one-line doc comments that only repeat function names.
 - **CI** (0bb502cb6): CODEOWNERS now only requires the owner for `.github/`, and a single `CI gate` job aggregates every CI job as the required status check.
+
+## [4.0.31-1] - 2026-11-14
+
+### 上游更新
+
+同步到上游 `v4.0.31`，本版新纳入 v4.0.29、v4.0.30、v4.0.31。
+
+**v4.0.29**
+
+- 新增受管应用 GitHub Copilot CLI：官方卡片只在终端里使用其自带的 GitHub 登录；BYOK 卡片写入 Copilot 原生的 `providers.json`，可在 `/model` 中与官方模型并列选择。
+- 新增韩语和俄语界面。
+
+**v4.0.30**
+
+- 新增可选的隐私过滤器（设置 → 数据，默认关闭）：在路由和聚合模式下，本地代理可以在请求离开本机前把个人数据和密钥替换为占位符。
+- 修复一批 Codex 与第三方原生 Responses 上游的兼容问题；供应商编辑器改为预加载，打开更快。
+
+**v4.0.31**
+
+- 新增受管应用腾讯 WorkBuddy：自定义模型写入其 `models.json`，支持 MCP、Skills、全局提示词、会话与用量，并显示账号的套餐和额度。
+- 新增德语界面（共八种界面语言）；Skills 页新增「立即重新同步」。
+
+### Fork 改动
+
+仅同步上游，fork 既有功能全部保留。
 
 ## [4.0.31] - 2026-11-12
 
@@ -1435,10 +1722,39 @@ This release adds GitHub Copilot CLI as a managed app. Official cards open a ter
 
 ## [4.0.28-2] - 2026-11-10
 
-### Fixed
+### 上游更新
 
-- **Connectivity Test Dialog Visibility** (a9631676e): The per-model connectivity test dialog was capped at a narrow 42rem width with no height constraint, so with advanced parameters expanded and many model rows the content was cut off. The dialog is now wide (up to 72rem) with a capped height and internal scrolling, keeping the parameter form, summary cards, model table, disclaimer and action buttons reachable at any window size; the model table no longer squeezes its columns into unreadable wraps.
-- **Provider Right-Click Menu Merged with the More Menu** (a9631676e): Right-clicking any provider card now opens the full menu directly — one-tap move to top/bottom plus everything the "More" button offered (mode actions with submenus, duplicate, connectivity test, usage config, delete with its disabled reason). Both the context menu and the More button render the same shared item list, so states and ordering stay identical; the More button itself is unchanged.
+无新增上游更新（仍基于上游 `v4.0.28`）。
+
+### Fork 改动
+
+- 连通性测试弹窗改为宽布局并限制高度、内部滚动，小窗口下参数、统计卡、模型表格和按钮都能看到，模型表格不再把列挤成难以阅读的换行。
+- 供应商卡片的右键菜单直接提供置顶、置底，以及原「更多」菜单的全部内容（模式切换、复制、连通性测试、用量配置、删除）。
+
+## [4.0.28-1] - 2026-11-09
+
+### 上游更新
+
+同步到上游 `v4.0.28`，本版新纳入 v4.0.26、v4.0.27、v4.0.28。
+
+**v4.0.26**
+
+- 账号中心和官方供应商卡片显示每个账号的订阅套餐；列出 GitHub Copilot 的所有有限额度。
+- `ccswitch://` 链接可以为 Claude Desktop、MiniMax Code、Kimi Code、DeepSeek Harness 和 Oh My Pi 导入供应商。
+
+**v4.0.27**
+
+- 会话页可以开启消息全文搜索（本地 FTS5 索引，不同步也不备份）。
+- 新增界面密度和缩放设置；模型定价表支持搜索。
+
+**v4.0.28**
+
+- 适配 Codex 桌面版 26.1103 / CLI 0.167：路由和聚合模式下第三方路由与官方登录共用内置的 `openai` 供应商，切换不再让任一组会话变成只读。
+- 应用页的安装、升级、卸载改为排队执行并显示实时进度。
+
+### Fork 改动
+
+仅同步上游，fork 既有功能全部保留。
 
 ## [4.0.28] - 2026-11-08
 
@@ -1567,6 +1883,22 @@ This release shows the subscription plan of each signed-in account in the Auth C
 - **macOS Capitalized Text Typed into Raw Inputs** (7a0718e15): Plain `<input>` / `<textarea>` fields in the MCP form, prompt editors, Pi prompt resources, skill repo manager, session search, Hermes memory editor and tray panel search set `autoCorrect="off"` and `autoCapitalize="off"`.
 - **Linux AppImage Bundled libwayland-client** (#9229, fixes #8723): `@tauri-apps/cli` 2.12 pins a linuxdeploy whose excludelist skips libwayland-client, and the release Linux build also passes `LINUXDEPLOY_EXCLUDED_LIBRARIES`.
 
+## [4.0.25-1] - 2026-11-03
+
+### 上游更新
+
+同步到上游 `v4.0.25`，本版新纳入 v4.0.25。
+
+**v4.0.25**
+
+- MCP 页新增「检查连通性」按钮，可以检查所有已启用的 MCP 服务器。
+- 新增可选的 Codex 官方额度保护：在五小时或每周额度用完前，暂停经 CC Switch 路由的官方 Codex 请求；用量页支持自动汇率。
+- Codex 供应商表单可设置子代理并发上限；Claude Code 与 Claude Desktop 的模型选择器显示供应商与上游模型说明。
+
+### Fork 改动
+
+仅同步上游，fork 既有功能全部保留。
+
 ## [4.0.25] - 2026-11-02
 
 This release adds on-demand MCP connectivity checks, an opt-in guard that pauses official Codex requests routed through CC Switch before the five-hour or weekly quota runs out, automatic exchange rates for the usage page, a sub-agent concurrency limit in the Codex provider form, provider and upstream model descriptions for routed and stacked models in the Claude Code and Claude Desktop model pickers, Kimi Code session deletion and GPT-6.1 Terra pricing. The local router now rejects requests sent from web pages. Fixes cover "Open terminal" inheriting proxy and stack settings, route mode putting the placeholder in `ANTHROPIC_API_KEY`, one attached document breaking every later turn on text-only upstreams, provider form values flickering on Windows, Pi MCP import and subagent usage, models.dev sync failing in proxy-only environments, forced web search rejected by xAI, the tray panel not opening during startup usage import, and mapped Codex requests counted twice.
@@ -1606,6 +1938,26 @@ This release adds on-demand MCP connectivity checks, an opt-in guard that pauses
 - **Tray Panel Did Not Open During Startup Usage Import** (#9154): The panel waited for data that takes the database lock many times, so while session usage import held it the panel never appeared and Quit was unreachable. A warm open shows the previous content and refreshes; a cold open waits at most 100 ms, then shows the header, tabs, Open main window and Quit while the list loads. Panel texts travel with the placement (no database access), and stale placements are ignored.
 - **Mapped Codex Requests Counted Twice** (#7643, fixes #5526): Codex session rows record the client's model alias while proxy rows record the mapped upstream model, so proxy / session dedup never matched. All three dedup paths (session import skip, per-row stats filter, dashboard range JOIN) also match the session model against the proxy row's `request_model` for Codex sessions.
 - **Forced multi_agent_v2 Warning Lingered After Turning Classic Tools Off** (f332b472f, refs #9136): The warning is derived from the current switch state as well, so it never shows while classic sub-agent tools are off (also fixes a flaky `StackSettingsSheet` test).
+
+## [4.0.24-2] - 2026-11-02
+
+### 上游更新
+
+同步到上游 `v4.0.24`，本版新纳入 v4.0.23、v4.0.24。
+
+**v4.0.23**
+
+- Kimi Code、MiniMax Code、Oh My Pi 的供应商编辑器以原生的 TOML / YAML 格式显示该供应商在真实配置文件中的部分。
+- Claude 的思考档位会传给更多 OpenAI 与 Gemini 原生路由的上游，卡片上可选择「推理强度」；账号中心新增「全部刷新」。
+
+**v4.0.24**
+
+- 账号中心新增开关：登录时复制登录链接而不打开默认浏览器，方便每个账号使用独立的浏览器配置。
+- 修复 Claude 路由把 GPT 6.1 Sol / Terra 的 `max` 推理降为 `xhigh`、DeepSeek Harness 选中支持 PDF 输入的模型后不显示第三方供应商、WSL 下托盘无法写入图标时程序退出等问题。
+
+### Fork 改动
+
+- 预设列表收录上游新增的 OpenAI API 官方预设（Claude Code、Claude Desktop、Codex）。
 
 ## [4.0.24] - 2026-11-01
 
@@ -1674,6 +2026,22 @@ This release lets the provider editors of Kimi Code, MiniMax Code and Oh My Pi s
 
 - Pinned Kimi sponsor block in the four READMEs refreshed for K3.1 Pro, with the banner served from the repository (1ddacbd8e).
 
+## [4.0.22-1] - 2026-10-31
+
+### 上游更新
+
+同步到上游 `v4.0.22`，本版新纳入 v4.0.22。
+
+**v4.0.22**
+
+- 新增第 14 个受管应用 DeepSeek Harness：供应商同时写入其 Web 与桌面版配置，MCP、Skills 和全局提示词可同步，支持会话浏览、账号登录与用量导入。
+- 「打开终端」支持跳过权限确认和附加参数；第三方的 Codex 卡片可以直接打开 Codex 终端。
+- WebDAV 配置可以清除；Skills 可以打开所在文件夹。
+
+### Fork 改动
+
+- 新加入的 DeepSeek Harness 沿用 fork 规则：预设列表只保留官方预设。
+
 ## [4.0.22] - 2026-10-30
 
 This release adds DeepSeek Harness as the 14th managed app: providers are written to its Web and Desktop profiles together, MCP, Skills and the global prompt are synced, sessions can be browsed, the Apps page installs, upgrades and uninstalls it, a DeepSeek account can be signed in from the Auth Center with its balance shown, and session usage is imported. Oh My Pi session usage is imported too. Open Terminal gains a skip-permissions option, extra arguments and a Codex launch path; WebDAV settings can be cleared; Skills can open their folder and Discover rows open their docs; Copilot Claude models go through native `/v1/messages` so prompt caching works. Fixes cover Claude account switching on macOS with OAuth MCP servers, adding Claude accounts behind the global proxy, Claude Desktop defaulting new sessions to the Fable tier, MiniMax's exhausted weekly window disappearing, balances of inactive providers not refreshing, proxy requests that loop back into the proxy, Gemini thought signatures and Vertex tool turns, xAI rejecting Codex 0.163's `include` marker, and oversized error bodies stored in the usage log.
@@ -1733,6 +2101,21 @@ This release adds DeepSeek Harness as the 14th managed app: providers are writte
 
 - Contributing guide requires a self-written Human Note (df511e82e); WSL2 checks are manual-only and Antigravity SQLite tests skip when the temp dir lacks SQLite support (03ec9dbb6); a Windows path comparison in an Antigravity test (4ed071500).
 
+## [4.0.21-1] - 2026-10-29
+
+### 上游更新
+
+同步到上游 `v4.0.21`，本版新纳入 v4.0.21。
+
+**v4.0.21**
+
+- Claude Code 可以在多个官方 Claude 订阅账号之间切换：在账号中心添加账号，官方卡片选择其一；绑定的卡片与账号中心显示各账号的套餐和剩余额度。
+- 「打开终端」成为卡片上的按钮；Codex 模型行可以拖动排序；轻量模式在重启后保持。
+
+### Fork 改动
+
+仅同步上游，fork 既有功能全部保留。
+
 ## [4.0.21] - 2026-10-26
 
 This release lets Claude Code switch between several official Claude subscription accounts: accounts are added in the Auth Center through Claude Code's own `claude auth login`, an official card picks one, switching to that card moves its login into Claude Code's default sign-in, and Open Terminal on the card starts `claude` pinned to that account. Bound cards and the Auth Center show each account's plan and remaining quota. Open Terminal becomes a button on the card, Codex model rows can be dragged into order, and lightweight mode survives a restart. Fixes cover managed ChatGPT accounts shown as expired after a restart, Codex routing to the wrong `base_url`, Codex MCP entries carrying `timeout` / `autoApprove`, OpenCode and Grok Build installs under npm 12, Kimi Code usage times, and `models.yml` values with `&`, `*` or `!` refused for Oh My Pi.
@@ -1779,6 +2162,22 @@ This release lets Claude Code switch between several official Claude subscriptio
 
 - Issue and PR templates ask for a required Human Note (#8905); PRs from outside collaborators that change `SCHEMA_VERSION` are closed automatically (#8903); end-to-end proxy tests for inline `<think>` conversion (#8835).
 
+## [4.0.20-1] - 2026-10-25
+
+### 上游更新
+
+同步到上游 `v4.0.20`，本版新纳入 v4.0.20。
+
+**v4.0.20**
+
+- 新增第 13 个受管应用 Oh My Pi：支持供应商、MCP、Skills、提示词与会话，应用页可安装、更新和卸载 `omp`。
+- 应用页分为「已安装」「未安装」两段，已安装的应用可以拖动排序，侧边栏顺序随之变化。
+- 受管的 ChatGPT 账号可以通过浏览器登录；官方 Kimi 卡片可以编辑和移除。
+
+### Fork 改动
+
+- 新加入的 Oh My Pi 沿用 fork 规则：预设列表只保留官方预设；跨应用导入与模型徽章的适用范围与 Pi 系应用一致。
+
 ## [4.0.20] - 2026-10-24
 
 This release adds Oh My Pi as the thirteenth managed app: providers coexist in `models.yml` with enable/remove actions, MCP, Skills, prompts and sessions are supported, and the Apps page installs, updates and uninstalls `omp`. The Apps page is split into installed and not-installed sections, installed apps can be reordered by dragging and the sidebar follows that order. Official Kimi cards can be edited and removed from Kimi Code, and managed ChatGPT accounts can sign in through the browser. Other fixes cover an empty or negative DeepSeek balance shown as an expired plan, missing Kimi Code subagent usage, HTTP 429 on Skills updates, 401 on Pi usage queries with `$NAME` API keys, `<local-command-stdout>` as Claude Code session titles, and window dragging on Linux with app-level window controls.
@@ -1822,6 +2221,21 @@ This release adds Oh My Pi as the thirteenth managed app: providers coexist in `
 
 - **Database schema 22 → 23** (adds `enabled_omp` to `mcp_servers`); the database is backed up before upgrading. Older versions refuse a version-23 database.
 - Oh My Pi is shown in the sidebar by default; turn it off on the Apps page.
+
+## [4.0.19-1] - 2026-10-24
+
+### 上游更新
+
+同步到上游 `v4.0.19`，本版新纳入 v4.0.19。
+
+**v4.0.19**
+
+- 新增第 12 个受管应用 Kimi Code（CLI 与桌面版共用一份配置）：支持供应商增删与设为默认、MCP、Skills、提示词、会话与用量；可在账号中心登录多个 Kimi 官方账号。
+- 用量页重新组织：统一的范围栏、可选的指标条驱动趋势图和热力图，以及可分页的详情面板。
+
+### Fork 改动
+
+- 新加入的 Kimi Code 沿用 fork 规则：预设列表只保留官方预设，跨应用导入时只能作为来源应用，卡片不显示模型徽章与快捷切换。
 
 ## [4.0.19] - 2026-10-23
 
@@ -1871,6 +2285,22 @@ This release adds Kimi Code as the twelfth managed app (the CLI and the desktop 
 - **Database schema 21 → 22** (adds `enabled_kimi` to `mcp_servers` and `skills`); the database is backed up before upgrading. Older versions refuse a version-22 database.
 - Kimi Code is shown in the sidebar by default; turn it off on the Apps page.
 
+## [4.0.18-1] - 2026-10-23
+
+### 上游更新
+
+同步到上游 `v4.0.18`，本版新纳入 v4.0.18。
+
+**v4.0.18**
+
+- 新增第 11 个受管应用 Antigravity CLI（`agy`）：官方登录与第三方 API Key 卡片各自在终端里以该供应商运行 agy；MCP、Skills、提示词可同步，支持会话浏览与恢复、用量导入，应用页可安装、更新和卸载。
+- macOS 的账号中心可以管理多个 Antigravity 账号。
+- 标题旁改为紧凑的连接状态徽标；用量面板的应用筛选项与应用页保持一致。
+
+### Fork 改动
+
+仅同步上游，fork 既有功能全部保留。
+
 ## [4.0.18] - 2026-10-21
 
 This release adds Antigravity CLI (`agy`) as the eleventh managed app. Official-login and third-party API-key cards each open a terminal running agy with that provider; a provider only applies to agy started from its card's Open Terminal, never to a plain `agy` in another terminal. MCP servers, Skills and prompts sync to agy's shared customization folder, sessions can be browsed and resumed, usage is imported from session logs, and the Apps page installs, updates and uninstalls the CLI. On macOS the Auth Center manages several Antigravity accounts: switch agy's sign-in, see each account's quota and bind official cards to an account. Windows in-app updates no longer reboot the machine when a file is in use, the MSI installer makes the desktop shortcut optional, and the header shows the actual connection as a compact mode-colored badge. Fixes cover the router exhausting file descriptors under bursts on macOS, "Restart Codex daemon" failing with `env: node` when launched from Finder, Claude Code sessions staying under their old project after `/cd`, Windows Open Terminal spinning until the console is closed, countdowns on unused Codex quota windows, and unpriced DeepSeek V4.1 Flash requests.
@@ -1913,6 +2343,21 @@ This release adds Antigravity CLI (`agy`) as the eleventh managed app. Official-
 - Antigravity is shown on the Apps page by default and can be hidden there.
 - Antigravity account management in the Auth Center is macOS only; other platforms show no account picker, official cards follow agy's own sign-in, and bindings synced from a Mac are ignored.
 
+## [4.0.17-1] - 2026-10-21
+
+### 上游更新
+
+同步到上游 `v4.0.17`，本版新纳入 v4.0.17。
+
+**v4.0.17**
+
+- 修复 4.0.16 的两个回归：轻量模式会重新释放托盘面板的 WebView（Windows 上 WebView2 进程随之退出）；长时间过期的 ChatGPT 登录被归还后 Codex 不再卡在登录页。
+- 托盘面板优化：在应用之间移动时行保持不动，适配高 DPI 和小尺寸窗口，额度条带重置倒计时，剩余余额显示为绿色；Windows 上左键单击重新打开主窗口。
+
+### Fork 改动
+
+仅同步上游，fork 既有功能全部保留。
+
 ## [4.0.17] - 2026-10-20
 
 This release fixes two regressions from 4.0.16 and polishes the tray panel. Lightweight mode frees the tray panel's WebView again, so WebView2 processes exit on Windows, and Codex no longer gets stuck on the sign-in page after a long-expired stashed ChatGPT login was given back on entering routing. The tray panel keeps its rows in place while hovering between apps, fits high-DPI and small Windows displays, lines up quota bars with a time-until-reset, and shows remaining balances in green; on Windows a left click opens the main window again. The Hermes form now warns when a provider key is one of Hermes' built-in provider ids. Other fixes cover the proxy port staying taken after quitting on Windows, Codex remote compaction usage recorded as zero, MCP servers lost when several are toggled at once, URL-only MCP servers synced to Hermes and OpenCode as empty entries, smart quotes inside valid TOML strings being rewritten, WebDAV sync on Data Capsule, API keys capitalized by macOS, and MSI installs over a portable folder still treated as portable.
@@ -1944,6 +2389,22 @@ This release fixes two regressions from 4.0.16 and polishes the tray panel. Ligh
 - **No database schema change** (still 20).
 - On Windows a left click on the tray icon opens the main window again (it opened the panel in 4.0.16); right click shows the tray style chosen in Settings → General.
 - Codex compaction lines scanned before upgrading stay unbilled; only lines read after the upgrade use the new path.
+
+## [4.0.16-1] - 2026-10-20
+
+### 上游更新
+
+同步到上游 `v4.0.16`，本版新纳入 v4.0.16。
+
+**v4.0.16**
+
+- 托盘变为快捷面板：点击托盘图标打开面板，显示各应用当前使用的供应商、模式、额度和用量；原生菜单仍可在「设置 → 通用 → 托盘样式」中启用。
+- 修复 Codex 聚合模式下会话卡在压缩的问题，以及 Codex 路由时每次重启 CC Switch 都丢失 ChatGPT 登录的问题。
+- OpenCode 新增的卡片支持「设为默认」；「获取 API Key」链接恢复浅蓝色。
+
+### Fork 改动
+
+- 修复：在 macOS 上运行时把托盘样式切到原生菜单后，左键单击不再同时弹出菜单，仍然只切换主窗口。
 
 ## [4.0.16] - 2026-10-19
 
@@ -1994,6 +2455,31 @@ This release turns the tray into a quick panel and fixes a batch of Codex and ro
 - **No database schema change** (still 20).
 - On macOS and Windows the tray icon opens the panel after upgrading; the native menu can be picked under Settings → General → Tray style. On Windows a left click used to open the main window and now opens the panel too; "Open main window" sits at the bottom of the panel.
 - Existing GPT model rows are not migrated. Codex GPT rows saved before 4.0.13 with an auto-filled 1.05M window take effect since #8385; the form shows a note when opened.
+
+## [4.0.15-1] - 2026-10-18
+
+### 上游更新
+
+同步到上游 `v4.0.15`，本版新纳入 v4.0.13、v4.0.14、v4.0.15。
+
+**v4.0.13**
+
+- Claude Desktop 进入与路由应用相同的设备级模式：直连、路由、聚合，已有的映射卡片在启动时迁移为路由。
+- Codex 新增「自动审查模型」选项，自动批准不再发给中转站普遍不提供的隐藏模型；切回直连时会先确认。
+
+**v4.0.14**
+
+- 用量面板新增设置页：按选定货币显示金额（汇率可改），可选择侧边栏「今日」标签显示的内容和请求日志显示的列。
+- 用量页记住上次的标签页、时间范围和图表指标；Claude 卡片的「打开终端」会说明文件夹用途并记住最近打开的目录。
+
+**v4.0.15**
+
+- 修复 Windows 上隐藏应用、配置目录等设置在更新后被重置为默认的问题；更新 Codex 时不再因 `--version` 响应慢而误删健康的安装。
+- macOS 应用图标增加白色圆角底；用量趋势图可选样式。
+
+### Fork 改动
+
+仅同步上游，fork 既有功能全部保留。
 
 ## [4.0.15] - 2026-10-17
 
@@ -2134,6 +2620,27 @@ This release brings Claude Desktop into the same device-level mode as the routin
 - Codex needs a restart after changing the Auto Review model.
 - The 1M preset changes only affect newly added providers; existing cards can tick the 1M checkbox in the model mapping.
 
+## [4.0.12-1] - 2026-10-15
+
+### 上游更新
+
+同步到上游 `v4.0.12`，本版新纳入 v4.0.11、v4.0.12。
+
+**v4.0.11**
+
+- 应用页新增卸载功能：编码客户端可以在 CC Switch 里安装、更新和卸载，并列出各种安装方式的手动卸载命令。
+- 添加供应商和导入链接时，编码套餐的用量查询对所有应用默认开启；修复 Windows 上 MSI 重启后安装、更新命令丢失用户 PATH 的问题。
+
+**v4.0.12**
+
+- 「诊断安装」发现的冲突安装可以选择卸载哪一个；npm 更新前先检查新版本要求的 Node 版本。
+- 新增「本地」预设分组，连接本机的 Ollama、LM Studio、llama.cpp 和 vLLM，回环请求不走代理。
+- 新增土耳其语界面；新增一批云平台的供应商预设。
+
+### Fork 改动
+
+- 预设列表收录上游新增的本机推理预设（Ollama、LM Studio、llama.cpp、vLLM）。
+
 ## [4.0.12] - 2026-10-14
 
 This release rounds out the Apps page: coding clients can be installed, updated and uninstalled there, and conflicting installations found by "Diagnose installs" can now be resolved by uninstalling whichever copy you pick. Updates check the Node version the new release requires before they are offered, and the current Grok Build install layout can be uninstalled. A new Local preset group connects to Ollama, LM Studio, llama.cpp and vLLM on this computer, with loopback requests bypassing the configured proxy, and 14 cloud platforms get presets. Session log scanning drops to every 10 minutes in the background and follows the selected interval while the usage page is open. Turkish joins as a community translation, and unsupported system languages now default to English.
@@ -2206,6 +2713,22 @@ This release adds uninstall to the Apps page, so coding clients can now be insta
 - **Workspace Editor Could Save the Previous File's Content** (#8201): The editor stayed mounted, so after a failed read it kept showing the previously opened file under the new title, and saving wrote that content into the new file. A failed read now returns to the list.
 - **StreamLake International Presets for OpenCode, OpenClaw and Pi**: They pointed at `.../endpoints/${ENDPOINT_ID}/openai`, which the gateway rejects ("Missing Action parameter"); they now use the `.../v1/endpoints` base with the endpoint ID as the model ID.
 
+## [4.0.10-1] - 2026-10-13
+
+### 上游更新
+
+同步到上游 `v4.0.10`，本版新纳入 v4.0.10。
+
+**v4.0.10**
+
+- `ccswitch://` 导入链接：应用未运行时点击的链接不再丢失；链接可以声明 API 格式、导入 Pi 供应商并携带站点图标。
+- 导入确认对话框可以决定是否导入后立即切换；供应商支持自定义图标和「我的图标」。
+- 用量页新增首 token 时间；新增 Sub2API 用量查询模板。
+
+### Fork 改动
+
+仅同步上游，fork 既有功能全部保留。
+
 ## [4.0.10] - 2026-10-13
 
 The sixth patch release on the 4.0 stable line, centered on `ccswitch://` import links. Links clicked while CC Switch is not running are no longer lost; links can declare the API format, import Pi providers and bring the site's own icon; Codex and Grok Build links keep the provider settings carried in their `config.toml` instead of being rebuilt from a fixed template; values that additive apps would expand into commands or local secrets are rejected; and the confirmation dialog lets the user decide whether to switch right away. Site owners get a guide in three languages and an online link generator. Provider icons can be uploaded into a named "My Icons" library, and the usage page shows first-token time, estimated from session logs when routing is off. Fixes cover the routed Claude Code haiku alias being sent with thinking disabled, Codex sessions recorded under the retired `cc-switch-official` provider, Grok Build session titles on third-party providers, empty balances shown as an expired plan, Codex usage after an in-thread model change, settings autosave carrying unconfirmed directories, flicker when opening provider pages on Windows, and MSI upgrades recreating a deleted desktop shortcut.
@@ -2258,6 +2781,22 @@ The sixth patch release on the 4.0 stable line, centered on `ccswitch://` import
 - The `cc-switch-official` session migration runs once per Codex config directory on startup.
 - New presets only affect newly added providers.
 
+## [4.0.9-1] - 2026-10-12
+
+### 上游更新
+
+同步到上游 `v4.0.9`，本版新纳入 v4.0.9。
+
+**v4.0.9**
+
+- 修复：带有没有匹配调用的工具结果的 Codex 会话（例如 Codex 桌面版注入的 create_thread 回执）在严格 Chat 上游（400）和 xAI 原生 Responses（422）上失败的问题。
+- 无法访问主机回环地址的客户端（例如 WSL2 里的 Claude Desktop）可以为本地路由单独设置连接地址。
+- 拉取到的模型改在对话框里选择，可以移除并查看每个模型的参数；Codex 可设置子代理模型与推理强度。
+
+### Fork 改动
+
+仅同步上游，fork 既有功能全部保留。
+
 ## [4.0.9] - 2026-10-11
 
 The fifth patch release on the 4.0 stable line. Codex threads that carry tool results with no matching call, such as the create_thread receipt the Codex desktop app injects into new threads, no longer fail on strict Chat upstreams (HTTP 400) or xAI native Responses (HTTP 422). Clients that cannot reach the host's loopback, such as Claude Desktop sessions in WSL2, can be given a separate connection address for local routing. Fetched models are now picked in a dialog that can also remove them and shows each model's parameters, Codex can set a default sub-agent model and reasoning effort, and the provider forms move field explanations into help tips. Other fixes cover OpenAI-format Claude upstreams receiving `x-api-key`, aggregation compatibility switches, the UI language on cold start, macOS local network access and flicker when opening the provider editor.
@@ -2297,6 +2836,21 @@ The fifth patch release on the 4.0 stable line. Codex threads that carry tool re
 - **No database schema change** (still 20).
 - New presets only affect newly added providers.
 
+## [4.0.8-1] - 2026-10-11
+
+### 上游更新
+
+同步到上游 `v4.0.8`，本版新纳入 v4.0.8。
+
+**v4.0.8**
+
+- 只安装了 Codex 桌面版的用户也能使用 Codex 聚合；官方模型列表不可用时会说明原因，恢复后提示自动消失。
+- Claude、Codex、Grok Build、OpenCode 表单拉取模型时带上已配置的请求头；设置的数据页新增「打开日志」按钮；深色模式文字不再刺眼。
+
+### Fork 改动
+
+仅同步上游，fork 既有功能全部保留。
+
 ## [4.0.8] - 2026-10-10
 
 The fourth patch release on the 4.0 stable line. Codex aggregation works for users who only installed the Codex desktop app, and when the official model list is unavailable the notice now says why and clears itself once the list is back. Model fetching in the Claude, Codex, Grok Build and OpenCode forms sends the configured request headers, Settings > Data gains an "Open log" button, and dark-mode text is less glaring.
@@ -2322,6 +2876,22 @@ The fourth patch release on the 4.0 stable line. Codex aggregation works for use
 ### Upgrade notes
 
 - **No database schema change** (still 20).
+
+## [4.0.7-1] - 2026-10-10
+
+### 上游更新
+
+同步到上游 `v4.0.7`，本版新纳入 v4.0.7。
+
+**v4.0.7**
+
+- 修复 4.0 的回归：同一 OpenAI 用户的 Plus 与 Team 工作区可以再次切换。
+- 额度显示可选择「剩余」或「已用」；支持读取 Codex 压缩的会话文件，并可在设置中开启生成。
+- Codex 的「客户端需要重启」提示覆盖直连与路由切换以及 Windows；修复多处的用量统计。
+
+### Fork 改动
+
+仅同步上游，fork 既有功能全部保留。
 
 ## [4.0.7] - 2026-10-10
 
@@ -2369,6 +2939,22 @@ The third patch release on the 4.0 stable line. Switching between the Plus and T
 - Preset changes only affect new providers: existing Pi / MiniMax Code "火山 Agent Plan" cards keep `/api/coding/v3` until edited.
 - The Codex login stash (`~/.cc-switch/codex-login-stash.json`) is upgraded to the new versioned format on first load.
 
+## [4.0.6-1] - 2026-10-10
+
+### 上游更新
+
+同步到上游 `v4.0.6`，本版新纳入 v4.0.6。
+
+**v4.0.6**
+
+- 供应商页新增搜索按钮，搜索内容可匹配 API 地址。
+- Skills 可在「检查更新」后一键全部更新；额度数字恢复着色，剩余 20% 时显示警告。
+- Codex 聚合新增可选的「经典子代理工具」开关以支持跨供应商子代理；修复经 Chat 转换的路由丢失 Claude Code 最后一条回复等问题。
+
+### Fork 改动
+
+仅同步上游，fork 既有功能全部保留。
+
 ## [4.0.6] - 2026-10-09
 
 The second patch release on the 4.0 stable line. The provider page gains a search button that also matches API addresses, Skills can be updated all at once from the check button, quota numbers are colored again with a 20% warning threshold, and Codex aggregation gets an opt-in classic sub-agent tools toggle for cross-provider sub-agents. Fixes cover the last reply of Claude Code being dropped on Chat-converted routes, Codex aggregation compaction failing on `web_search` history, official models hidden from the aggregation picker by an old CLI on PATH, dangling account bindings after removing a managed ChatGPT account, `claude update` under npm 12, and tray quota rows missing the 5-hour tier.
@@ -2412,6 +2998,32 @@ The second patch release on the 4.0 stable line. The provider page gains a searc
 - **No database schema change** (still 20).
 - Existing Codex sessions on ProxyChat (Chat-converted third-party) or Copilot providers lose the cached `comp_hash` and are compacted once on resume.
 
+## [4.0.5-2] - 2026-10-09
+
+### 上游更新
+
+无新增上游更新（仍基于上游 `v4.0.5`）。
+
+### Fork 改动
+
+- 「模型快捷切换」入口从卡片的更多菜单迁移到卡片名称右侧的当前模型徽章，点击徽章即可打开；更多菜单不再显示该入口。
+
+## [4.0.5-1] - 2026-10-09
+
+### 上游更新
+
+同步到上游 `v4.0.5`，本版新纳入 v4.0.5。
+
+**v4.0.5**
+
+- Codex 可使用 GitHub Copilot 账号（通过账号中心登录并管理 GitHub 账号）。
+- 用量热力图可以回溯到最早记录的那一天，不再只显示最近 53 周。
+- 修复：经 Responses 路由的 Claude Code 子代理被强制进入 worktree；Codex 聚合选择器不显示 GLM 等已配置模型；Linux、Windows 上的若干更新与显示问题。
+
+### Fork 改动
+
+仅同步上游，fork 既有功能全部保留。
+
 ## [4.0.5] - 2026-10-08
 
 The first patch release on the 4.0 stable line. Codex can use a GitHub Copilot account, and the all-time usage heatmap reaches back to the first recorded day. Fixes cover Claude Code sub-agents routed through Responses being forced into worktrees, GLM models hidden from the Codex aggregation picker, Linux deb/rpm auto-updates, Wayland title-bar buttons, blank Windows taskbar pins after an MSI upgrade, and Claude Code npm installs under npm 12.
@@ -2448,6 +3060,21 @@ The first patch release on the 4.0 stable line. Codex can use a GitHub Copilot a
 - **Linux deb/rpm**: install 4.0.5 manually once; auto-update works from then on.
 - **Windows**: if a taskbar pin turns blank after this upgrade, unpin and pin it again once; later upgrades keep the icon.
 
+## [4.0.4-1] - 2026-10-08
+
+### 上游更新
+
+同步到上游 `v4.0.4`，本版新纳入 v4.0.4。
+
+**v4.0.4**
+
+- 4.0 的首个正式版：新安装默认隐藏项目切换器（可在设置中开启）；「关于」卡片上的 Star 提示改为可关闭的独立条。
+- 修复 macOS 应用内更新或切换配置目录后重启时窗口被其它应用遮挡的问题；窄窗口下请求日志的速度列不再被挤出视野。
+
+### Fork 改动
+
+仅同步上游，fork 既有功能全部保留。
+
 ## [4.0.4] - 2026-10-07
 
 The first stable release of 4.0. On top of 4.0.3, macOS restarts after an in-app update or a config-directory change bring the new window to the front, new installs hide the project switcher until it is turned on in Settings, the request log's speed column stays visible in a narrow window, and the About card's star prompt gets its own dismissible strip. See the 4.0.0 to 4.0.3 sections below for everything else in 4.0.
@@ -2472,6 +3099,32 @@ The first stable release of 4.0. On top of 4.0.3, macOS restarts after an in-app
 
 - **No database schema change** (still 20).
 - **This is the first stable 4.0 release**, so 3.x installs update to it through the in-app updater. The full 4.0 notes for 3.x users are in `docs/release-notes/v4.0.4-*.md`.
+
+## [4.0.3-2] - 2026-10-07
+
+### 上游更新
+
+无新增上游更新（仍基于上游 `v4.0.3`）。
+
+### Fork 改动
+
+- 修复：从早期 fork 版本升级上来后，MCP 列表报「no such column」——补齐迁移中缺失的 MiniMax Code 与 Pi 启用列。
+
+## [4.0.3-1] - 2026-10-07
+
+### 上游更新
+
+同步到上游 `v4.0.3`，本版新纳入 v4.0.3。
+
+**v4.0.3**
+
+- Claude Code 映射到 GPT 或 Grok 时，关闭思考后不再以全强度推理；`low` 推理强度在 pro 模型上不再返回 400。
+- Claude Code 新增「自动模式服务器检查」快捷开关（新的第三方供应商默认开启），所有快捷开关都带说明提示。
+- MCP 与提示词编辑器改为整页打开，离开前提示保存未保存内容；备份与恢复显示「其它备份」；模型统计新增成功率和速度。
+
+### Fork 改动
+
+仅同步上游，fork 既有功能全部保留。
 
 ## [4.0.3] - 2026-10-06
 
@@ -2538,6 +3191,22 @@ Fixes and smaller additions on top of 4.0.2. Claude Code mapped to GPT or Grok n
 - **Preset changes only affect newly added providers**: existing MiMo providers in Hermes / OpenClaw keep their model, existing OpenCode Go providers keep their old "Get API Key" link, and existing Claude providers do not gain `CLAUDE_CODE_AUTO_MODE_SERVER` — tick the new toggle to add it.
 - **4.0 preview builds do not update themselves to 4.0.3.** The in-app updater only follows stable releases; download 4.0.3 from its release page.
 
+## [4.0.2-1] - 2026-10-06
+
+### 上游更新
+
+同步到上游 `v4.0.2`，本版新纳入 v4.0.2。
+
+**v4.0.2**
+
+- 修复 4.0 预览版的问题：经 Codex OAuth 桥接使用 ChatGPT 账号的 Claude Code 不再在下一条回复时报 400；其它工具写入的 `model_catalog_json` 不再让 Codex 的模型映射和聚合模型消失。
+- Claude Code 聚合模式下 `/model` 只列出聚合模型；运行中的 Claude Code 无需重启即可应用聚合变更。
+- MCP 服务器可同步到 Pi 1.0；可把拉取到的模型选入 Codex 模型映射表；更新后会弹出简短的版本变化摘要。
+
+### Fork 改动
+
+仅同步上游，fork 既有功能全部保留。
+
 ## [4.0.2] - 2026-10-06
 
 Fixes on top of the 4.0 previews: Claude Code on a ChatGPT account (through the Codex OAuth bridge) no longer breaks with a 400 on its next reply, a `model_catalog_json` left in Codex's `config.toml` no longer hides model mapping or aggregated models, and the time MCP preset starts again. In Claude Code's Aggregation mode, `/model` lists just the aggregated models instead of opening with four identical rows, and a running Claude Code picks up aggregation changes without a restart. MCP servers can now be synced to Pi 1.0, which moves the database schema to 20. After an update, a short dialog now lists what changed in the versions in between. The provider form follows the tab it was opened from, the full Codex form gets the fetched-model picker in its model mapping table, and provider icons with their own background fill the icon box.
@@ -2595,6 +3264,27 @@ Fixes on top of the 4.0 previews: Claude Code on a ChatGPT account (through the 
 - **Claude Code's Aggregation mode needs Claude Code 2.1.243 or later**: The `modelPicker` setting was added in 2.1.243. Earlier versions ignore it, and with gateway discovery no longer turned on, `/model` lists none of the aggregated models; the default model still works, and others can be picked with `/model <id>`.
 - **Database schema 19 → 20**: Adds `mcp_servers.enabled_pi` (default 0), so upgrading writes nothing to Pi until a server is ticked. Once 4.0.2 has opened the database, 4.0.1, 4.0.0 and 3.x refuse it as "database version too new"; the pre-migration copy is saved under `~/.cc-switch/backups/` (`db_backup_*`).
 - **4.0 preview builds do not update themselves to 4.0.2.** The in-app updater only follows stable releases; download 4.0.2 from its release page.
+
+## [4.0.1-1] - 2026-10-06
+
+### 上游更新
+
+同步到上游 `v4.0.1`，本版新纳入 v4.0.0、v4.0.1。
+
+**v4.0.0**
+
+- 重写客户端配置文件的写入方式：切换 Claude Code、Codex、Gemini CLI、Grok Build、Claude Desktop 时只替换端点、凭据、模型、协议等关键字段，Hooks、插件、MCP 等其它内容原样保留。
+- 每个应用各自保存「直连 / 路由」模式（保存在本机的 `live-state.json`），不再备份被改写的配置文件。
+- 新增聚合模式：在同一个 Claude Code 或 Codex 的模型选择器里使用多个供应商的模型。
+
+**v4.0.1**
+
+- 修复 4.0.0 预览版的一批问题：新格式 JSONL 的 Gemini CLI 会话重新可见；OpenCode 为推理模型提供思考变体；上游拒绝请求不再被误报为输出 token 超限。
+- Codex 配置目录位于 WSL 内时不再卡住启动和会话页面；Grok Build 的「获取 API Key」链接打开预设的注册页。
+
+### Fork 改动
+
+仅同步上游，fork 既有功能全部保留。
 
 ## [4.0.1] - 2026-10-05
 
@@ -2824,6 +3514,32 @@ This is a very large release. The core is a ground-up rewrite of how CC Switch w
   6. Test devices should use a separate sync profile or sync off; old and new versions share the same cloud snapshot with no version gate.
 - **What breaks if you skip the steps**: If still routing, the old version sees the `enabled` mirror and re-takes over, and one hot-switch followed by exit permanently overwrites live settings made under the new version; downgrading right after a crash in routing mode makes it rebuild live from the current rows. A leftover `openai_base_url` from the Codex official route is not recognized, and Aggregation ids and catalog history mean nothing to it. Smaller effects: rows synced from an old device can drop `stackModels`, Gemini and Grok "slim" rows are written whole, estimated-speed rows lose the "≈" marker, and the routing-save, no-`Content-Type`, MiniMax empty-argument and Codex `type`-line behaviors return (Codex 0.158+ rejects `type` under `--strict-config`).
 
+## [3.20.4-2] - 2026-09-23
+
+### 上游更新
+
+无新增上游更新（仍基于上游 `v3.20.4`）。
+
+### Fork 改动
+
+- 设置页的「应用可见性 → 侧边面板」新增「批量检测」开关，可隐藏主页顶栏的批量检测入口；关闭时正在进行的批量检测会停止，旧数据默认显示。
+
+## [3.20.4-1] - 2026-09-23
+
+### 上游更新
+
+同步到上游 `v3.20.4`，本版新纳入 v3.20.4。
+
+**v3.20.4**
+
+- 新增第 10 个受管应用 MiniMax Code：写入其原生配置，支持 MCP 双向同步、Skills、提示词库、会话浏览与用量展示。
+- Claude Desktop 第三方配置支持 Linux（含 Flatpak）；OpenCode 供应商表单拉取模型后可搜索并批量添加。
+- 请求日志新增输出速率（每秒 token 数）；修复 Codex 0.154+ 请求在严格 Chat 网关上报 400 等一批代理问题。
+
+### Fork 改动
+
+仅同步上游，fork 既有功能全部保留。
+
 ## [3.20.4] - 2026-09-22
 
 Development since v3.20.3 adds a tenth managed app and a wave of contributed correctness fixes, most of them for Codex through the local proxy. MiniMax Code joins as an additive-mode app (#7383): providers are written into its native `~/.minimax/config.yaml` alongside MiniMax Code's own settings, with bidirectional MCP sync, Skills, an `AGENTS.md` prompt library, a read-only session browser with resume, and session usage in the dashboard, while model selection, login and session deletion stay with MiniMax Code. Claude Desktop 3P configuration now works on Linux, Flatpak builds included (#7331). On the proxy, Codex 0.154+ requests carrying an `additional_tools` item no longer 400 on strict Chat gateways, where the converter had turned it into a `content: null` system message (#7454), a single `detail: "original"` screenshot no longer breaks a Codex session for good (#7476), tools without a description are no longer sent as `null` (#7319, #7378), Claude Code's auto mode classifier works through GitHub Copilot (#5404), models mapped to Grok 4.6 get their reasoning effort again and `/effort xhigh` is no longer dropped (#7318), and `/effort max` stays `max` on GPT-5.6 and GPT-6 Astra instead of being lowered to `xhigh` (#7531). Two Codex account bugs are closed: editing or switching away from a Codex provider that authenticates through its own provider table no longer silently erases its stored API key (#7434), and cards still bound to a ChatGPT account removed from the Auth Center can be rebound or switched away instead of failing every switch, takeover toggle and startup restore (#7395). The request log shows output tokens per second (#3369), the OpenCode provider form can search and bulk-add fetched models (#7515), skills.sh skills whose id differs from their directory and repositories with more than 10,000 files now install (#6381, #7489), the enabled prompt picks up external edits to `CLAUDE.md`/`AGENTS.md` (#7194), OMO with a WSL-hosted OpenCode directory edits the unified config it actually reads (#7550), the About card's tool probes stop hanging on npm metadata and misreading the WSL MOTD as a version (#7346, #7348), and the Windows main window no longer drops out of the taskbar after a silent start (#6348). On the preset side, the domestic Codex presets are refreshed from a Responses API audit (Kimi For Coding on K2.8 Preview with a 1M window, DeepSeek defaulting to `deepseek-flash`), MiniMax CN and BaiLing move to their current official endpoints, AICodeWith's Codex-family endpoint is corrected to `/v1`, Claude Desktop offers the 1M variant on DeepSeek V4 routes, and a handful of presets are added (Kimi Global, FluxA Token Plan, Soshow and four Codex Responses presets). DeepSeek V4 Pro pricing returns to its peak list price after DeepSeek withdrew the V4.1 Flash cutover that v3.20.3 had priced in early, and five previously unpriced models get pricing rows. This release changes the database schema: `SCHEMA_VERSION` 18 → 19 adds an `enabled_mcode` flag to `mcp_servers` and `skills`.
@@ -2907,6 +3623,32 @@ Development since v3.20.3 adds a tenth managed app and a wave of contributed cor
 - **Codex catalog fixes reach Codex on the next provider switch**, when `config.toml` and the catalog file are regenerated: Chat-upstream cards stop advertising `supports_image_detail_original` (#7476); native-Responses cards on `stepfun.com`, `stepfun.ai`, `qianfan.baidubce.com`, `xf-yun.com` and `minimax.cn` get `web_search = "disabled"`; cards on `minimax.cn` get the native Responses catalog; and `Ling-2.6-1T` is declared text-only. Switch away and back once on affected cards. The proxy-side `original` → `auto` downgrade takes effect immediately, including for sessions already poisoned by an earlier image, so no rollout editing is needed.
 - **Pricing**: `grok-4.7`, `glm-5.3-flashx`, `hy4-preview`, `qwen3.8-2.4t-a95b` and `qwen3.8-27b` are new seed rows inserted with `INSERT OR IGNORE` (a row you already added under the same id is kept), so the startup backfill re-prices historical requests under those ids that were recorded at $0; rows with a non-zero cost are left unchanged. The `deepseek-v4-pro` repair only returns the row to 1.32/3.96/0.044 if it is still exactly 0.3/1.2/0.006/0, the values v3.20.3 wrote; customized rows are left alone, but a row set to exactly those values by hand cannot be told apart and is reset too. V4 Pro costs recorded while v3.20.3 was installed are _not_ re-priced — the backfill only recalculates request rows whose recorded total cost is $0 or less and that have token usage — so every V4 Pro request logged under v3.20.3 keeps its Flash-price cost, and only requests after upgrading use the restored price. Grok 4.7 is costed at its <200K base tier; xAI bills prompts of 200K tokens and above at double ($4/$12), which the pricing table does not model.
 
+## [3.20.3-2] - 2026-09-22
+
+### 上游更新
+
+无新增上游更新（仍基于上游 `v3.20.3`）。
+
+### Fork 改动
+
+- 新建或编辑供应商时，可以从其他已启用应用的已有供应商一次性带入名称、备注、官网链接、API Key、请求地址、默认模型和上游 API 格式，其余配置自行填写；编辑时只覆盖这些字段。
+
+## [3.20.3-1] - 2026-09-18
+
+### 上游更新
+
+同步到上游 `v3.20.3`，本版新纳入 v3.20.3。
+
+**v3.20.3**
+
+- 修复一批本地代理与 Codex 集成问题：空的 `reasoning_content` 占位不再让 Claude Code 出现大量空思考块，进度更新消息也不再与工具调用被拆成两轮而导致长任务中断。
+- Claude 供应商编辑器新增「禁用 Artifact 工具」快捷开关；供应商卡片与托盘显示 Claude Fable 的每周用量上限。
+- Kimi 的 Codex 预设改为直连原生 Responses 接口，百炼预设更名为千问AI平台，多个预设更新默认模型。
+
+### Fork 改动
+
+- 左上角的 CC Switch 标识链接改为指向 GitHub 仓库（原为官网地址）。
+
 ## [3.20.3] - 2026-09-11
 
 Development since v3.20.2 is a short, dense cycle: most of it is contributed correctness fixes on the local proxy and the Codex integration, closing issues that had been open for months, plus a round of preset and pricing maintenance. On the proxy, OpenAI-compatible upstreams that keep an empty `reasoning_content` placeholder in every chunk no longer flood Claude Code with empty Thought blocks (#7227), the Codex Responses-to-Chat converter no longer splits a commentary message from its tool calls into two assistant turns — which ended long agent tasks right after a progress update (#7280) — Claude Desktop's one-token model probe is clamped to the Responses API minimum so mapped models stop reporting "not available" (#7287), and Codex image generation under routing picks up three follow-up fixes for pasted full endpoints, mixed-case suffixes and streamed usage (#7177). Two data-integrity bugs are closed: every normal shutdown copied Claude's retry and timeout settings onto the Codex, Gemini and Grok Build proxy rows (#7210), and syncing a universal provider wiped its children's usage script, common-config opt-out and endpoint auto-select and pushed the card to the bottom of the list (#7212). Codex takeover now honors the proxy address when a card omits `model_provider` (#7263), Codex usage import detects growing rollouts on Windows NTFS through a persisted byte cursor (#7219), the tray shows the bound ChatGPT account's quota for managed Codex cards (#7267), and Claude Fable's weekly limit appears in the provider card and tray. The Claude provider editor gains a "Disable Artifact Tool" quick toggle for gateways that reject Claude Code's Artifact tool schema. On the preset side, Kimi's two Codex presets move to native Responses direct-connect, the aggregator Codex presets are refreshed to current catalogs, DashScope/Bailian is rebranded as 千问AI平台 on Qwen 3.8 (#7183), MiniMax defaults move to M3 (#7255), the bundled DeepSeek Codex catalog mirrors the vision-capable `deepseek-flash` (#7286), and the DeepSeek V4 family is repriced to the V4.1 Flash tier. This release does not change the database schema.
@@ -2958,6 +3700,27 @@ Development since v3.20.2 is a short, dense cycle: most of it is contributed cor
 - **Anthropic clients probing a Responses upstream with `max_tokens` 1–15 now send 16**; nothing to configure.
 - **Chat-upstream Codex cards see one prompt-cache miss after upgrading** (#7280): the merged commentary-plus-tool-call message changes the request bytes once; the shape is then stable turn to turn.
 - **Managed Codex cards show quota in the tray by default** when no usage toggle has been saved, matching the provider card; turn the card's usage toggle off to hide it.
+
+## [3.20.2-1] - 2026-09-09
+
+### 上游更新
+
+同步到上游 `v3.20.2`，本版新纳入 v3.20.2。
+
+**v3.20.2**
+
+- 修复一批 Codex 路由下的兼容问题：Grok 模型可通过 xAI 原生 Responses API 使用，切换到 Grok OAuth 卡片不再被拒绝。
+- 修复直接切换第三方供应商并删除 `auth.json` 后 Codex 停留在登录界面的问题；GPT-6 经 Codex OAuth 接管不再被误判为需要更新 Codex。
+- 新增腾讯云 Token Plan、QwenCloud 等供应商预设，并更新多个模型的定价。
+
+### Fork 改动
+
+- 新增供应商连通性测试：在供应商卡片上按模型发起真实请求，表格化勾选测试范围，显示每个模型的耗时与结果，并可查看请求详情。
+- 支持从供应商实时拉取模型列表后搜索添加；顶部图标可对全部供应商批量检测，再次点击即可停止；测试参数按供应商保存。
+- 测试请求按供应商的 API 格式（OpenAI Chat、OpenAI Responses、Gemini 原生等）对齐实际转发链路；旧的连通性探测入口移除。
+- 供应商支持第二个官网链接，主页横排显示两个链接。
+- 托盘图标左键单击切换主窗口显示或隐藏，右键仍弹出菜单。
+- 修复：模型快捷切换弹窗里模型列表无法用滚轮滚动；拉取模型成功后自动展开选择器；切换时同步 Haiku 显示名；允许不选模型、只切换 1M 标记。
 
 ## [3.20.2] - 2026-09-07
 
@@ -3022,6 +3785,24 @@ Development since v3.20.1 is again led by Codex, this time as a wave of compatib
 - **Hermes version probing degrades to "unknown"** rather than a misleading "latest 0.19.0" when GitHub is unreachable and the PyPI fallback is older than your installed build.
 - **Mid-conversation system messages are now forwarded in place** to OpenAI-format upstreams instead of being merged to the front; this is what restores prefix-cache hits, and it matches what Claude Code sends natively. Two consequences: the first request after upgrading changes the prefix bytes, so the cache goes cold once and then recovers; and strict backends that require every system message at the head (the Nvidia/Qwen-style endpoints behind #1881, which answer `System message must be at the beginning`) will fail again on such turns — the removed merge had been introduced for them, and prefix stability and strict-backend compatibility cannot both hold in one global behavior. Report your upstream if it is one of those.
 
+## [3.20.1-1] - 2026-08-29
+
+### 上游更新
+
+同步到上游 `v3.20.1`，本版新纳入 v3.20.1。
+
+**v3.20.1**
+
+- 适配 Codex CLI 0.149：切换第三方供应商改为只写入 `config.toml`，`auth.json` 仅保留官方 ChatGPT 登录信息，避免切换后请求返回 401。
+- 切换 Codex 供应商时自动修复 0.149 无法加载的旧配置结构，并在切换前预检，不再出现「提示切换成功但 Codex 无法启动」。
+- 用量面板新增「自动扫描会话日志」开关；macOS 终端列表新增 Otty；可识别 OpenCode Go 订阅用量。
+
+### Fork 改动
+
+- 供应商右键菜单新增「移到最顶部」「移到最底部」；新建的供应商默认插入到第二位。
+- Claude 表单的默认模型移到请求地址下方的快捷区域，输入、1M 勾选、快捷设置和拉取模型无需再展开高级选项。
+- 修复：用快捷设置把各角色统一为默认模型后，编辑供应商时高级选项被误展开。
+
 ## [3.20.1] - 2026-08-28
 
 This release is dominated by two Codex storylines. The first is an urgent compatibility break: Codex CLI 0.149 stopped letting custom providers inherit ambient credentials from `auth.json`, turning third-party switches made in the old default mode into 401 errors (#6744). Rather than patching around it, cc-switch now switches Codex providers config-only — the key travels in the provider's own `config.toml` table, `auth.json` returns to being purely the official ChatGPT login file — and a whole family of legacy config shapes 0.149 refuses to load is repaired on every switch, with a new preflight refusing unloadable shapes instead of reporting a "successful" switch Codex cannot start from. The second is account safety: two members of the same ChatGPT Team workspace no longer overwrite each other in the Auth Center (#6780, fixes #2245) — existing managed accounts need one re-login (see upgrade notes). Around them: provider edits now always reach the live config file (#6779), the Codex edit dialog no longer shows another provider's key (#6534), restores no longer wipe hand-written prompt files (#6810), the usage dashboard gains an auto/manual session-scan toggle plus an incremental byte-cursor scanner (a 12 MB active session file: 6.04 s → 9.3 ms) behind this release's schema migration (v17 → v18), and Otty joins the macOS terminal picker (#6620).
@@ -3073,6 +3854,21 @@ This release is dominated by two Codex storylines. The first is an urgent compat
 - **Universal provider saves can now fail loudly**: if a live config file cannot be written for an app whose active provider is the generated child, the save reports an error naming the app; the database record is still saved — retry the sync or switch that app's provider once.
 - **Existing TeamoRouter providers keep `api.teamorouter.com`**: re-add from the preset or edit the base URL to move to `.cn`.
 - **OpenCode Go usage auto-enables only for providers added after this release**: for an existing card, open its usage-script settings and pick the Token Plan template → OpenCode Go once.
+
+## [3.20.0-1] - 2026-08-20
+
+### 上游更新
+
+Fork 首个 Release，基于上游 v3.20.0。
+
+### Fork 改动
+
+- 应用更名为 CC Switch (Fork)，macOS 窗口标题同步显示新名称。
+- 移除应用内自动更新：「检查更新」和数据库升级界面改为跳转到 GitHub Releases 页面，手动下载新版。
+- 供应商卡片显示当前使用的模型徽章，点击徽章可打开模型快捷切换弹窗，直接切换该供应商的模型。
+- Claude 供应商表单：请求格式下拉移到请求地址右侧，模型映射表头新增「1M」全选，并支持搜索选择模型。
+- 添加供应商时的预设列表只保留官方预设，其余预设不再显示。
+- 设置页可分别控制侧边栏各面板（Skills、会话记录、MCP、提示词）是否显示，工具栏按钮随之联动。
 
 ## [3.20.0] - 2026-08-18
 

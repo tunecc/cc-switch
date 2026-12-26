@@ -164,7 +164,7 @@ rebase 时需 **保留 fork 侧改动** 的文件清单：
 | `src/components/ui/table.tsx` | fork 保留的上游已删组件（v4.0.32 起）：上游 `#9492` 以「上游自己已无引用」为由删除，fork 的 `src/components/providers/ConnectivityTestDialog.tsx` 仍使用其 6 个组件（`Table`/`TableBody`/`TableCell`/`TableHead`/`TableHeader`/`TableRow`），该文件只依赖 `react` 与 `lib/utils` 的 `cn`。整文件保留；连通性测试弹窗不为此改写成非表格布局。若后续上游重新引入同名组件，按 §3.2 取上游并保持弹窗引用 |
 | `src-tauri/capabilities/default.json` | fork 移除 `updater:default` 权限（保留 fork 版） |
 | `README.md` | fork 重写版（记录 fork 差异与构建说明，整文件保留；README_ZH/DE/JA 为共享文件按 §3.2 处理） |
-| `CHANGELOG.md` | fork 更新日志（仅在 fork 侧确有改动时整文件保留；v4.0.4 同步实测 fork 在同步区间未改过该文件，直接取上游版本落地） |
+| `CHANGELOG.md` | 上游段落随上游；fork 段落（`## [X.Y.Z-N]`）按 §5「发版公告」维护：2026-12-26 起每个 fork Release 都有一段中文公告，Release 正文由 `scripts/release-notes.mjs` 从这里提取，所以每轮同步 fork 侧都会改这个文件（上游段落在上、fork 段落紧贴各自的上游基线段落，两侧按位置取并集） |
 | `.comet/config.yaml` | Comet 工作流配置（整文件保留） |
 | `docs/superpowers/` | Superpowers 计划/报告产物（整目录保留） |
 | `docs/openspec/` | OpenSpec change 产物目录（整目录保留，由协调者管理） |
@@ -746,3 +746,7 @@ rebase 时需 **保留 fork 侧改动** 的文件清单：
 - 同步使某项 fork 差异新增、变化或消失时，在同一轮直接修改 README 的对应主题；不要在 README 新增「本轮同步」章节。
 - README 末尾只保留当前版本号、上游同步入口和维护约定的一句话说明。
 - 本文 §4.x 中「README 新增第 N 节」等记载是当轮同步的历史记录；2026-12-22 起 README 已改为按主题组织的差异文档，不再维护逐轮章节。
+- **发版公告（2026-12-26 起）**：每次 fork 发版——包括上游同步的收尾提交——必须在同一提交里给 `CHANGELOG.md` 添加该版本的 fork 段落 `## [X.Y.Z-N] - YYYY-MM-DD`，日期为该版本 GitHub Release 的发布日（东八区）。段落放在它所基于的上游版本段落之上，同一上游版本的多个 fork 版本按 `-N` 从大到小排列。只写两节：`### 上游更新`（相对上一个 fork Release 新纳入的上游版本，每个 1–3 条中文要点，取自上游对应段落；没有则写「无新增上游更新（仍基于上游 `vX.Y.Z`）」）与 `### Fork 改动`（用户可见的 fork 新增、变化与修复，一行一条；CI、文档、测试与同步内部维护不写；纯同步版本写「仅同步上游，fork 既有功能全部保留」）。上游自己的段落保持英文原样，不翻译、不改写。没有发布 GitHub Release 的 tag 不单独成段，其内容并入下一个发布的版本。
+- **Release 正文由 CI 读取**：`release.yml` 的 `publish-release` 任务稀疏检出 `CHANGELOG.md` 与 `scripts/release-notes.mjs`，用 `node scripts/release-notes.mjs <tag>` 把该段落渲染成 Release 正文（标题、官网提示、下载列表与未签名说明都在脚本里）。段落缺失时 CI 输出 `::warning::` 并回退到脚本内的旧模板，发版不中断——漏写段落的 Release 会以没有更新内容的模板发出，事后补上段落，再执行 `node scripts/release-notes.mjs <tag> > /tmp/body.md && gh release edit <tag> --notes-file /tmp/body.md`。本地预览同一命令即可。
+- **公告守卫**：`tests/config/releaseNotes.test.ts` 校验 fork 段落的标题格式、唯一性、两节结构与全文降序，要求每个 fork 段落都对应 `package.json` 的当前版本或测试里 `PUBLISHED_RELEASES` 清单上的一个已发布版本（反之亦然），并在 `package.json` 的当前版本没有段落时失败。所以发版时要同时把不再是最新的那个版本号加进 `PUBLISHED_RELEASES`；发版前必须跑过它。
+- **同步时 `CHANGELOG.md` 的冲突**：上游把新段落加在文件顶部，fork 的历史同步与发版提交都改过顶部，所以每轮重放几乎必停。重放历史提交时按 §3.2 处理：取上游为底，叠加该提交自己带来的 fork 段落（保留它当时的中间态，不为旧提交补写新格式的段落）；收尾提交把终态整理成「上游新段落 + 既有 fork 段落原样 + 本轮新增的 fork 段落」，两侧段落按各自版本的位置取并集，不删除、不改写任何一侧的段落，段落之间保持一个空行。
