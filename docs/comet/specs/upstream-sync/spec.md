@@ -28,7 +28,7 @@ fork 的构建标识、DevPanel、README 差异清单、模型徽章与快捷切
 
 ## Requirement: 上游删除文件去向与 fork 测试守卫
 
-对上游本轮删除或重命名的文件逐个给出处置（跟删 / fork 自用并登记 / 迁移）；knip 保持在门禁中。`src/components/ui/table.tsx` 为上游删除、fork 自用保留并在 `scripts/sync-invariants.json` 的 `upstream_deleted_kept` 登记；常驻脚本对 `previous..target` 逐个核对去向，fork 仍存在但未登记或清单陈旧即失败。fork 自己的测试文件（相对上游目标独立的文件，当前 23 个）与关键 fork 测试段（当前含 `gemini_auth.rs` 的 3 个 Packycode 测试与 `tray/tests.rs` 左键契约测试）必须登记在脚本清单中，缺失、新增未登记或上游同路径回归都会失败；每轮冲突解决前后逐段对照，不得被上游重写静默冲掉。
+对上游本轮删除或重命名的文件逐个给出处置（跟删 / fork 自用并登记 / 迁移），并把处置表写入当轮验证报告；knip 保持在门禁中。`src/components/ui/table.tsx` 为上游删除、fork 自用保留并在 `scripts/sync-invariants.json` 的 `upstream_deleted_kept` 登记；常驻脚本对 `previous..target` 逐个核对去向，fork 仍存在但未登记或清单陈旧即失败。fork 自己的测试文件（相对上游目标独立的文件，当前 23 个）与关键 fork 测试段（当前含 `gemini_auth.rs` 的 3 个 Packycode 测试与 `tray/tests.rs` 左键契约测试）必须登记在脚本清单中，缺失、新增未登记或上游同路径回归都会失败；每轮冲突解决前后逐段对照，不得被上游重写静默冲掉。
 
 ## Requirement: fork-only locale 键来历
 
