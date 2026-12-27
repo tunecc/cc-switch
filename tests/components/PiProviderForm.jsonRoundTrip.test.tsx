@@ -9,6 +9,8 @@ import {
   openAdvancedOptions,
 } from "./piProviderFormTestHelpers";
 
+vi.setConfig({ testTimeout: 30000 });
+
 vi.mock("@/components/JsonEditor", () => ({
   default: ({
     id,

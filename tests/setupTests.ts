@@ -11,8 +11,10 @@ import "./msw/tauriMocks";
 // logging while the component quietly takes its error path.
 const unhandledRequests: string[] = [];
 
-// 表单组件测试验证表单逻辑（与上游一致）；测试里把 IS_FORK_BUILD 固定为 false，
+// 表单组件测试验证表单逻辑（与上游一致）；测试环境默认把 IS_FORK_BUILD 固定为 false，
 // 关掉 fork 专属的窗口标题与 DevPanel 入口，避免它们干扰组件测试。
+// 需要验证 fork 分支的用例应在对应测试文件里显式声明自己的 mock/覆盖方式，
+// 不要把这里的默认值改成 true（会连带打开 DevPanel 等 fork 专属入口）。
 vi.mock("@/config/forkBuild", () => ({
   IS_FORK_BUILD: false,
 }));

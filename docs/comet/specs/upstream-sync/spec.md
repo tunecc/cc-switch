@@ -12,7 +12,7 @@
 
 ## Requirement: fork 行为保真
 
-fork 的构建标识、DevPanel、README 差异清单、模型徽章与快捷切换（含 Grok Build 原生格式）、Claude 自动审查模型同步、供应商连通性测试、跨应用导入六个字段、双官网链接、供应商右键完整菜单与置顶置底、添加供应商左键自定义/右键预设且自定义只应用一次、侧栏面板显隐、批量测试面板、托盘左键切换主窗口及原生菜单左键契约均保持。预设过滤终态为白名单文件删除、表单只过滤 `hidden`。updater 与 `stream_check` 可达链路、fork CI 裁剪、tunecc repository、`createUpdaterArtifacts: false` 和 `codegen-units = 1` 不恢复或改变；`Cargo.toml` 相对上游只保留版本、repository、移除 `tauri-plugin-updater` 和 `codegen-units = 1` 四处差异。上游对更新按钮或其他更新器链路的修复不得把已关闭的更新器重新打开。v4.0.59 同步后删除的 Linux RPM 更新模块保持删除。
+fork 的构建标识、DevPanel、README 差异清单、模型徽章与快捷切换（含 Grok Build 原生格式）、Claude 自动审查模型同步、供应商连通性测试、跨应用导入六个字段、双官网链接、供应商右键完整菜单与置顶置底、添加供应商左键自定义/右键预设且自定义只应用一次、侧栏面板显隐、批量测试面板、托盘左键切换主窗口及原生菜单左键契约均保持。预设白名单与 `hidden` 字段/过滤均已删除，预设 id 仍按原数组下标编号。应用内更新链路（`UpdateContext`/`updater`/检查更新 UI）与 `stream_check` 可达性探测链路保持移除（`stream_check_logs` 仅保留兼容表结构与旧行清理），不恢复；`table.tsx` 由 fork 自维护（见 `docs/HOW_TO_REBASE_UPSTREAM.md` §4）。`tunecc` repository、`createUpdaterArtifacts: false` 和 `codegen-units = 1` 当前保持；`Cargo.toml` 相对上游只保留版本、repository、移除 `tauri-plugin-updater` 和 `codegen-units = 1` 四处差异。上游对更新按钮或其他更新器链路的修复不得把已关闭的更新器重新打开。v4.0.59 同步后删除的 Linux RPM 更新模块保持删除。
 
 ## Requirement: 功能重叠决策
 
@@ -25,6 +25,10 @@ fork 的构建标识、DevPanel、README 差异清单、模型徽章与快捷切
 ## Requirement: 保真核对与验证
 
 `scripts/fidelity-v462.py` 以上游目标、上一版 tag、同步前 fork 和候选四个参照，逐文件核对增删行多重集、共同差异文件集、fork 差异面与 locale 键序，所有残差逐行归因。前端执行 typecheck、format、knip 与低并发分批测试；后端执行 fmt、无锁与锁定 check、clippy 与分线程测试；结果按实际命令、目录、状态和日志引用记录，失败或环境阻塞不作为通过。不得把分批测试写成一次整跑 `pnpm test:unit`。
+
+## Requirement: 归档提交只放文档
+
+Comet 归档提交（`chore(native): archive ...` / `chore: archive ...`）只包含 `docs/comet/archive/<date>-<change>/` 下的文档与流程产物，不得混入源码、测试、配置、locale 或普通文档修复；这些改动必须在归档前单独提交。历史提交 `fda5ccced`（2026-08-21）曾把源码改动混入归档提交，属于不可改写历史的已知欠账，不追溯重写；自本规格起所有新归档提交遵守本要求。
 
 ## Requirement: 交付边界
 

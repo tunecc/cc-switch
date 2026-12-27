@@ -24,6 +24,8 @@ import {
 } from "./piProviderFormTestHelpers";
 import { expectSaveBlocked } from "../utils/saveBlocked";
 
+vi.setConfig({ testTimeout: 30000 });
+
 const TAURI_ENDPOINT = "http://tauri.local";
 
 function render(

@@ -229,6 +229,12 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Fetch upstream README baseline
+        run: |
+          upstream_tag="v$(node -p "require('./package.json').version.replace(/-[0-9]+$/, '')")"
+          # fork 的 origin 不包含上游 tag，从上游公开仓库浅取目标版本基线
+          git fetch --depth=1 https://github.com/farion1231/cc-switch.git "refs/tags/${upstream_tag}:refs/tags/${upstream_tag}"
+
       # 只有 build:renderer 写 dist/，其余 4 项为只读检查；并发跑完再按项回放日志，避免输出交错。
       - name: Run frontend checks & node unit tests
         shell: bash
@@ -333,6 +339,12 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Fetch upstream README baseline
+        run: |
+          upstream_tag="v$(node -p "require('./package.json').version.replace(/-[0-9]+$/, '')")"
+          # fork 的 origin 不包含上游 tag，从上游公开仓库浅取目标版本基线
+          git fetch --depth=1 https://github.com/farion1231/cc-switch.git "refs/tags/${upstream_tag}:refs/tags/${upstream_tag}"
 
       - name: Run README parity test
         run: pnpm test:unit --project=node-unisolated tests/config/readmeParity.test.ts

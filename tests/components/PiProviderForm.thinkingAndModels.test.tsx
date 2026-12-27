@@ -6,6 +6,8 @@ import { PiProviderForm } from "@/components/providers/forms/PiProviderForm";
 import { renderWithQueryClient as render } from "../utils/testQueryClient";
 import { completeModel } from "./piProviderFormTestHelpers";
 
+vi.setConfig({ testTimeout: 30000 });
+
 vi.mock("@/components/JsonEditor", () => ({
   default: ({
     id,

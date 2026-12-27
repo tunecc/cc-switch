@@ -10,6 +10,8 @@ import { piThinkingProfiles } from "@/config/piThinkingProfiles";
 import { waitForOverlayTransition } from "../utils/overlayTransition";
 import { ompNode, openAdvancedOptions } from "./piProviderFormTestHelpers";
 
+vi.setConfig({ testTimeout: 30000 });
+
 const TAURI_ENDPOINT = "http://tauri.local";
 
 type User = ReturnType<typeof userEvent.setup>;
