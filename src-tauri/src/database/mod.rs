@@ -28,7 +28,6 @@
 //!     ├── proxy.rs
 //!     ├── settings.rs
 //!     ├── skills.rs
-//!     ├── stream_check.rs
 //!     ├── universal_providers.rs
 //!     └── usage_rollup.rs
 //! ```

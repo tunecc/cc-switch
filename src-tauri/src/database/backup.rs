@@ -586,6 +586,9 @@ impl Database {
         if let Err(e) = Self::tidy_backup_dir() {
             log::warn!("Periodic backup retention failed: {e}");
         }
+        if let Err(e) = self.cleanup_old_stream_check_logs(7) {
+            log::warn!("Periodic stream_check_logs cleanup failed: {e}");
+        }
         if let Err(e) = self.rollup_and_prune(30) {
             log::warn!("Periodic rollup_and_prune failed: {e}");
         }
@@ -599,6 +602,22 @@ impl Database {
         self.shrink_memory();
 
         backup_result
+    }
+
+    /// 清理历史 `stream_check_logs` 残留行（表仅为兼容旧库保留，无写入方）。
+    fn cleanup_old_stream_check_logs(&self, retain_days: i64) -> Result<u64, AppError> {
+        let cutoff = chrono::Utc::now().timestamp() - retain_days * 86400;
+        let conn = lock_conn!(self.conn);
+        let deleted = conn
+            .execute(
+                "DELETE FROM stream_check_logs WHERE tested_at < ?1",
+                [cutoff],
+            )
+            .map_err(|e| AppError::Database(e.to_string()))?;
+        if deleted > 0 {
+            log::info!("Cleaned up {deleted} stream_check_logs older than {retain_days} days");
+        }
+        Ok(deleted as u64)
     }
 
     /// 生成一致性快照备份，返回备份文件路径（不存在主库时返回 None）

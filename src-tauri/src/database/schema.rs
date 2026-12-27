@@ -5752,7 +5752,7 @@ mod tests {
         )?;
         assert_eq!(skill_values, (1, 0));
 
-        // 已是 v24 的库重跑迁移必须是 no-op
+        // 已是最新版本的库重跑迁移必须是 no-op
         Database::apply_schema_migrations_on_conn(&conn)?;
         Ok(())
     }
@@ -5799,7 +5799,7 @@ mod tests {
         assert!(Database::has_column(&conn, "mcp_servers", "enabled_omp")?);
         assert!(!Database::has_column(&conn, "skills", "enabled_omp")?);
 
-        // 已是 v24 的库重跑迁移必须是 no-op
+        // 已是最新版本的库重跑迁移必须是 no-op
         Database::apply_schema_migrations_on_conn(&conn)?;
         Ok(())
     }
@@ -5974,7 +5974,7 @@ mod tests {
             "parser_state"
         )?);
 
-        // 已是 v25 的库重跑迁移必须是 no-op
+        // 已是最新版本的库重跑迁移必须是 no-op
         Database::apply_schema_migrations_on_conn(&conn)?;
         Ok(())
     }
