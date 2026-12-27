@@ -17,7 +17,7 @@
  * 同时删除 L-15 的 16 个更新域无引用上游键（`autoUpdate.*` 11 个、`settings.updating` /
  * `settings.portableUpdateHint` / `settings.updateFailed`、`dbUpgrade.preparing` /
  * `dbUpgrade.downloading`），它们不属于 fork 专属键清单。
- * 生成方法见 docs/HOW_TO_REBASE_UPSTREAM.md §4.17。
+ * 生成方法见 docs/HOW_TO_REBASE_UPSTREAM.md §4.32。
  */
 export const FORK_ONLY_LOCALE_KEYS: ReadonlySet<string> = new Set([
   "connectivityCheck.batchHint",
