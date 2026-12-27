@@ -5,6 +5,21 @@ All notable changes to CC Switch will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.62-2] - 2026-12-27
+
+### 上游更新
+
+无新增上游更新（仍基于上游 `v4.0.62`）。
+
+### Fork 改动
+
+- 修复 ZCode 表单跨应用导入后请求地址与密钥丢失的问题，未映射的应用不再出现入口可用但静默不写入。
+- 修复托盘左键切换与隐藏行为：隐藏主窗口时保存窗口状态并广播可见性变化（macOS 全屏先退出全屏），面板打开或刚失焦时左键优先收起面板而不误切主窗口。
+- 修复 Claude 表单 Stack 布局高级区在非 Copilot 供应商下被误隐藏，以及部分官方供应商缺少「上游格式」与直连格式警告的问题。
+- 修复模型快捷切换剥离 Haiku 的 1M 标记，以及表头一键勾选 1M 未跳过空模型与 Copilot 禁用行的问题。
+- 修复数据库版本过新恢复界面显示可升级判断与状态自相矛盾的问题，统一引导前往发布页下载新版。
+- 修复供应商卡片右键菜单显示「测试连通性」的条件与卡片不一致的问题。
+
 ## [4.0.62-1] - 2026-12-26
 
 ### 上游更新
