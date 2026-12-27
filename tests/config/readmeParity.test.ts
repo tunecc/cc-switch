@@ -42,7 +42,7 @@ const sponsorRows = (text: string) =>
 
 // 本仓库的 README.md 是 fork 专属页面，英文基准改为上游目标 tag 的 README.md；
 // 目标 tag 由 package.json 版本去掉 `-N` 后缀推导（如 4.0.62-1 → v4.0.62）。
-// CI 的 frontend-tests 与 readme-parity job 会在测试前浅取该 tag。
+// CI 的 frontend 与 readme-parity job 会在测试前浅取该 tag。
 const packageVersion = (JSON.parse(read("package.json")) as { version: string })
   .version;
 const UPSTREAM_TAG = `v${packageVersion.replace(/-\d+$/, "")}`;

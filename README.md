@@ -116,7 +116,7 @@
 
 **CI 边界**
 
-- fork 仓库为 `tunecc/cc-switch`；`ci.yml` 相对上游保留 `macos-15-intel` runner 与 5 处 `continue-on-error` 等 CI 边界（WSL2 契约测试与 nextest 是上游自带；定时与手动触发当前沿用上游），发布链路只覆盖上述两个平台。
+- fork 仓库为 `tunecc/cc-switch`；`ci.yml` 相对上游保留 `macos-15-intel` runner、5 处 `continue-on-error`，以及 `frontend` / `readme-parity` job 浅取上游 README 基线等 CI 边界（WSL2 契约测试与 nextest 是上游自带；定时与手动触发沿用上游），发布链路只覆盖上述两个平台。
 - 当前 `Cargo.toml` 保持 `codegen-units = 1`，不采纳上游的 16。
 - CI 失败且存在「零步骤即被取消」的 job（hosted runner 容量问题）时自动重跑，最多 4 轮；真实代码失败不触发。
 

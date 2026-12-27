@@ -1,0 +1,64 @@
+{
+  "upstream_deleted_kept": {
+    "src/components/ui/table.tsx": "上游 v4.0.32 #9492 删除；fork ConnectivityTestDialog 仍使用，整文件保留（HOW_TO §4）"
+  },
+  "config_diff_expected": {
+    "src-tauri/Cargo.toml": { "added": 3, "deleted": 6 },
+    ".github/workflows/ci.yml": { "added": 21, "deleted": 2 },
+    ".github/workflows/release.yml": { "added": 125, "deleted": 809 }
+  },
+  "cargo_required": [
+    "codegen-units = 1",
+    "repository = \"https://github.com/tunecc/cc-switch\""
+  ],
+  "cargo_forbidden": ["tauri-plugin-updater"],
+  "ci_required": ["macos-15-intel", "schedule:", "workflow_dispatch:"],
+  "ci_continue_on_error_expected": 5,
+  "release_required": [
+    "github.repository == 'tunecc/cc-switch'",
+    "contains(github.ref_name, '-')"
+  ],
+  "fork_only_locale_dynamic_keys": [
+    "connectivityTest.requestUrl",
+    "connectivityTest.requestHeaders",
+    "connectivityTest.requestBody",
+    "connectivityTest.responseHeaders",
+    "connectivityTest.responseBody"
+  ],
+  "fork_test_files": [
+    "src/utils/grokBuildModelConfig.test.ts",
+    "src/utils/providerModelUtils.test.ts",
+    "tests/components/AddProviderDialog.entry.test.tsx",
+    "tests/components/ConnectivityTestDialog.test.tsx",
+    "tests/components/DatabaseUpgrade.test.tsx",
+    "tests/components/ProviderCard.modelBadge.test.tsx",
+    "tests/components/ProviderCard.websiteLinks.test.tsx",
+    "tests/components/ProviderForm.crossAppImport.test.tsx",
+    "tests/components/ProviderImportEntry.test.tsx",
+    "tests/components/ProviderPresetSelector.autoPick.test.tsx",
+    "tests/components/SearchableModelMultiPicker.test.tsx",
+    "tests/components/SearchableModelPickerScroll.test.tsx",
+    "tests/components/addProviderEntryTestUtils.tsx",
+    "tests/components/connectivityEntry.test.ts",
+    "tests/config/addProviderEntryCopy.test.ts",
+    "tests/config/releaseNotes.test.ts",
+    "tests/hooks/useConnectivityProbe.test.ts",
+    "tests/hooks/useConnectivityTest.test.ts",
+    "tests/integration/App.addProviderEntry.test.tsx",
+    "tests/lib/connectivityTestSettings.test.ts",
+    "tests/lib/providerModelIds.test.ts",
+    "tests/lib/providerSchema.websiteUrl2.test.ts",
+    "tests/utils/providerImport.test.ts"
+  ],
+  "fork_test_segments": {
+    "src-tauri/src/services/provider/gemini_auth.rs": [
+      "detects_packycode_from_second_website_url",
+      "second_website_url_with_packyapi_keyword_also_matches",
+      "unrelated_second_website_url_stays_generic"
+    ],
+    "src-tauri/src/tray/tests.rs": [
+      "tray_left_click_never_opens_the_menu",
+      "tray_left_click_hide_reuses_close_to_tray_path"
+    ]
+  }
+}
