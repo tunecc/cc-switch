@@ -73,6 +73,11 @@ export function listProviderModelIds(
  *
  * 与 `listProviderModelIds` 的回退口径一致；当前模型可能不在
  * modelCatalog 清单里，调用方需自行判断 `modelIds.includes(...)`。
+ *
+ * 与 `utils/providerModelUtils.ts` 的 `getCurrentModel` 有意不同：
+ * `getCurrentModel` 用于卡片当前模型展示，claude 优先 Sonnet 再回退
+ * `ANTHROPIC_MODEL`；本函数用于连通性测试弹窗自动勾选，只读取
+ * `ANTHROPIC_MODEL` 以保持与模型清单回退口径一致。
  */
 export function currentProviderModelId(
   settingsConfig: Record<string, any> | undefined,

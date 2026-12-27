@@ -96,13 +96,11 @@ const grokPresetEntries: Array<{
   preset: GrokBuildProviderPreset;
 }> = [
   { id: GROKBUILD_OFFICIAL_PROVIDER_ID, preset: grokBuildOfficialPreset },
-  // 先按原数组下标编号，再过滤 hidden：添加对话框按 id 里的下标回查预设
-  ...grokBuildProviderPresets
-    .map((preset, index) => ({
-      id: `grokbuild-${index}`,
-      preset,
-    }))
-    .filter((entry) => !entry.preset.hidden),
+  // 按原数组下标编号：添加对话框按 id 里的下标回查预设
+  ...grokBuildProviderPresets.map((preset, index) => ({
+    id: `grokbuild-${index}`,
+    preset,
+  })),
 ];
 
 export function GrokBuildProviderForm({
@@ -372,7 +370,6 @@ export function GrokBuildProviderForm({
   });
   const importEntry = (
     <ProviderImportEntry
-      appId="grokbuild"
       sources={importSources}
       isEditMode={Boolean(initialData)}
       onImport={handleProviderImport}

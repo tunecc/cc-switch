@@ -148,7 +148,6 @@ interface ProviderPresetSelectorProps {
   barAction?: React.ReactNode;
   /** Claude 官方预设不能跳授权中心（配置目录在 WSL，或状态还没读到）：留在表单里 */
   claudeOfficialBlocked?: boolean;
-  categoryHint?: ReactNode;
   /** 渲染在预设按钮区上方的额外入口（例如跨应用导入按钮行） */
   extraActions?: ReactNode;
 }

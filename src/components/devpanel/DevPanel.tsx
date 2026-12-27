@@ -1,4 +1,6 @@
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { getVersion } from "@tauri-apps/api/app";
 import {
   Dialog,
   DialogContent,
@@ -9,8 +11,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { DEV_PANEL_ENABLED } from "@/config/forkBuild";
 
-// fork 仓库版本号（与 package.json/Cargo.toml/tauri.conf.json 三处保持一致）
-const FORK_VERSION = "3.19.2-fork.1";
+let devPanelVersionCache: string | null = null;
 
 interface DevPanelProps {
   open: boolean;
@@ -24,6 +25,25 @@ interface DevPanelProps {
  */
 export function DevPanel({ open, onOpenChange }: DevPanelProps) {
   const { t } = useTranslation();
+  const [version, setVersion] = useState<string | null>(
+    () => devPanelVersionCache,
+  );
+
+  useEffect(() => {
+    let active = true;
+    void getVersion()
+      .then((appVersion) => {
+        devPanelVersionCache = appVersion;
+        if (active) setVersion(appVersion);
+      })
+      .catch((error) => {
+        console.error("[DevPanel] Failed to load app version", error);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   if (!DEV_PANEL_ENABLED) return null;
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -46,7 +66,7 @@ export function DevPanel({ open, onOpenChange }: DevPanelProps) {
               <div className="text-muted-foreground">
                 {t("devpanel.version")}
               </div>
-              <div className="font-medium font-mono">{FORK_VERSION}</div>
+              <div className="font-medium font-mono">{version ?? "—"}</div>
             </div>
             <div>
               <div className="text-muted-foreground">

@@ -7,6 +7,7 @@ import {
   extractCodexExperimentalBearerToken,
 } from "@/utils/codexConfigUtils";
 import { parseGrokBuildConfig } from "@/utils/grokBuildConfig";
+import { asTrimmedString } from "@/utils/providerImport";
 
 /** 凭据预检结果：base_url + api_key，缺任一则拉取按钮禁用 */
 export interface ProviderCredentials {
@@ -18,9 +19,6 @@ const asRecord = (value: unknown): Record<string, any> | undefined =>
   value && typeof value === "object" && !Array.isArray(value)
     ? (value as Record<string, any>)
     : undefined;
-
-const asTrimmedString = (value: unknown): string =>
-  typeof value === "string" ? value.trim() : "";
 
 // 按当前模型读取语义对齐：codex 走 pickCodexApiKey 同款回退
 // （auth.OPENAI_API_KEY 缺失时读 config.toml 的 experimental_bearer_token）。

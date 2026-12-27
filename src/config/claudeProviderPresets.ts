@@ -66,9 +66,6 @@ export interface ProviderPreset extends PresetFamilyFields {
   // 是否需要 OAuth 认证（而非 API Key）
   requiresOAuth?: boolean;
 
-  // 是否在 UI 中隐藏该预设（预设仍存在，仅不在列表中显示）
-  hidden?: boolean;
-
   // 获取模型列表使用的完整 URL（覆写自动候选逻辑）
   // 缺省时后端基于 baseURL 自动尝试 /v1/models、/models 以及剥离已知兼容子路径后的变体。
   modelsUrl?: string;

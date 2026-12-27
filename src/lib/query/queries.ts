@@ -9,7 +9,7 @@ import { usageKeys } from "@/lib/query/usage";
 import { extractErrorMessage } from "@/utils/errorUtils";
 export { useSettingsQuery } from "./settings";
 
-const sortProviders = (
+export const sortProviders = (
   providers: Record<string, Provider>,
 ): Record<string, Provider> => {
   const sortedEntries = Object.values(providers)

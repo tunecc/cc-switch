@@ -2,15 +2,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { connectivityProbeProvider } from "@/lib/api/connectivity-test";
 import { getConnectivityTestSettings } from "@/lib/connectivityTestSettings";
 import { listProviderModelIds } from "@/lib/providerModelIds";
-import { NON_PROBE_PROVIDER_TYPES } from "@/components/providers/connectivityEntry";
+import {
+  NON_PROBE_PROVIDER_TYPES,
+  PROBE_SUPPORTED_APPS,
+} from "@/components/providers/connectivityEntry";
 import type { AppId } from "@/lib/api";
 import type { Provider } from "@/types";
 
 /** 批量探针并发度（设计 D5：前端控制并发 5） */
 const PROBE_CONCURRENCY = 5;
-
-/** 首期仅 claude / codex 支持真实请求连通性测试 */
-const PROBE_SUPPORTED_APPS: ReadonlySet<AppId> = new Set(["claude", "codex"]);
 
 /** 探针状态：waiting（排队）→ running → success | error */
 export type ConnectivityProbeStatus =
@@ -50,7 +50,7 @@ function probeModelId(appId: AppId, provider: Provider): string | undefined {
  * 中断池。结果仅存内存态，appId 切换自动清空。
  *
  * Tauri invoke 无法从 JS 真正取消，停止语义由 runId 代次实现：stopProbe /
- * clear / 新一轮 probeAll / appId 切换都会推进代次，在途请求返回后按代次
+ * 新一轮 probeAll / appId 切换都会推进代次，在途请求返回后按代次
  * 丢弃过期写入，worker 也不再拉起排队项。
  */
 export function useConnectivityProbe(appId: AppId) {
@@ -122,7 +122,7 @@ export function useConnectivityProbe(appId: AppId) {
       };
 
       // 手写并发池：N 个 worker 循环取 next++ 项，单项失败不中断；
-      // 代次推进（停止/清空/新一轮/appId 切换）后 worker 不再拉起排队项
+      // 代次推进（停止/新一轮/appId 切换）后 worker 不再拉起排队项
       let next = 0;
       const worker = async (): Promise<void> => {
         for (;;) {
@@ -158,10 +158,5 @@ export function useConnectivityProbe(appId: AppId) {
     });
   }, []);
 
-  const clear = useCallback(() => {
-    runIdRef.current++;
-    setResults({});
-  }, []);
-
-  return { results, probeAll, stopProbe, clear };
+  return { results, probeAll, stopProbe };
 }

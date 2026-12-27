@@ -88,11 +88,6 @@ describe("useConnectivityProbe", () => {
     ]) {
       expect(result.current.results[skipped]).toBeUndefined();
     }
-
-    act(() => {
-      result.current.clear();
-    });
-    expect(result.current.results).toEqual({});
   });
 
   it("probes the saved defaultTestModelId before the first catalog model", async () => {

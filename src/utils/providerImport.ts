@@ -82,7 +82,7 @@ const asRecord = (value: unknown): Record<string, unknown> | undefined =>
     ? (value as Record<string, unknown>)
     : undefined;
 
-const asTrimmedString = (value: unknown): string =>
+export const asTrimmedString = (value: unknown): string =>
   typeof value === "string" ? value.trim() : "";
 
 const firstNonEmpty = (...values: string[]): string =>

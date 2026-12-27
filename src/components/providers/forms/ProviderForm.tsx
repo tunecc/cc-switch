@@ -233,7 +233,10 @@ import { useHermesLiveProviderIds } from "@/hooks/useHermes";
 import { useZcodeLiveProviderIds } from "@/hooks/useZcode";
 import { useProvidersQuery } from "@/lib/query/queries";
 import { resolveCodexOfficialIdentity } from "@/utils/providerCapabilities";
-import { isProviderImportSupported } from "@/utils/providerImport";
+import {
+  asTrimmedString,
+  isProviderImportSupported,
+} from "@/utils/providerImport";
 import { parseZcodeConfig } from "./helpers/zcodeFormUtils";
 import { normalizeEnabledCodexChatEffortParam } from "./helpers/codexChatReasoning";
 import { appHas } from "@/config/appSpecs";
@@ -372,15 +375,6 @@ const asRecord = (value: unknown): Record<string, unknown> =>
   value && typeof value === "object" && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : {};
-// 跨应用导入的同步辅助：从配置对象里取字符串字段，缺省按空串处理。
-const asRecordOrEmpty = (value: unknown): Record<string, unknown> =>
-  value && typeof value === "object" && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : {};
-
-const asTrimmedString = (value: unknown): string =>
-  typeof value === "string" ? value.trim() : "";
-
 const KEBAB_KEY = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 // ZCode 的 providerId 允许字母、数字、连字符、冒号、下划线
 const ZCODE_KEY = /^[a-zA-Z0-9:_-]+$/;
@@ -1113,18 +1107,15 @@ function ProviderFormFull({
   );
 
   const presetEntries = useMemo(() => {
-    // 先按原数组下标编号，再过滤 hidden：AddProviderDialog / useProviderCategory
-    // 按 id 里的下标回查原始预设数组，先过滤会让其后的预设全部错位
+    // 按原数组下标编号：AddProviderDialog / useProviderCategory 按 id 里的下标回查预设
     const entriesFor = <T extends PresetEntry["preset"]>(
       presets: T[],
       idPrefix: string,
     ): PresetEntry[] =>
-      presets
-        .map((preset, index) => ({
-          id: `${idPrefix}-${index}`,
-          preset,
-        }))
-        .filter((entry) => !entry.preset.hidden);
+      presets.map((preset, index) => ({
+        id: `${idPrefix}-${index}`,
+        preset,
+      }));
     if (appId === "codex") {
       return entriesFor(codexProviderPresets, "codex");
     } else if (usesGeminiStyleForm(appId)) {
@@ -2909,10 +2900,10 @@ function ProviderFormFull({
             return;
           }
           opencodeForm.handleOpencodeBaseUrlChange(
-            asTrimmedString(asRecordOrEmpty(settingsConfig.options).baseURL),
+            asTrimmedString(asRecord(settingsConfig.options).baseURL),
           );
           opencodeForm.handleOpencodeApiKeyChange(
-            asTrimmedString(asRecordOrEmpty(settingsConfig.options).apiKey),
+            asTrimmedString(asRecord(settingsConfig.options).apiKey),
           );
           return;
         }
@@ -2965,7 +2956,7 @@ function ProviderFormFull({
             handleSettingsConfigChange(JSON.stringify(nextConfig, null, 2));
             return;
           }
-          const options = asRecordOrEmpty(settingsConfig.options);
+          const options = asRecord(settingsConfig.options);
           zcodeForm.handleZcodeBaseUrlChange(asTrimmedString(options.baseURL));
           zcodeForm.handleZcodeApiKeyChange(asTrimmedString(options.apiKey));
           zcodeForm.handleZcodeNameChange(fields.name);
@@ -2977,7 +2968,6 @@ function ProviderFormFull({
   });
   const importEntry = isProviderImportSupported(appId) ? (
     <ProviderImportEntry
-      appId={appId}
       sources={importSources}
       isEditMode={isEditMode}
       onImport={handleProviderImport}

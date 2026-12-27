@@ -282,9 +282,10 @@ describe("preset families", () => {
   });
 
   it("preserves every visible Claude preset when grouping families", () => {
-    const claudeEntries = providerPresets
-      .map((item, index) => ({ id: `claude-${index}`, preset: item }))
-      .filter((entry) => !entry.preset.hidden);
+    const claudeEntries = providerPresets.map((item, index) => ({
+      id: `claude-${index}`,
+      preset: item,
+    }));
     const groupedIds = groupPresetRows(claudeEntries).flatMap((row) =>
       row.versions.map((entry) => entry.id),
     );
@@ -294,9 +295,10 @@ describe("preset families", () => {
   });
 
   it("orders plans and regions as the design does where a family says so", () => {
-    const claudeEntries = providerPresets
-      .map((item, index) => ({ id: `claude-${index}`, preset: item }))
-      .filter((entry) => !entry.preset.hidden);
+    const claudeEntries = providerPresets.map((item, index) => ({
+      id: `claude-${index}`,
+      preset: item,
+    }));
     const versionsOf = (family: string) =>
       groupPresetRows(claudeEntries)
         .find((row) => row.family === family)
@@ -337,7 +339,7 @@ describe("preset families", () => {
       ).find((item) => item.family === family);
       return row ? presetVersionLayout(row.versions) : undefined;
     };
-    const claude = providerPresets.filter((item) => !item.hidden);
+    const claude = providerPresets;
 
     expect(layoutOf(claude, "kimi")).toEqual({
       kind: "grid",

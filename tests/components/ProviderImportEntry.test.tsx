@@ -47,7 +47,6 @@ const sources: ProviderImportSource[] = [
 
 const renderEntry = (
   overrides: Partial<{
-    appId: Parameters<typeof ProviderImportEntry>[0]["appId"];
     isEditMode: boolean;
     onImport: (appId: string, provider: Provider) => void;
   }> = {},
@@ -55,7 +54,6 @@ const renderEntry = (
   const onImport = overrides.onImport ?? vi.fn();
   render(
     <ProviderImportEntry
-      appId={overrides.appId ?? "codex"}
       sources={sources}
       isEditMode={overrides.isEditMode ?? false}
       onImport={onImport}
@@ -71,22 +69,9 @@ describe("ProviderImportEntry", () => {
     expect(screen.getByRole("button", { name: /Codex/ })).toBeInTheDocument();
   });
 
-  it("renders nothing for an app without an explicit import mapping", () => {
-    const { container } = render(
-      <ProviderImportEntry
-        appId="dsh"
-        sources={sources}
-        isEditMode={false}
-        onImport={vi.fn()}
-      />,
-    );
-    expect(container).toBeEmptyDOMElement();
-  });
-
   it("renders nothing when there is no source app", () => {
     const { container } = render(
       <ProviderImportEntry
-        appId="codex"
         sources={[]}
         isEditMode={false}
         onImport={vi.fn()}
@@ -149,7 +134,7 @@ describe("ProviderImportEntry", () => {
 
   it("confirming imports the selected provider from the right app", async () => {
     const user = userEvent.setup();
-    const { onImport } = renderEntry({ appId: "codex" });
+    const { onImport } = renderEntry();
 
     await user.click(screen.getByRole("button", { name: /Claude/ }));
     await user.click(await screen.findByText("Relay One"));
@@ -182,7 +167,7 @@ describe("ProviderImportEntry", () => {
 
   it("summarises only the six importable fields and never the model or api format", async () => {
     const user = userEvent.setup();
-    renderEntry({ appId: "codex" });
+    renderEntry();
 
     await user.click(screen.getByRole("button", { name: /Claude/ }));
     await user.click(await screen.findByText("Relay One"));
@@ -200,7 +185,7 @@ describe("ProviderImportEntry", () => {
 
   it("shows the six-field migration description", async () => {
     const user = userEvent.setup();
-    renderEntry({ appId: "codex" });
+    renderEntry();
 
     await user.click(screen.getByRole("button", { name: /Claude/ }));
 
@@ -213,7 +198,7 @@ describe("ProviderImportEntry", () => {
 
   it("omits absent optional fields from the summary", async () => {
     const user = userEvent.setup();
-    renderEntry({ appId: "codex" });
+    renderEntry();
 
     await user.click(screen.getByRole("button", { name: /Codex/ }));
     await user.click(await screen.findByText("Relay Two"));

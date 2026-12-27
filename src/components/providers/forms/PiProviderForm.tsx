@@ -893,15 +893,13 @@ export function PiProviderForm({
     handleSettingsConfigChange(json);
   };
 
-  // 先按原数组下标编号，再过滤 hidden：添加对话框按 id 里的下标回查预设
+  // 按原数组下标编号：添加对话框按 id 里的下标回查预设
   const presetEntries = useMemo(
     () =>
-      presets
-        .map((preset, index) => ({
-          id: `pi-${index}`,
-          preset,
-        }))
-        .filter((entry) => !entry.preset.hidden),
+      presets.map((preset, index) => ({
+        id: `pi-${index}`,
+        preset,
+      })),
     [presets],
   );
 
@@ -1006,7 +1004,6 @@ export function PiProviderForm({
   });
   const importEntry = (
     <ProviderImportEntry
-      appId={appId}
       sources={importSources}
       isEditMode={isEdit}
       onImport={handleProviderImport}

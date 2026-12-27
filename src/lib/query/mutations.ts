@@ -22,7 +22,10 @@ import { openclawKeys } from "@/hooks/useOpenClaw";
 import { invalidateHermesProviderCaches } from "@/hooks/useHermes";
 import { invalidateZcodeProviderCaches } from "@/hooks/useZcode";
 import { proxyKeys } from "@/lib/query/proxy";
-import { CLAUDE_DESKTOP_STATUS_QUERY_KEY } from "@/lib/query/queries";
+import {
+  CLAUDE_DESKTOP_STATUS_QUERY_KEY,
+  sortProviders,
+} from "@/lib/query/queries";
 import { usageKeys } from "@/lib/query/usage";
 import { sessionKeys } from "@/lib/query/sessions";
 import { invalidatePiProviderCaches } from "@/lib/query/pi";
@@ -37,25 +40,10 @@ import { qoderEdition } from "@/config/qoder";
 import { workbuddyEdition } from "@/config/workbuddy";
 import type { ProvidersQueryData } from "@/lib/query/queries";
 
-// 与 useDragSort / queries 中的排序保持一致：sortIndex 缺失视为末尾，再按
-// createdAt、名称兜底。新增供应商插入顶部前需据此确定现有显示顺序。
+// 直接复用 queries 的上游排序，避免“插入顶部”与列表显示顺序漂移。
 const sortProvidersForInsert = (
   providers: Record<string, Provider>,
-): Provider[] =>
-  Object.values(providers).sort((a, b) => {
-    const indexA = a.sortIndex ?? Number.MAX_SAFE_INTEGER;
-    const indexB = b.sortIndex ?? Number.MAX_SAFE_INTEGER;
-    if (indexA !== indexB) {
-      return indexA - indexB;
-    }
-
-    const timeA = a.createdAt ?? 0;
-    const timeB = b.createdAt ?? 0;
-    if (timeA === timeB) {
-      return a.name.localeCompare(b.name, "zh-CN");
-    }
-    return timeA - timeB;
-  });
+): Provider[] => Object.values(sortProviders(providers));
 
 function extractClientConfigChanged(
   result: ProviderMutationResult | boolean | undefined,

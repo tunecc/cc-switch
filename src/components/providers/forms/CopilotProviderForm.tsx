@@ -92,10 +92,11 @@ import type { ProviderFormProps } from "./ProviderForm";
 
 const PRESETS = [
   { id: COPILOT_OFFICIAL_PRESET_ID, preset: copilotOfficialPreset },
-  // 先编号再过滤：id 必须保持上游原始数组下标，过滤不得改变编号。
-  ...copilotProviderPresets
-    .map((preset, index) => ({ id: String(index), preset }))
-    .filter(({ preset }) => !preset.hidden),
+  // id 按上游原始数组下标编号。
+  ...copilotProviderPresets.map((preset, index) => ({
+    id: String(index),
+    preset,
+  })),
 ];
 
 const DEFAULT_EFFORT = "default";

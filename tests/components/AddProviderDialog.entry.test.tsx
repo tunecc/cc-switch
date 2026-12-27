@@ -166,7 +166,6 @@ type CatalogPreset = AnyPreset & {
   name: string;
   nameKey?: string;
   family?: string;
-  hidden?: boolean;
 };
 
 /** 各应用的预设目录（agy 复用 Gemini 的目录） */
@@ -271,11 +270,12 @@ function savedNameOf(appId: AppId, preset: CatalogPreset): string {
 /** 选择页一行的名字：有 `nameKey` 的显示翻译，其余显示 `name`（测试里 t 返回键名） */
 const rowNameOf = (preset: CatalogPreset) => preset.nameKey ?? preset.name;
 
-/** 目录里的预设按原数组下标编号、滤掉 hidden 之后，在选择页应有的行名 */
+/** 目录里的预设按原数组下标编号后，在选择页应有的行名 */
 function expectedRowLabels(appId: AppId): string[] {
-  const entries: PresetEntry[] = CATALOGS[appId]
-    .map((preset, index) => ({ id: String(index), preset }))
-    .filter((entry) => !entry.preset.hidden);
+  const entries: PresetEntry[] = CATALOGS[appId].map((preset, index) => ({
+    id: String(index),
+    preset,
+  }));
   return groupPresetRows(entries).map((row) =>
     String(presetRowName(row, (key) => key)),
   );

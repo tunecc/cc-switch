@@ -2,13 +2,23 @@ import type { AppId } from "@/lib/api";
 
 /**
  * 动态端点供应商类型：端点随 OAuth token 运行时解析，不可探测。
- * 与后端 `is_probe_capable`（`commands/connectivity_test.rs:39-50`）同口径，
- * `useConnectivityProbe` / `shouldShowTestEntry` 三处共用。
+ * `shouldShowTestEntry` / `useConnectivityProbe` 与后端 `is_probe_capable`
+ * 共用此判定。
  */
 export const NON_PROBE_PROVIDER_TYPES: ReadonlySet<string> = new Set([
   "codex_oauth",
   "xai_oauth",
   "github_copilot",
+]);
+
+/**
+ * 首期仅 claude / codex 支持真实请求连通性测试。
+ * 应用范围仅前端限制；后端 `is_probe_capable`
+ * （`commands/connectivity_test.rs:39-50`）按 provider 判定，不按 app 限制。
+ */
+export const PROBE_SUPPORTED_APPS: ReadonlySet<AppId> = new Set([
+  "claude",
+  "codex",
 ]);
 
 /**
@@ -21,7 +31,8 @@ export const NON_PROBE_PROVIDER_TYPES: ReadonlySet<string> = new Set([
  * 不可探测。其余应用（gemini / opencode / openclaw / hermes / pi /
  * grokbuild / claude-desktop 等）暂未接入。
  *
- * 与 `useConnectivityProbe` / 后端 `is_probe_capable` 三处同口径。
+ * 应用范围由 `PROBE_SUPPORTED_APPS` 统一维护；后端 `is_probe_capable`
+ * 按 provider 判定，不按应用限制。
  *
  * 纯函数，便于单元测试与在 ProviderCard / ProviderList 之间复用同一判定。
  */
@@ -31,7 +42,7 @@ export function shouldShowTestEntry(
   providerType?: string,
 ): boolean {
   return (
-    (appId === "claude" || appId === "codex") &&
+    PROBE_SUPPORTED_APPS.has(appId) &&
     providerCategory !== "official" &&
     !NON_PROBE_PROVIDER_TYPES.has(providerType ?? "")
   );

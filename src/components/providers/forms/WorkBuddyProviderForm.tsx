@@ -80,10 +80,11 @@ const MODEL_OWNERS_KEY = ["workbuddy", "modelOwners"] as const;
 
 const PRESET_ENTRIES = [
   { id: OFFICIAL_PRESET_ID, preset: workbuddyOfficialPreset },
-  // 先编号再过滤：id 必须保持上游原始数组下标，过滤不得改变编号。
-  ...workbuddyProviderPresets
-    .map((preset, index) => ({ id: String(index), preset }))
-    .filter(({ preset }) => !preset.hidden),
+  // id 按上游原始数组下标编号。
+  ...workbuddyProviderPresets.map((preset, index) => ({
+    id: String(index),
+    preset,
+  })),
 ];
 
 const presetById = (id: string): WorkBuddyProviderPreset | undefined =>

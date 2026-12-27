@@ -109,10 +109,11 @@ export function McodeProviderForm({
 }: ProviderFormProps) {
   const { t } = useTranslation();
   const presets = appId === "dsh" ? dshProviderPresets : mcodeProviderPresets;
-  // 编号按上游原始数组下标，hidden 过滤排在编号之后
-  const directoryEntries = presets
-    .map((preset, index) => ({ id: String(index), preset }))
-    .filter(({ preset }) => !preset.hidden);
+  // 编号按上游原始数组下标
+  const directoryEntries = presets.map((preset, index) => ({
+    id: String(index),
+    preset,
+  }));
   const presetEntries = [
     // DeepSeek 账号和 Kimi 一样放在「账号登录」组：选中后去授权中心登录，不新建供应商
     ...(appId === "dsh"
@@ -280,7 +281,6 @@ export function McodeProviderForm({
   const importEntry =
     appId === "mcode" ? (
       <ProviderImportEntry
-        appId="mcode"
         sources={importSources}
         isEditMode={Boolean(initialData)}
         onImport={handleProviderImport}

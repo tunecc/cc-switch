@@ -458,13 +458,10 @@ export function ClaudeDesktopProviderForm({
 
   const presetEntries = useMemo<PresetEntry[]>(
     () =>
-      // 先编号再过滤 hidden：AddProviderDialog 按 id 里的原数组下标回查预设
-      claudeDesktopProviderPresets
-        .map((preset, index) => ({
-          id: `claude-desktop-${index}`,
-          preset,
-        }))
-        .filter((entry) => !entry.preset.hidden),
+      claudeDesktopProviderPresets.map((preset, index) => ({
+        id: `claude-desktop-${index}`,
+        preset,
+      })),
     [],
   );
 
@@ -740,7 +737,6 @@ export function ClaudeDesktopProviderForm({
   });
   const importEntry = (
     <ProviderImportEntry
-      appId="claude-desktop"
       sources={importSources}
       isEditMode={Boolean(initialData)}
       onImport={handleProviderImport}

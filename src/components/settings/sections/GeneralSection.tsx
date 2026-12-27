@@ -11,6 +11,7 @@ import {
   Wrench,
 } from "lucide-react";
 import type { SettingsFormState } from "@/hooks/useSettings";
+import { DEFAULT_VISIBLE_SIDEBAR_PANELS } from "@/config/appConfig";
 import { LANGUAGES, type Language } from "@/i18n/languages";
 import { useTheme } from "@/components/theme-provider";
 import { SegmentedControl } from "@/components/ui/segmented-control";
@@ -436,13 +437,8 @@ function SidebarPanelPillRow({
   onAutoSave: GeneralSectionProps["onAutoSave"];
 }) {
   const { t } = useTranslation();
-  const panels = settings.visibleSidebarPanels ?? {
-    skills: true,
-    sessions: true,
-    mcp: true,
-    prompts: true,
-    batchTest: true,
-  };
+  const panels =
+    settings.visibleSidebarPanels ?? DEFAULT_VISIBLE_SIDEBAR_PANELS;
   const toggle = (key: keyof typeof panels) =>
     void onAutoSave({
       visibleSidebarPanels: { ...panels, [key]: !panels[key] },
