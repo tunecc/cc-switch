@@ -2796,7 +2796,7 @@
     "versionInfo": "Datenbank v{{db}} · App unterstützt v{{supported}}",
     "dbPath": "Datenbankdatei",
     "checking": "Suche nach verfügbaren Updates …",
-    "updateAvailable": "Version v{{version}} ist verfügbar; nach der Aktualisierung können Sie fortfahren.",
+    "updateAvailable": "Laden Sie die neueste Version von der Releases-Seite herunter, installieren Sie sie und starten Sie die App neu.",
     "incompatibleTitle": "Eine Aktualisierung behebt das nicht",
     "incompatibleDescription": "Sie verwenden bereits die neueste Version, aber die Datenbank (v{{db}}) ist weiterhin neuer, als diese App unterstützt (v{{supported}}). Sie wurde vermutlich von einem Drittanbieter-Client oder einem neueren Build erstellt, daher lässt sich die offizielle App durch eine Aktualisierung nicht kompatibel machen.",
     "upgradeNow": "App aktualisieren",

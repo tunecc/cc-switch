@@ -802,6 +802,11 @@ export function ProviderList({
     return provider.id === currentProviderId;
   };
 
+  const testHandlerFor = (provider: Provider) =>
+    shouldShowTestEntry(appId, provider.category, provider.meta?.providerType)
+      ? handleTest
+      : undefined;
+
   const renderCard = (provider: Provider, presentation: CardPresentation) => (
     <SortableProviderCard
       key={`${appId}:${provider.id}`}
@@ -822,15 +827,7 @@ export function ProviderList({
           ? undefined
           : onOpenTerminal
       }
-      onTest={
-        shouldShowTestEntry(
-          appId,
-          provider.category,
-          provider.meta?.providerType,
-        )
-          ? handleTest
-          : undefined
-      }
+      onTest={testHandlerFor(provider)}
       isTesting={probeResults[provider.id]?.status === "running"}
       connectivityProbe={probeResults[provider.id]}
       onContextMenu={(event) => handleProviderContextMenu(event, provider.id)}
@@ -917,6 +914,12 @@ export function ProviderList({
   const showListHeader =
     !hostedSearch && (Boolean(leadSection?.title) || isSearchOpen);
 
+  const contextMenuEntry = contextMenu
+    ? (sections
+        .flatMap((section) => section.items)
+        .find((item) => item.provider.id === contextMenu.providerId) ?? null)
+    : null;
+
   // 卡片列表铺满主区域，和页头同宽
   return (
     <div className="space-y-4">
@@ -996,22 +999,24 @@ export function ProviderList({
       {contextMenu && (
         <ProviderContextMenu
           menu={contextMenu}
-          items={(() => {
-            const entry = sections
-              .flatMap((section) => section.items)
-              .find((item) => item.provider.id === contextMenu.providerId);
-            if (!entry) return null;
-            return {
-              provider: entry.provider,
-              presentation: entry.presentation,
-            };
-          })()}
+          items={
+            contextMenuEntry
+              ? {
+                  provider: contextMenuEntry.provider,
+                  presentation: contextMenuEntry.presentation,
+                }
+              : null
+          }
           onMoveTop={() => moveProviderToTopQuick(contextMenu.providerId)}
           onMoveBottom={() => moveProviderToBottomQuick(contextMenu.providerId)}
           onClose={closeContextMenu}
           onDelete={onDelete}
           onDuplicate={onDuplicate}
-          onTest={handleTest}
+          onTest={
+            contextMenuEntry
+              ? testHandlerFor(contextMenuEntry.provider)
+              : undefined
+          }
           isTesting={probeResults[contextMenu.providerId]?.status === "running"}
           onConfigureUsage={onConfigureUsage}
         />
@@ -1072,7 +1077,7 @@ interface ProviderContextMenuProps {
   onClose: () => void;
   onDelete: (provider: Provider) => void;
   onDuplicate: (provider: Provider) => void;
-  onTest: (provider: Provider) => void;
+  onTest?: (provider: Provider) => void;
   isTesting: boolean;
   onConfigureUsage?: (provider: Provider) => void;
 }
@@ -1122,7 +1127,7 @@ function ProviderContextMenu({
             presentation={items.presentation}
             onDelete={() => onDelete(items.provider)}
             onDuplicate={() => onDuplicate(items.provider)}
-            onTest={() => onTest(items.provider)}
+            onTest={onTest ? () => onTest(items.provider) : undefined}
             isTesting={isTesting}
             onConfigureUsage={
               onConfigureUsage

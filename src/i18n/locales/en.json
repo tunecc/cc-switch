@@ -2859,7 +2859,7 @@
     "versionInfo": "Database v{{db}} · App supports v{{supported}}",
     "dbPath": "Database file",
     "checking": "Checking for available updates…",
-    "updateAvailable": "Version v{{version}} is available; upgrading will let you continue.",
+    "updateAvailable": "Download the latest version from the releases page, install it, and restart.",
     "incompatibleTitle": "Upgrading won't fix this",
     "incompatibleDescription": "You are already on the latest version, but the database (v{{db}}) is still newer than this app supports (v{{supported}}). It was likely created by a third-party client or a newer build, so upgrading the official app cannot make it compatible.",
     "upgradeNow": "Upgrade app",

@@ -9,7 +9,6 @@ import {
   ExternalLink,
   FolderOpen,
   Loader2,
-  AlertTriangle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -25,48 +24,35 @@ interface DatabaseUpgradeProps {
   };
 }
 
-// checking: 启动时检查是否有可用更新
-// upgradable: 有可用更新，跳转发布页后可手动升级解决
-// incompatible: 已是最新版本但数据库仍过新（可能来自第三方客户端），升级无法解决
+// checking: 启动时检查可用更新
+// upgradable: 引导前往发布页手动下载升级
 // error: 打开发布页失败
-type Phase = "checking" | "upgradable" | "incompatible" | "error";
+type Phase = "checking" | "upgradable" | "error";
 
 /**
  * 数据库版本过新（应用过旧）时的应用内恢复界面。
  *
- * 启动时先检查是否有可用更新：
- * - 有 → 提供「升级应用」按钮，直接打开 GitHub Releases 让用户手动下载安装。
- * - 无 → 说明当前已是最新版本但数据库仍不兼容（通常由第三方客户端或更高版本创建），
- *   升级无法解决，及时提醒用户备份后改用兼容客户端或等待官方支持。
+ * fork 已关闭内置更新，也不根据版本号判断是否可升级：检查结束后统一提供
+ * 「升级应用」按钮，直接打开 GitHub Releases 让用户手动下载安装并重启。
  */
 export function DatabaseUpgrade({ payload }: DatabaseUpgradeProps) {
   const { t } = useTranslation();
   const [phase, setPhase] = useState<Phase>("checking");
-  const [availableVersion, setAvailableVersion] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const dbVersion = payload.db_version;
   const supportedVersion = payload.supported_version;
 
-  // 启动时检查可用更新，决定 upgradable / incompatible
+  // 启动时检查可用更新；无论检查结果或失败都允许前往发布页手动升级
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        const version = await invoke<string | null>(
-          "check_app_update_available",
-        );
-        if (cancelled) return;
-        if (version) {
-          setAvailableVersion(version);
-          setPhase("upgradable");
-        } else {
-          setPhase("incompatible");
-        }
+        await invoke<string | null>("check_app_update_available");
       } catch {
-        // 检查失败（如离线）：仍允许尝试升级，避免完全卡死
-        if (!cancelled) setPhase("upgradable");
+        // 检查失败（如离线）：仍允许前往发布页，避免完全卡死
       }
+      if (!cancelled) setPhase("upgradable");
     })();
     return () => {
       cancelled = true;
@@ -77,33 +63,20 @@ export function DatabaseUpgrade({ payload }: DatabaseUpgradeProps) {
     // fork 已关闭自动更新：直接打开 GitHub releases 页让用户手动下载新版。
     try {
       await invoke("open_external", { url: RELEASES_URL });
-      setPhase("incompatible");
+      setErrorMsg(null);
+      setPhase("upgradable");
     } catch (e) {
       setErrorMsg(e instanceof Error ? e.message : String(e));
       setPhase("error");
     }
   }, []);
 
-  const isIncompatible = phase === "incompatible";
-  const accent = isIncompatible
-    ? {
-        chip: "bg-danger-soft text-danger-text",
-        Icon: AlertTriangle,
-      }
-    : {
-        chip: "bg-warning-soft text-warning-text",
-        Icon: Database,
-      };
-  const AccentIcon = accent.Icon;
-
   return (
     <div className="flex min-h-screen items-center justify-center bg-surface p-6 text-fg-1">
       <div className="w-full max-w-lg space-y-5 rounded-2xl border border-border/60 bg-surface p-7 shadow-xl">
         <div className="flex items-start gap-4">
-          <div
-            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${accent.chip}`}
-          >
-            <AccentIcon className="h-6 w-6" />
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-warning-soft text-warning-text">
+            <Database className="h-6 w-6" />
           </div>
           <div className="space-y-1">
             <h1 className="text-lg font-semibold">
@@ -146,29 +119,13 @@ export function DatabaseUpgrade({ payload }: DatabaseUpgradeProps) {
           </p>
         )}
 
-        {phase === "upgradable" && availableVersion && (
+        {phase === "upgradable" && (
           <p className="text-sm text-fg-2">
-            {t("dbUpgrade.updateAvailable", {
-              version: availableVersion,
-              defaultValue: "发现新版本 v{{version}}，升级后即可继续使用。",
-            })}
+            {t(
+              "dbUpgrade.updateAvailable",
+              "请前往发布页下载最新版本，安装后重新启动。",
+            )}
           </p>
-        )}
-
-        {phase === "incompatible" && (
-          <div className="space-y-2 rounded-lg border border-transparent bg-danger-soft p-3 text-sm text-danger-text">
-            <p className="font-medium">
-              {t("dbUpgrade.incompatibleTitle", "升级也无法解决")}
-            </p>
-            <p className="leading-relaxed">
-              {t("dbUpgrade.incompatibleDescription", {
-                db: dbVersion,
-                supported: supportedVersion,
-                defaultValue:
-                  "你已是最新版本，但数据库版本（v{{db}}）仍高于本应用支持的版本（v{{supported}}）。该数据库可能由第三方客户端或更高版本创建，升级当前官方应用也无法兼容。",
-              })}
-            </p>
-          </div>
         )}
 
         {phase === "error" && errorMsg && (
@@ -194,7 +151,7 @@ export function DatabaseUpgrade({ payload }: DatabaseUpgradeProps) {
             </Button>
           )}
 
-          {(phase === "incompatible" || phase === "error") && (
+          {phase === "error" && (
             <Button
               variant="outline"
               className="gap-2"

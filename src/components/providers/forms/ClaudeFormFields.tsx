@@ -88,7 +88,6 @@ import type {
 } from "@/types";
 import type { ManagedAuthProvider } from "@/lib/api";
 import {
-  CLAUDE_AUTO_MODE_MODEL_FIELD,
   copilotOneMAvailable,
   hasClaudeOneMMarker,
   pickQuickSetModel,
@@ -173,7 +172,7 @@ interface ClaudeFormFieldsProps {
   subagentModel: string;
   onModelChange: (field: ClaudeModelEnvField, value: string) => void;
   /** 一键设置：返回 false 表示配置未能写入（如 JSON 解析失败），不显示成功文案。 */
-  onQuickSetModels?: (model: string) => boolean | void;
+  onQuickSetModels: (model: string) => boolean | void;
 
   // Speed Test Endpoints
   speedTestEndpoints: EndpointCandidate[];
@@ -837,7 +836,8 @@ export function ClaudeFormFields({
   const oneMToggleValues = [
     ...modelRoleRows.map((row) => row.model),
     claudeModel,
-  ];
+  ].filter((model) => stripClaudeOneMMarker(model).trim());
+  const hasOneMToggleTargets = oneMToggleValues.length > 0;
   const allOneMEnabled = oneMToggleValues.every((model) =>
     hasClaudeOneMMarker(model),
   );
@@ -1057,11 +1057,17 @@ export function ClaudeFormFields({
     </>
   );
 
-  const copilotFormatFallback =
-    !shouldShowSpeedTest && isCopilotPreset ? (
+  const formatFallback =
+    !shouldShowSpeedTest &&
+    category !== "cloud_provider" &&
+    !isXaiOauthPreset &&
+    !isCodexOauthPreset ? (
       <div className="space-y-2">
         {apiFormatControl}
         {copilotRoutingNotice}
+        {directModeFormatNotice && apiFormat !== "anthropic" && (
+          <DirectModeFormatWarning notice={directModeFormatNotice} />
+        )}
       </div>
     ) : null;
 
@@ -1108,25 +1114,8 @@ export function ClaudeFormFields({
                   size="sm"
                   onClick={() => {
                     if (!quickSetModel) return;
-                    let applied = true;
-                    if (onQuickSetModels) {
-                      // 一次合并写入：全部角色 + 显示名 + auto 审查模型只触发一次配置更新
-                      applied = onQuickSetModels(quickSetModel) !== false;
-                    } else {
-                      for (const row of modelRoleRows) {
-                        onModelChange(row.modelField, quickSetModel);
-                        if (row.displayNameField) {
-                          onModelChange(
-                            row.displayNameField,
-                            stripClaudeOneMMarker(quickSetModel),
-                          );
-                        }
-                      }
-                      onModelChange(
-                        CLAUDE_AUTO_MODE_MODEL_FIELD,
-                        quickSetModel,
-                      );
-                    }
+                    // 一次合并写入：全部角色 + 显示名 + auto 审查模型只触发一次配置更新
+                    const applied = onQuickSetModels(quickSetModel) !== false;
                     if (applied) {
                       toast.success(
                         t("providerForm.quickSetSuccessWithReview", {
@@ -1359,7 +1348,7 @@ export function ClaudeFormFields({
     return (
       <>
         {oauthSections}
-        {copilotFormatFallback}
+        {formatFallback}
         {apiKeySection}
         {showAuthField && authFieldSelect}
         {templateSection}
@@ -1416,7 +1405,7 @@ export function ClaudeFormFields({
   return (
     <>
       {oauthSections}
-      {copilotFormatFallback}
+      {formatFallback}
       {apiKeySection}
       {templateSection}
       {endpointSection}
@@ -1492,17 +1481,21 @@ export function ClaudeFormFields({
                           ? "indeterminate"
                           : false
                     }
+                    disabled={!hasOneMToggleTargets}
                     onCheckedChange={() => {
+                      const next = !allOneMEnabled;
                       for (const row of modelRoleRows) {
-                        onModelChange(
-                          row.modelField,
-                          setClaudeOneMMarker(row.model, !allOneMEnabled),
-                        );
+                        if (!stripClaudeOneMMarker(row.model).trim()) continue;
+                        if (next && copilotLacksOneM(row.model)) continue;
+                        handleRoleOneMChange(row, next);
                       }
-                      if (claudeModel.trim()) {
+                      if (
+                        claudeModel.trim() &&
+                        !(next && copilotLacksOneM(claudeModel))
+                      ) {
                         onModelChange(
                           "ANTHROPIC_MODEL",
-                          setClaudeOneMMarker(claudeModel, !allOneMEnabled),
+                          setClaudeOneMMarker(claudeModel, next),
                         );
                       }
                     }}

@@ -107,6 +107,7 @@ const renderCopilotForm = (overrides: Partial<ClaudeFormFieldsProps> = {}) => {
     defaultFableModelName: "",
     subagentModel: "",
     onModelChange: vi.fn(),
+    onQuickSetModels: vi.fn(),
     speedTestEndpoints: [],
     apiFormat: "anthropic",
     onApiFormatChange: vi.fn(),
@@ -325,12 +326,14 @@ describe("ClaudeFormFields", () => {
   });
 
   it("一键设置会同时写入 Subagent 模型", () => {
+    const onQuickSetModels = vi.fn();
     const onModelChange = vi.fn();
     renderCopilotForm({
       claudeModel: "shared-model[1M]",
       defaultSonnetModel: "",
       defaultSonnetModelName: "",
       onModelChange,
+      onQuickSetModels,
     });
 
     fireEvent.click(
@@ -339,10 +342,9 @@ describe("ClaudeFormFields", () => {
       }),
     );
 
-    expect(onModelChange).toHaveBeenCalledWith(
-      "CLAUDE_CODE_SUBAGENT_MODEL",
-      "shared-model[1M]",
-    );
+    expect(onQuickSetModels).toHaveBeenCalledTimes(1);
+    expect(onQuickSetModels).toHaveBeenCalledWith("shared-model[1M]");
+    expect(onModelChange).not.toHaveBeenCalled();
   });
 
   it("Haiku 行也能勾 1M：勾选状态即模型名的 [1M] 后缀", () => {
@@ -472,39 +474,23 @@ describe("ClaudeFormFields", () => {
     ).toHaveAttribute("aria-expanded", "true");
   });
 
-  it("一键设置把兜底模型写入全部角色，Haiku 保留 1M 标记", () => {
+  it("一键设置把兜底模型交给统一写入回调，Haiku 保留 1M 标记", () => {
+    const onQuickSetModels = vi.fn();
     const onModelChange = vi.fn();
     renderCopilotForm({
       claudeModel: "shared-model[1M]",
       defaultSonnetModel: "",
       defaultSonnetModelName: "",
       onModelChange,
+      onQuickSetModels,
     });
 
     fireEvent.click(screen.getByRole("button", { name: "一键设置" }));
 
-    // 兜底模型优先取值，写入各角色；ANTHROPIC_MODEL 本身不在写入范围（现状语义）
-    expect(onModelChange).toHaveBeenCalledWith(
-      "ANTHROPIC_DEFAULT_SONNET_MODEL",
-      "shared-model[1M]",
-    );
-    expect(onModelChange).toHaveBeenCalledWith(
-      "ANTHROPIC_DEFAULT_SONNET_MODEL_NAME",
-      "shared-model",
-    );
-    expect(onModelChange).toHaveBeenCalledWith(
-      "ANTHROPIC_DEFAULT_OPUS_MODEL",
-      "shared-model[1M]",
-    );
-    // 上游 v4.0.13 起 Haiku 也可声明 1M：一键设置不再剥离 Haiku 的 [1M] 标记
-    expect(onModelChange).toHaveBeenCalledWith(
-      "ANTHROPIC_DEFAULT_HAIKU_MODEL",
-      "shared-model[1M]",
-    );
-    expect(onModelChange).toHaveBeenCalledWith(
-      "CLAUDE_CODE_SUBAGENT_MODEL",
-      "shared-model[1M]",
-    );
+    // 兜底模型优先取值，统一写入包含全部角色、显示名、Subagent 与 Haiku 的 1M 标记
+    expect(onQuickSetModels).toHaveBeenCalledTimes(1);
+    expect(onQuickSetModels).toHaveBeenCalledWith("shared-model[1M]");
+    expect(onModelChange).not.toHaveBeenCalled();
   });
 
   it("一键设置改用统一写入时只触发一次合并回调", () => {
@@ -635,5 +621,66 @@ describe("ClaudeFormFields", () => {
       "ANTHROPIC_DEFAULT_HAIKU_MODEL",
       expect.stringContaining("[1M]"),
     );
+  });
+
+  it.each(["classic", "stack"] as const)(
+    "%s 布局 official 非 Copilot 供应商仍显示一次上游格式",
+    (variant) => {
+      renderCopilotForm({
+        variant,
+        isCopilotPreset: false,
+        usesOAuth: false,
+        category: "official",
+        apiFormat: "openai_chat",
+      });
+      expect(
+        screen.getAllByRole("combobox", { name: "上游格式" }),
+      ).toHaveLength(1);
+    },
+  );
+
+  it("角色行为空时表头 1M 可按兜底模型状态取消，且空模型不写入", () => {
+    const onModelChange = vi.fn();
+    renderCopilotForm({
+      isCopilotPreset: false,
+      usesOAuth: false,
+      claudeModel: "fallback-model[1M]",
+      defaultSonnetModel: "",
+      onModelChange,
+    });
+    const advancedToggle = screen.getByRole("button", {
+      name: /advancedOptionsToggle|高级选项/,
+    });
+    if (advancedToggle.getAttribute("aria-expanded") === "false") {
+      fireEvent.click(advancedToggle);
+    }
+    const toggleAll = screen.getByRole("checkbox", { name: "一键全选 1M" });
+    expect(toggleAll).toBeChecked();
+    fireEvent.click(toggleAll);
+    expect(onModelChange).toHaveBeenCalledWith(
+      "ANTHROPIC_MODEL",
+      "fallback-model",
+    );
+    expect(onModelChange).not.toHaveBeenCalledWith(
+      "ANTHROPIC_DEFAULT_SONNET_MODEL",
+      expect.anything(),
+    );
+  });
+
+  it("没有任何非空模型时禁用表头 1M 一键勾选", () => {
+    renderCopilotForm({
+      isCopilotPreset: false,
+      usesOAuth: false,
+      defaultSonnetModel: "",
+    });
+    const advancedToggle = screen.getByRole("button", {
+      name: /advancedOptionsToggle|高级选项/,
+    });
+    if (advancedToggle.getAttribute("aria-expanded") === "false") {
+      fireEvent.click(advancedToggle);
+    }
+    expect(
+      screen.getByRole("checkbox", { name: "一键全选 1M" }),
+    ).toBeDisabled();
   });
 });

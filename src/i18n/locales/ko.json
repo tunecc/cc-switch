@@ -2796,7 +2796,7 @@
     "versionInfo": "데이터베이스 v{{db}} · 앱은 v{{supported}}을(를) 지원합니다",
     "dbPath": "데이터베이스 파일",
     "checking": "사용 가능한 업데이트를 확인하는 중…",
-    "updateAvailable": "버전 v{{version}}을(를) 사용할 수 있습니다. 업그레이드하면 계속할 수 있습니다.",
+    "updateAvailable": "릴리스 페이지에서 최신 버전을 다운로드하여 설치한 후 다시 시작하세요.",
     "incompatibleTitle": "업그레이드해도 이 문제가 해결되지 않습니다",
     "incompatibleDescription": "이미 최신 버전을 사용하고 있지만 데이터베이스(v{{db}})는 이 앱이 지원하는 것(v{{supported}})보다 여전히 최신 버전입니다. 타사 클라이언트나 최신 빌드에서 생성되었을 가능성이 높으므로 공식 앱을 업그레이드해도 호환되지 않습니다.",
     "upgradeNow": "앱 업그레이드",

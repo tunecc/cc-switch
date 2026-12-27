@@ -2093,4 +2093,61 @@ describe("ProviderList Component", () => {
     fireEvent.click(await screen.findByText(/common.delete|删除/));
     expect(onDelete).toHaveBeenCalledWith(expect.objectContaining({ id: "a" }));
   });
+
+  it("applies the connectivity test gate to both card and context menu", async () => {
+    const official = createProvider({
+      id: "official",
+      name: "Official",
+      category: "official",
+      sortIndex: 0,
+    });
+    const custom = createProvider({
+      id: "custom",
+      name: "Custom",
+      sortIndex: 1,
+    });
+
+    useDragSortMock.mockReturnValue({
+      sortedProviders: [official, custom],
+      sensors: [],
+      handleDragEnd: vi.fn(),
+    });
+
+    renderWithQueryClient(
+      <ProviderList
+        providers={{ official, custom }}
+        currentProviderId="official"
+        appId="claude"
+        onSwitch={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
+        onDuplicate={vi.fn()}
+        onOpenWebsite={vi.fn()}
+      />,
+    );
+
+    expect(lastProps("official")?.onTest).toBeUndefined();
+    expect(typeof lastProps("custom")?.onTest).toBe("function");
+
+    fireEvent.contextMenu(screen.getByTestId("provider-card-official"), {
+      clientX: 10,
+      clientY: 10,
+    });
+    expect(
+      screen.queryByRole("menuitem", {
+        name: /provider\.connectivityCheck/,
+      }),
+    ).toBeNull();
+
+    fireEvent.pointerDown(document.body);
+    fireEvent.contextMenu(screen.getByTestId("provider-card-custom"), {
+      clientX: 10,
+      clientY: 10,
+    });
+    expect(
+      await screen.findByRole("menuitem", {
+        name: /provider\.connectivityCheck/,
+      }),
+    ).toBeInTheDocument();
+  });
 });

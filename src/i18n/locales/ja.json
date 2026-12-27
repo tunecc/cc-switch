@@ -2845,7 +2845,7 @@
     "versionInfo": "データベース v{{db}} · アプリ対応 v{{supported}}",
     "dbPath": "データベースファイル",
     "checking": "利用可能な更新を確認中…",
-    "updateAvailable": "新しいバージョン v{{version}} が利用可能です。更新すると続行できます。",
+    "updateAvailable": "リリースページから最新バージョンをダウンロードしてインストールし、再起動してください。",
     "incompatibleTitle": "更新しても解決できません",
     "incompatibleDescription": "すでに最新バージョンですが、データベース（v{{db}}）はこのアプリの対応バージョン（v{{supported}}）より新しいままです。サードパーティ製クライアントまたはより新しいビルドで作成された可能性があり、公式アプリを更新しても互換性は得られません。",
     "upgradeNow": "アプリを更新",

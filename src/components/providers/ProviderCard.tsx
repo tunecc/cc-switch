@@ -491,6 +491,22 @@ export function ProviderCard({
     onOpenWebsite(displayUrl);
   };
 
+  const urlLinkClass = isClickableUrl
+    ? "cursor-pointer decoration-border-strong underline-offset-[3px] hover:underline"
+    : "cursor-default";
+  const renderDisplayUrlButton = (className: string) =>
+    displayUrl ? (
+      <button
+        type="button"
+        onClick={handleOpenWebsite}
+        className={cn(className, urlLinkClass)}
+        title={displayUrl}
+        disabled={!isClickableUrl}
+      >
+        <span className="min-w-0 truncate">{displayUrl}</span>
+      </button>
+    ) : null;
+
   const websiteLinksRow =
     websiteLinks.length > 0 ? (
       <div
@@ -527,38 +543,16 @@ export function ProviderCard({
       websiteLinksRow
     ) : displayUrl && subtitlePlan ? (
       <div className="mt-0.5 flex min-w-0 items-center gap-2 text-caption text-fg-2">
-        <button
-          type="button"
-          onClick={handleOpenWebsite}
-          className={cn(
-            "inline-flex min-w-0 items-center overflow-hidden text-start",
-            isClickableUrl
-              ? "cursor-pointer decoration-border-strong underline-offset-[3px] hover:underline"
-              : "cursor-default",
-          )}
-          title={displayUrl}
-          disabled={!isClickableUrl}
-        >
-          <span className="min-w-0 truncate">{displayUrl}</span>
-        </button>
+        {renderDisplayUrlButton(
+          "inline-flex min-w-0 items-center overflow-hidden text-start",
+        )}
         {planSuffix()}
       </div>
-    ) : displayUrl ? (
-      <button
-        type="button"
-        onClick={handleOpenWebsite}
-        className={cn(
-          "mt-0.5 inline-flex max-w-full items-center overflow-hidden text-start text-caption text-fg-2",
-          isClickableUrl
-            ? "cursor-pointer decoration-border-strong underline-offset-[3px] hover:underline"
-            : "cursor-default",
-        )}
-        title={displayUrl}
-        disabled={!isClickableUrl}
-      >
-        <span className="min-w-0 truncate">{displayUrl}</span>
-      </button>
-    ) : null;
+    ) : (
+      renderDisplayUrlButton(
+        "mt-0.5 inline-flex max-w-full items-center overflow-hidden text-start text-caption text-fg-2",
+      )
+    );
   const xaiSubtitle = isXaiOauthProvider ? (
     <XaiAccountSubtitle
       providerName={provider.name}
@@ -585,22 +579,9 @@ export function ProviderCard({
   const accountWebsiteRow =
     manualNote === undefined
       ? (websiteLinksRow ??
-        (displayUrl ? (
-          <button
-            type="button"
-            onClick={handleOpenWebsite}
-            className={cn(
-              "mt-0.5 inline-flex max-w-full items-center overflow-hidden text-start text-caption text-fg-2",
-              isClickableUrl
-                ? "cursor-pointer decoration-border-strong underline-offset-[3px] hover:underline"
-                : "cursor-default",
-            )}
-            title={displayUrl}
-            disabled={!isClickableUrl}
-          >
-            <span className="min-w-0 truncate">{displayUrl}</span>
-          </button>
-        ) : null))
+        renderDisplayUrlButton(
+          "mt-0.5 inline-flex max-w-full items-center overflow-hidden text-start text-caption text-fg-2",
+        ))
       : null;
   return (
     <div
@@ -756,37 +737,8 @@ export function ProviderCard({
           ) : !isXaiOauthProvider &&
             !isCopilot &&
             !subtitlePlan &&
-            websiteLinks.length > 0 ? (
-            <div
-              className="mt-0.5 flex min-w-0 max-w-full items-center overflow-hidden text-left text-caption text-fg-2"
-              data-testid="website-links"
-            >
-              {websiteLinks.map((link, index) => (
-                <Fragment key={`${link}-${index}`}>
-                  {index > 0 && (
-                    <span
-                      className="shrink-0 whitespace-pre text-fg-3"
-                      aria-hidden="true"
-                    >
-                      {"  "}
-                    </span>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => onOpenWebsite(link)}
-                    className="inline-flex min-w-0 cursor-pointer items-center overflow-hidden text-left text-caption text-fg-2 decoration-border-strong underline-offset-[3px] hover:underline"
-                    title={link}
-                  >
-                    <span className="min-w-0 truncate">{link}</span>
-                  </button>
-                </Fragment>
-              ))}
-              {claudeDefaultPlanLabel && (
-                <span className="-ms-1 shrink-0">
-                  · {claudeDefaultPlanLabel}
-                </span>
-              )}
-            </div>
+            websiteLinksRow ? (
+            websiteLinksRow
           ) : isXaiOauthProvider ? (
             <>
               <XaiAccountSubtitle
